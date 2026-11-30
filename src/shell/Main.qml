@@ -343,6 +343,7 @@ Window {
             appName: switcher.runningName
             atHome: switcher.homeInFront
             canPlayPause: players.available
+            edge: shellSettings.menuOnRight ? Qt.RightEdge : Qt.LeftEdge
             focus: true
             focusedApp: window.settingsOpen ? "" : homeScreen.focusedApp
             playing: players.playing

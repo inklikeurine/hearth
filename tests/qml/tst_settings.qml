@@ -49,6 +49,7 @@ Item {
             shellSettings.extraKeys = {};
             shellSettings.ignoreDoublePresses = false;
             shellSettings.screensaverMinutes = 2;
+            shellSettings.menuOnRight = false;
             closed.clear();
             screen.show();
         }
@@ -73,7 +74,7 @@ Item {
                 {
                     tag: "Appearance",
                     page: 0,
-                    names: ["theme", "background", "columns", "rows", "screensaver"]
+                    names: ["theme", "background", "columns", "rows", "menuEdge", "screensaver"]
                 },
                 {
                     tag: "Accessibility",
@@ -172,6 +173,15 @@ Item {
             keyClick(Qt.Key_Left);
             keyClick(Qt.Key_Left);
             compare(shellSettings.screensaverMinutes, 0);
+        }
+
+        function test_menuMovesToTheRight() {
+            screen.openPage(0);
+            control("menuEdge").forceActiveFocus();
+            keyClick(Qt.Key_Right);
+            compare(shellSettings.menuOnRight, true);
+            keyClick(Qt.Key_Left);
+            compare(shellSettings.menuOnRight, false);
         }
 
         name: "Settings"

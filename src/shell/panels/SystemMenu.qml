@@ -28,6 +28,7 @@ SidePanel {
     signal powerChosen
     signal settingsChosen
 
+    edge: Qt.LeftEdge
     title: menu.atHome || menu.appName.length === 0 ? KI18n.i18n("Menu") : menu.appName
 
     Repeater {

@@ -114,8 +114,8 @@ Tasks, by component:
 **Key handling** (done: key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's own screens)
 - Other air mice and infrared remotes: untested
 
-**System menu** (done: the menu with its system section, play and pause through MPRIS, the [Menu Contribution API](menu-api.md) draft and its D-Bus interface; drawn in the shell's window over home and Settings, blurring them, and as an overlay over apps, solid on labwc)
-- Docked on the left and sliding in, with a setting for the right edge (agreed 2026-11-25): not built; it's on the right and doesn't slide
+**System menu** (done: the menu with its system section, play and pause through MPRIS, the [Menu Contribution API](menu-api.md) draft and its D-Bus interface; drawn in the shell's window over home and Settings, blurring them, and as an overlay over apps, solid on labwc; docked on the left, sliding in, or fading in with less movement, with a setting on the Appearance page for the right edge)
+- Closing is instant: it doesn't slide out. The notifications list stays on the right, by the bell (Claude's picks, 2026-11-29)
 - Compositor blur over apps: untested, since labwc can't; the niri spike tries it
 - The API's format and limits wait on the lead
 - A native app using the API for real: not tried; there's no such app yet

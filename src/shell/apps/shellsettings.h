@@ -20,6 +20,7 @@ class ShellSettings : public QObject {
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY changed)
     Q_PROPERTY(
         bool reduceTransparency READ reduceTransparency WRITE setReduceTransparency NOTIFY changed)
+    Q_PROPERTY(bool menuOnRight READ menuOnRight WRITE setMenuOnRight NOTIFY changed)
     Q_PROPERTY(
         int screensaverMinutes READ screensaverMinutes WRITE setScreensaverMinutes NOTIFY changed)
     // Buttons that mean Back, Home and Menu besides the usual ones, by their
@@ -52,6 +53,9 @@ public:
     void setReducedMotion(bool reduced);
     [[nodiscard]] bool reduceTransparency() const;
     void setReduceTransparency(bool reduce);
+    // The menu docks on the left unless this is set.
+    [[nodiscard]] bool menuOnRight() const;
+    void setMenuOnRight(bool right);
     // 0 is off.
     [[nodiscard]] int screensaverMinutes() const;
     void setScreensaverMinutes(int minutes);

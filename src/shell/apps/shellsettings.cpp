@@ -93,6 +93,16 @@ void ShellSettings::setReduceTransparency(bool reduce)
     save(u"look/reduceTransparency"_s, reduce);
 }
 
+bool ShellSettings::menuOnRight() const
+{
+    return m_settings.value(u"look/menuOnRight"_s, false).toBool();
+}
+
+void ShellSettings::setMenuOnRight(bool right)
+{
+    save(u"look/menuOnRight"_s, right);
+}
+
 int ShellSettings::screensaverMinutes() const
 {
     return std::clamp(m_settings.value(u"screensaver/minutes"_s, 2).toInt(), 0, 60);

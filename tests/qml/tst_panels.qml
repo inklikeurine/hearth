@@ -5,6 +5,7 @@ import QtTest
 import Hearth.Controls
 import Hearth.Panels
 import Hearth.System
+import Hearth.Theme
 
 Item {
     id: root
@@ -90,6 +91,8 @@ Item {
         }
 
         function cleanup() {
+            menu.Theme.tokens.reducedMotion = false;
+            menu.edge = Qt.LeftEdge;
             menu.visible = false;
             list.visible = false;
             saver.visible = false;
@@ -178,11 +181,43 @@ Item {
 
         function test_clickBesideThePanelClosesIt() {
             menu.visible = true;
+            menu.show();
+            tryCompare(findChild(menu, "sheet"), "x", 0);
+            watch(menu, "dismissed");
+            mouseClick(root, 1800, 900);
+            compare(spy.count, 1);
+            mouseClick(root, 100, 1060);
+            compare(spy.count, 1);
+        }
+
+        function test_menuSlidesInFromTheLeft() {
+            const sheet = findChild(menu, "sheet");
+            menu.visible = true;
+            menu.show();
+            verify(sheet.x < 0, "it starts off screen");
+            tryCompare(sheet, "x", 0);
+        }
+
+        function test_menuCanDockOnTheRight() {
+            const sheet = findChild(menu, "sheet");
+            menu.edge = Qt.RightEdge;
+            menu.visible = true;
+            menu.show();
+            verify(sheet.x > root.width - sheet.width, "it starts off screen");
+            tryCompare(sheet, "x", root.width - sheet.width);
             watch(menu, "dismissed");
             mouseClick(root, 100, 900);
             compare(spy.count, 1);
-            mouseClick(root, 1800, 1060);
-            compare(spy.count, 1);
+        }
+
+        function test_menuFadesInsteadWithLessMovement() {
+            const sheet = findChild(menu, "sheet");
+            menu.Theme.tokens.reducedMotion = true;
+            menu.visible = true;
+            menu.show();
+            compare(sheet.x, 0);
+            verify(sheet.opacity < 1, "it fades in");
+            tryCompare(sheet, "opacity", 1);
         }
 
         function test_notifications() {

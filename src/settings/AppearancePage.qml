@@ -150,6 +150,16 @@ SettingsPage {
     }
 
     Choice {
+        current: page.settings.menuOnRight ? 1 : 0
+        objectName: "menuEdge"
+        options: [KI18n.i18n("Left side"), KI18n.i18n("Right side")]
+        text: KI18n.i18n("Menu")
+        width: parent.width
+
+        onChosen: index => page.settings.menuOnRight = index === 1
+    }
+
+    Choice {
         readonly property list<int> minutes: [0, 1, 2, 5, 10, 30]
 
         current: Math.max(0, minutes.indexOf(page.settings.screensaverMinutes))
