@@ -30,6 +30,9 @@ class ShellSettings : public QObject {
     Q_PROPERTY(bool ignoreDoublePresses READ ignoreDoublePresses WRITE setIgnoreDoublePresses NOTIFY
             changed)
     Q_PROPERTY(QStringList appOrder READ appOrder WRITE setAppOrder NOTIFY changed)
+    // The on-screen keyboard's layout, which it reads from its own file:
+    // ~/.config/hearth/keyboard.ini.
+    Q_PROPERTY(QString keyboardLayout READ keyboardLayout WRITE setKeyboardLayout NOTIFY changed)
 
 public:
     enum RepeatSpeed { Slow, Normal, Fast };
@@ -70,6 +73,9 @@ public:
     // The apps' IDs in the order the profile arranged them.
     [[nodiscard]] QStringList appOrder() const;
     void setAppOrder(const QStringList &order);
+    // "qwerty", "alphabet", "row" or "wheel", as the keyboard reads them.
+    [[nodiscard]] QString keyboardLayout() const;
+    void setKeyboardLayout(const QString &layout);
 
 Q_SIGNALS:
     void changed();
@@ -78,4 +84,5 @@ private:
     void save(const QString &key, const QVariant &value);
 
     QSettings m_settings;
+    QSettings m_keyboard;
 };

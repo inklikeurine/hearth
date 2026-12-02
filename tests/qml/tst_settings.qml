@@ -50,6 +50,7 @@ Item {
             shellSettings.ignoreDoublePresses = false;
             shellSettings.screensaverMinutes = 2;
             shellSettings.menuOnRight = false;
+            shellSettings.keyboardLayout = "qwerty";
             closed.clear();
             screen.show();
         }
@@ -85,6 +86,11 @@ Item {
                     tag: "Remotes",
                     page: 2,
                     names: ["back", "home", "menu", "reset"]
+                },
+                {
+                    tag: "Keyboard",
+                    page: 3,
+                    names: ["layout"]
                 }
             ];
         }
@@ -182,6 +188,16 @@ Item {
             compare(shellSettings.menuOnRight, true);
             keyClick(Qt.Key_Left);
             compare(shellSettings.menuOnRight, false);
+        }
+
+        function test_keyboardLayout() {
+            screen.openPage(3);
+            keyClick(Qt.Key_Right);
+            compare(shellSettings.keyboardLayout, "alphabet");
+            keyClick(Qt.Key_Right);
+            compare(shellSettings.keyboardLayout, "row");
+            shellSettings.keyboardLayout = "wheel";
+            compare((control("layout") as Choice).current, 0);
         }
 
         name: "Settings"

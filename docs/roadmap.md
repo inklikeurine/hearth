@@ -123,10 +123,10 @@ Tasks, by component:
 **On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift as agreed on 2026-11-26: one press for the next character, digits giving the symbols above them, two presses within 0.6 seconds lock it (Claude's pick: longer than the 0.3 seconds "Ignore double presses" drops), any other press turns it off; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless.
 - Gamepad wheel: a stub, driven by arrows; words are cut off at 150% text size
 - Word suggestions, kept per profile, with an off switch: not built (ranking waits on the lead, see the design doc)
-- A Settings page for the keyboard: not built
+- Its Settings page has the layout choice only: QWERTY, A to Z, one row. The wheel isn't offered until it's designed (Claude's picks, 2026-12-01)
 - GTK4 and SDL apps: untested, neither is in the dev box
 
-**Settings** (done: the frame; Appearance, Accessibility with Reduce transparency, and Remotes pages)
+**Settings** (done: the frame; Appearance, Accessibility with Reduce transparency, Remotes and Keyboard pages)
 - Appearance: the font setting and day/night themes, which need a second everyday theme first
 - Accessibility: mono audio and balance belong with the Sound page (hardware milestone)
 

@@ -22,6 +22,10 @@ FocusScope {
         {
             name: KI18n.i18n("Remotes"),
             file: "RemotesPage"
+        },
+        {
+            name: KI18n.i18n("Keyboard"),
+            file: "KeyboardPage"
         }
     ]
     // The page that's open, by its place in the list; -1 is the list itself.
@@ -124,7 +128,7 @@ FocusScope {
             active: screen.open >= 0
             anchors.fill: parent
             focus: screen.open >= 0
-            sourceComponent: [appearance, accessibility, remotes][screen.open] ?? null
+            sourceComponent: [appearance, accessibility, remotes, keyboard][screen.open] ?? null
         }
     }
 
@@ -150,6 +154,15 @@ FocusScope {
         id: remotes
 
         RemotesPage {
+            focus: true
+            settings: screen.settings
+        }
+    }
+
+    Component {
+        id: keyboard
+
+        KeyboardPage {
             focus: true
             settings: screen.settings
         }

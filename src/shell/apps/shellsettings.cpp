@@ -19,6 +19,7 @@ constexpr qsizetype mostPictures = 50;
 ShellSettings::ShellSettings(QObject *parent)
     : QObject(parent)
     , m_settings(QSettings::IniFormat, QSettings::UserScope, u"hearth"_s, u"shell"_s)
+    , m_keyboard(QSettings::IniFormat, QSettings::UserScope, u"hearth"_s, u"keyboard"_s)
 {
 }
 
@@ -175,6 +176,21 @@ QStringList ShellSettings::appOrder() const
 void ShellSettings::setAppOrder(const QStringList &order)
 {
     save(u"home/order"_s, order);
+}
+
+QString ShellSettings::keyboardLayout() const
+{
+    return m_keyboard.value(u"layout"_s, u"qwerty"_s).toString();
+}
+
+void ShellSettings::setKeyboardLayout(const QString &layout)
+{
+    if (layout != keyboardLayout()) {
+        m_keyboard.setValue(u"layout"_s, layout);
+        // Written now: the keyboard watches the file.
+        m_keyboard.sync();
+        Q_EMIT changed();
+    }
 }
 
 void ShellSettings::save(const QString &key, const QVariant &value)

@@ -7,6 +7,7 @@ qt_add_qml_module(hearth-settings
     QML_FILES
         AccessibilityPage.qml
         AppearancePage.qml
+        KeyboardPage.qml
         RemotesPage.qml
         SettingsPage.qml
         SettingsScreen.qml
