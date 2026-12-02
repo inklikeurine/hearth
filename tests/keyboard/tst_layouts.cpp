@@ -349,6 +349,17 @@ private Q_SLOTS:
         QCOMPARE(model.shift(), KeyboardModel::Off);
     }
 
+    void aSecondShiftLocksOnlyWithin400Milliseconds()
+    {
+        KeyboardModel model;
+        model.open(LayoutKind::Qwerty, FieldKind::Text);
+        const int shift = model.keys().find(KeyAction::Shift);
+        model.pressKey(shift);
+        QTest::qSleep(450);
+        model.pressKey(shift);
+        QCOMPARE(model.shift(), KeyboardModel::Off);
+    }
+
     void shiftedDigitsAreSymbols()
     {
         KeyboardModel model;

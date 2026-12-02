@@ -96,6 +96,7 @@ private:
     qreal m_column = 0;
     ShiftState m_shift = Off;
     QElapsedTimer m_shiftPressed;
-    // Above the 300 ms in which "Ignore double presses" drops the second press.
-    std::chrono::milliseconds m_quick { 600 };
+    // The lead's call (2026-12-01). Above the 300 ms in which "Ignore double
+    // presses" drops the second press.
+    std::chrono::milliseconds m_quick { 400 };
 };
