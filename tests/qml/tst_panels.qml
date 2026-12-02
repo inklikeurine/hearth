@@ -65,6 +65,23 @@ Item {
         id: spy
     }
 
+    Component {
+        id: saverWindow
+
+        Window {
+            readonly property Screensaver saver: inner
+
+            height: 600
+            width: 800
+
+            Screensaver {
+                id: inner
+
+                anchors.fill: parent
+            }
+        }
+    }
+
     TestCase {
         function texts(panel: Item): list<string> {
             const found = [];
@@ -337,6 +354,18 @@ Item {
                 places.add(clock.x + "," + clock.y);
             }
             verify(places.size > 5);
+        }
+
+        // As in the shell, where the overlay window is shown, not the screensaver.
+        function test_screensaverMovesTheClockWhenItsWindowShows() {
+            const window = createTemporaryObject(saverWindow, root);
+            const clock = Array.from(window.saver.children).find(child => child instanceof Clock);
+            window.saver.across = 0;
+            window.saver.down = 0;
+            window.visible = true;
+            tryVerify(() => clock.x !== 0 || clock.y !== 0);
+            verify(clock.x + clock.width <= window.saver.width);
+            verify(clock.y + clock.height <= window.saver.height);
         }
 
         function test_burnInGuardMovesAFewPixels() {
