@@ -269,6 +269,41 @@ Item {
             compare(spy.count, 1);
         }
 
+        function test_statusBarEndsWithTheClockAndDate() {
+            const clock = findChild(bar, "clock");
+            const date = findChild(bar, "date");
+            const now = new Date();
+            verify(date.text.includes(String(now.getDate())), date.text);
+            verify(!date.text.includes(String(now.getFullYear())), "no year: " + date.text);
+            for (const name of ["bell", "power", "profile"]) {
+                verify(findChild(bar, name).x < clock.x, name + " is left of the clock");
+            }
+            verify(clock.x < date.x);
+            compare(date.x + date.width, bar.width);
+        }
+
+        function test_statusBarShowsTheProfileAsAPicture() {
+            const profile = findChild(bar, "profile");
+            const picture = findChild(bar, "picture");
+            verify(!profile.visible);
+            bar.profileName = "Sam";
+            verify(profile.visible);
+            compare(profile.Accessible.name, "Profile: Sam");
+            // Nothing on screen spells the name.
+            const visit = item => {
+                if (item instanceof Label && item.visible) {
+                    verify(!item.text.includes("Sam"), item.text);
+                }
+                Array.from(item.children).forEach(visit);
+            };
+            visit(bar);
+            verify(!picture.visible);
+            bar.profilePicture = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><circle cx='4' cy='4' r='4' fill='red'/></svg>";
+            tryCompare(picture, "visible", true);
+            bar.profilePicture = "";
+            bar.profileName = "";
+        }
+
         function test_volume() {
             volumeBar.percent = 45;
             volumeBar.muted = false;

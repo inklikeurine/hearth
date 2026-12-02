@@ -5,12 +5,19 @@ import Hearth.Controls
 import Hearth.System
 import Hearth.Theme
 
-// The profile, the network, the time, the bell and power.
+// One row at the top right: the network, the bell, power and the profile's
+// picture, then the clock and date at the far right. The profile shows as its
+// picture, never its name (the lead, 2026-11-26).
 FocusScope {
     id: bar
 
+    // The region's long date, short: no year, short day and month names.
+    readonly property string dateFormat: Qt.locale().dateFormat(Locale.LongFormat).replace(/[\s,./-]*y+[\s,./-]*/, " ").replace("dddd", "ddd").replace("MMMM", "MMM").replace(/^[\s,./-]+|[\s,./-]+$/g, "")
     // NetworkState's value, so a test can show every one.
     property int network: NetworkState.Unknown
+    // Saved already cut to a circle, so it's shown as it is.
+    property url profilePicture
+    // For screen readers only.
     property string profileName
     property bool resting: false
     property int unseen: 0
@@ -29,19 +36,6 @@ FocusScope {
             id: row
 
             spacing: Theme.tokens.sizes.gap
-
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "profile"
-                visible: bar.profileName.length > 0
-            }
-
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                text: bar.profileName
-                visible: text.length > 0
-                width: Math.min(implicitWidth, Theme.tokens.sizes.textBody * 10)
-            }
 
             Icon {
                 Accessible.ignored: false
@@ -71,10 +65,6 @@ FocusScope {
                 visible: bar.network !== NetworkState.Unknown
             }
 
-            Clock {
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
             IconButton {
                 id: bell
 
@@ -96,6 +86,50 @@ FocusScope {
                 text: KI18n.i18n("Power")
 
                 onClicked: bar.powerPressed()
+            }
+
+            Item {
+                Accessible.name: KI18n.i18n("Profile: %1", bar.profileName)
+                Accessible.role: Accessible.Graphic
+                anchors.verticalCenter: parent.verticalCenter
+                height: power.height
+                objectName: "profile"
+                visible: bar.profileName.length > 0
+                width: power.height
+
+                Image {
+                    id: picture
+
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    objectName: "picture"
+                    source: bar.profilePicture
+                    sourceSize.height: height
+                    sourceSize.width: width
+                    visible: picture.status === Image.Ready
+                }
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: "profile"
+                    visible: !picture.visible
+                }
+            }
+
+            Clock {
+                id: clock
+
+                anchors.verticalCenter: parent.verticalCenter
+                objectName: "clock"
+            }
+
+            Label {
+                Accessible.name: clock.now.toLocaleDateString(Qt.locale(), Locale.LongFormat)
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.tokens.colors.textDim
+                elide: Text.ElideNone
+                objectName: "date"
+                text: Qt.formatDate(clock.now, bar.dateFormat)
             }
         }
     }

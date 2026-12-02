@@ -107,7 +107,7 @@ Tasks, by component:
 **Home screen** (done: app list with each profile's order, rows of tiles with the next row peeking in, starting an app, rows and columns read from config, background picture, window switching: Home, return to a running app, one app at a time; Move mode from the menu)
 - Celebrations and particles: waiting on the lead (what they are, below)
 
-**Overlays** (done: status bar with clock, network state, profile name when there is one, bell and power; burn-in protection; screensaver; volume through WirePlumber's `wpctl`)
+**Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver; volume through WirePlumber's `wpctl`)
 - The screensaver covers Hearth's own screens only. Over apps it needs the idle protocol (`ext-idle-notify-v1`), whose definition comes in `wayland-protocols-devel`, not yet in the dev box
 - "No internet" when something fails: needs the DNS filter, so it moves to the OS image milestone
 
