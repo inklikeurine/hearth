@@ -36,11 +36,13 @@ class Failures : public QObject {
 public:
     using QObject::QObject;
 
-    // SUBJECT is what it happened to, such as an app's name.
-    Q_INVOKABLE static FailureText describe(const QString &code, const QString &subject = { });
+    // SUBJECT is what it happened to, such as an app's name. It stays on screen:
+    // the help address carries the code and what the box is, as details() says
+    // it, but never the subject. ROOT is where /etc and /sys are, for tests.
+    Q_INVOKABLE static FailureText describe(const QString &code, const QString &subject = { },
+        const QString &root = QStringLiteral("/"));
     static QStringList codes();
     // The bottom line, for support: Hearth's version, the OS image's build when
-    // there is one, the graphics chips and the memory. On screen only: none of
-    // it goes in the QR code. ROOT is where /etc and /sys are, for tests.
+    // there is one, the graphics chips and the memory.
     Q_INVOKABLE static QString details(const QString &root = QStringLiteral("/"));
 };

@@ -1,6 +1,6 @@
 # Error codes
 
-Every failure screen says what happened, what still works and what to do, and shows one of these codes, small, with a QR code to its help page on the project's wiki (`https://github.com/inklikeurine/hearth/wiki/CODE?version=VERSION`). The address holds the code and Hearth's version, nothing else, and the box sends nothing.
+Every failure screen says what happened, what still works and what to do, and shows one of these codes, small, with a QR code to its help page on the project's wiki (`https://github.com/inklikeurine/hearth/wiki/CODE?version=…&build=…&graphics=…&memory=…`). The address holds the code and what the box is: Hearth's version, the image build, each graphics chip's driver and ID, and the memory, as the screen's bottom line shows them. Never an app's name, and the box sends nothing.
 
 How it works:
 - A code is `HEARTH-AREA-NUMBER`, such as `HEARTH-APP-001`. A number is never used again for something else.

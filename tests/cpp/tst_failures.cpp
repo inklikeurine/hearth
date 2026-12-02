@@ -11,8 +11,28 @@
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrlQuery>
 
 using namespace Qt::StringLiterals;
+
+namespace {
+
+// An OS image's os-release, and two graphics chips with one screen plugged in.
+void fakeBox(const QTemporaryDir &root)
+{
+    const auto write = [&root](const QString &path, const QByteArray &text) {
+        QVERIFY(QDir(root.path()).mkpath(QFileInfo(path).path()));
+        QFile file(root.filePath(path));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(text);
+    };
+    write(u"etc/os-release"_s, "NAME=Hearth\nIMAGE_VERSION=\"2026.11.30\"\n");
+    write(u"sys/class/drm/card1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
+    write(u"sys/class/drm/card1-HDMI-A-1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
+    write(u"sys/class/drm/card2/device/uevent"_s, "DRIVER=amdgpu\nPCI_ID=1002:15DD\n");
+}
+
+} // namespace
 
 class TestFailures : public QObject {
     Q_OBJECT
@@ -53,27 +73,34 @@ private Q_SLOTS:
         QCOMPARE(Failures::describe(u"HEARTH-APP-001"_s, name).what, name + u" couldn't start."_s);
     }
 
-    void theHelpAddressHoldsTheCodeAndVersionOnly()
+    void theHelpAddressCarriesWhatTheBoxIsButNotTheAppsName()
     {
-        const QUrl help = Failures::describe(u"HEARTH-APP-001"_s, u"Secret name"_s).help;
-        QCOMPARE(help.toString(),
-            u"https://github.com/inklikeurine/hearth/wiki/HEARTH-APP-001?version=" EXPECTED_VERSION
-            ""_s);
+        QTemporaryDir root;
+        fakeBox(root);
+        const QUrl help
+            = Failures::describe(u"HEARTH-APP-001"_s, u"Secret name"_s, root.path() + u'/').help;
+        QCOMPARE(help.adjusted(QUrl::RemoveQuery).toString(),
+            u"https://github.com/inklikeurine/hearth/wiki/HEARTH-APP-001"_s);
+        const QUrlQuery query(help);
+        QCOMPARE(query.queryItemValue(u"version"_s), u"" EXPECTED_VERSION ""_s);
+        QCOMPARE(query.queryItemValue(u"build"_s), u"2026.11.30"_s);
+        QCOMPARE(query.queryItemValue(u"graphics"_s), u"i915 8086:5917,amdgpu 1002:15DD"_s);
+        QVERIFY2(query.queryItemValue(u"memory"_s).endsWith(u" GB"_s), qPrintable(help.toString()));
+        QVERIFY(!help.toString().contains(u"Secret"_s));
+
+        // Outside an image, with no graphics chip found: only what's known.
+        QTemporaryDir empty;
+        const QUrlQuery bare(
+            Failures::describe(u"HEARTH-APP-001"_s, { }, empty.path() + u'/').help);
+        QVERIFY(!bare.hasQueryItem(u"build"_s));
+        QVERIFY(!bare.hasQueryItem(u"graphics"_s));
+        QVERIFY(bare.hasQueryItem(u"memory"_s));
     }
 
     void theBottomLineSaysWhatTheBoxIs()
     {
         QTemporaryDir root;
-        const auto write = [&root](const QString &path, const QByteArray &text) {
-            QVERIFY(QDir(root.path()).mkpath(QFileInfo(path).path()));
-            QFile file(root.filePath(path));
-            QVERIFY(file.open(QIODevice::WriteOnly));
-            file.write(text);
-        };
-        write(u"etc/os-release"_s, "NAME=Hearth\nIMAGE_VERSION=\"2026.11.30\"\n");
-        write(u"sys/class/drm/card1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
-        write(u"sys/class/drm/card1-HDMI-A-1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
-        write(u"sys/class/drm/card2/device/uevent"_s, "DRIVER=amdgpu\nPCI_ID=1002:15DD\n");
+        fakeBox(root);
         const QString details = Failures::details(root.path() + u'/');
         QVERIFY2(details.startsWith(u"Hearth " EXPECTED_VERSION
                                     " · Build 2026.11.30 · Intel graphics (i915, 8086:5917)"

@@ -69,13 +69,18 @@ QString valueIn(const QString &path, QLatin1StringView key)
     return { };
 }
 
-// Each graphics chip, as the kernel reports it: the maker, the driver and the
-// chip's PCI ID, such as "Intel graphics (i915, 8086:5917)".
-QStringList graphicsChips(const QString &root)
+// A graphics chip, as the kernel reports it.
+struct Chip {
+    QString vendor; // the PCI vendor ID, such as 8086
+    QString driver; // such as i915
+    QString id; // the PCI vendor and chip ID, such as 8086:5917
+};
+
+QList<Chip> graphicsChips(const QString &root)
 {
     static const QRegularExpression card(u"^card[0-9]+$"_s);
     const QDir drm(root + u"sys/class/drm"_s);
-    QStringList chips;
+    QList<Chip> chips;
     for (const QStringList cards = drm.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
         const QString &name : cards) {
         const QString uevent = drm.filePath(name + u"/device/uevent"_s);
@@ -83,26 +88,25 @@ QStringList graphicsChips(const QString &root)
         if (!card.match(name).hasMatch() || id.isEmpty()) {
             continue;
         }
-        const QString vendor = id.section(u':', 0, 0).toLower();
-        const QString driver = valueIn(uevent, "DRIVER"_L1);
-        QString maker;
-        if (vendor == "8086"_L1) {
-            maker = i18n("Intel graphics");
-        } else if (vendor == "1002"_L1) {
-            maker = i18n("AMD graphics");
-        } else if (vendor == "10de"_L1) {
-            maker = i18n("NVIDIA graphics");
-        } else {
-            maker = i18n("Graphics");
-        }
-        chips << i18nc("graphics maker (driver, chip ID)", "%1 (%2, %3)", maker, driver, id);
+        chips << Chip { id.section(u':', 0, 0).toLower(), valueIn(uevent, "DRIVER"_L1), id };
     }
     return chips;
 }
 
+// mkosi writes the image's version into os-release; the dev box has none.
+QString imageBuild(const QString &root)
+{
+    return valueIn(root + u"etc/os-release"_s, "IMAGE_VERSION"_L1);
+}
+
+qint64 memoryBytes()
+{
+    return qint64(sysconf(_SC_PHYS_PAGES)) * sysconf(_SC_PAGE_SIZE);
+}
+
 } // namespace
 
-FailureText Failures::describe(const QString &code, const QString &subject)
+FailureText Failures::describe(const QString &code, const QString &subject, const QString &root)
 {
     auto found = std::find_if(failures.begin(), failures.end(),
         [&code](const Failure &failure) { return code == QLatin1String(failure.code); });
@@ -110,9 +114,22 @@ FailureText Failures::describe(const QString &code, const QString &subject)
         found = std::prev(failures.end());
     }
     const QString known = QString::fromLatin1(found->code);
-    // Nothing else goes in: the address is on screen, and the box sends nothing.
+    // What the box is, untranslated, for whoever helps. Never the subject.
+    QUrlQuery query { { u"version"_s, QStringLiteral(HEARTH_VERSION) } };
+    if (const QString build = imageBuild(root); !build.isEmpty()) {
+        query.addQueryItem(u"build"_s, build);
+    }
+    QStringList chips;
+    for (const QList<Chip> found = graphicsChips(root); const Chip &chip : found) {
+        chips << chip.driver + u' ' + chip.id;
+    }
+    if (!chips.isEmpty()) {
+        query.addQueryItem(u"graphics"_s, chips.join(u','));
+    }
+    query.addQueryItem(u"memory"_s,
+        QLocale::c().formattedDataSize(memoryBytes(), 1, QLocale::DataSizeTraditionalFormat));
     QUrl help(helpPages + known);
-    help.setQuery(QUrlQuery { { u"version"_s, QStringLiteral(HEARTH_VERSION) } });
+    help.setQuery(query);
     const auto what = KLocalizedString(found->what);
     const bool named = QByteArrayView(found->what.untranslatedText()).contains("%1");
     return { known, named ? what.subs(subject).toString() : what.toString(),
@@ -131,14 +148,24 @@ QStringList Failures::codes()
 QString Failures::details(const QString &root)
 {
     QStringList parts { i18n("Hearth %1", QStringLiteral(HEARTH_VERSION)) };
-    // mkosi writes the image's version into os-release; the dev box has none.
-    if (const QString image = valueIn(root + u"etc/os-release"_s, "IMAGE_VERSION"_L1);
-        !image.isEmpty()) {
-        parts << i18n("Build %1", image);
+    if (const QString build = imageBuild(root); !build.isEmpty()) {
+        parts << i18n("Build %1", build);
     }
-    parts << graphicsChips(root);
-    const qint64 bytes = qint64(sysconf(_SC_PHYS_PAGES)) * sysconf(_SC_PAGE_SIZE);
-    parts << i18n(
-        "%1 memory", QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat));
+    for (const QList<Chip> found = graphicsChips(root); const Chip &chip : found) {
+        QString maker;
+        if (chip.vendor == "8086"_L1) {
+            maker = i18n("Intel graphics");
+        } else if (chip.vendor == "1002"_L1) {
+            maker = i18n("AMD graphics");
+        } else if (chip.vendor == "10de"_L1) {
+            maker = i18n("NVIDIA graphics");
+        } else {
+            maker = i18n("Graphics");
+        }
+        parts << i18nc(
+            "graphics maker (driver, chip ID)", "%1 (%2, %3)", maker, chip.driver, chip.id);
+    }
+    parts << i18n("%1 memory",
+        QLocale().formattedDataSize(memoryBytes(), 1, QLocale::DataSizeTraditionalFormat));
     return parts.join(u" · "_s);
 }
