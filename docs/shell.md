@@ -12,7 +12,7 @@ The shell is the program that draws Hearth: the home screen, the menu, the overl
 | Every control, in both themes | `build/tests/gallery/hearth-gallery [high-contrast]` |
 | The session test, with pictures | `tests/session/run.sh build PICTURE_FOLDER` |
 
-In the dev box nothing the shell does reaches your desktop: it uses no message bus, so power buttons, notifications and media keys do nothing there. `src/shell/system/buses.cpp` decides that.
+In the dev box nothing the shell does reaches your desktop: it uses no message bus, so power buttons, notifications and media keys do nothing there. `src/shell/system/buses.cpp` decides that. A test can start a private session bus and name it in `HEARTH_TEST_BUS`, as the session test does for notifications; there's never a system bus.
 
 ## How a session fits together
 

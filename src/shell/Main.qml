@@ -251,6 +251,7 @@ Window {
                 settings: window.settingsOpen,
                 textBox: server.textBoxFocused,
                 theme: shellSettings.usedTheme,
+                unseen: notificationService.unseen,
                 volume: volumeBar.showing
             })
 

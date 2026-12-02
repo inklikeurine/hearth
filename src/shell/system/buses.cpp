@@ -19,8 +19,15 @@ bool isTestSession()
 
 QDBusConnection session()
 {
-    return isTestSession() ? QDBusConnection(QStringLiteral("none"))
-                           : QDBusConnection::sessionBus();
+    if (!isTestSession()) {
+        return QDBusConnection::sessionBus();
+    }
+    // Named outright, never found in DBUS_SESSION_BUS_ADDRESS: that may be the
+    // desktop's.
+    const QString address = qEnvironmentVariable("HEARTH_TEST_BUS");
+    return address.isEmpty()
+        ? QDBusConnection(QStringLiteral("none"))
+        : QDBusConnection::connectToBus(address, QStringLiteral("hearth-test"));
 }
 
 QDBusConnection system()

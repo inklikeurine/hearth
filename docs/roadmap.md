@@ -129,7 +129,7 @@ Tasks, by component:
 - Appearance: the font setting and day/night themes, which need a second everyday theme first
 - Accessibility: mono audio and balance belong with the Sound page (hardware milestone)
 
-**Notifications** (done: the service, the bell's list and short pop-ups). Not tried with a real app: the dev box can't run a private message bus without `dbus-daemon`, and the host's must not be touched.
+**Notifications** (done: the service, the bell's list and short pop-ups). A real app's notification (`notify-send`) reaches the bell and the list in the session test, over a private bus the test starts and names in `HEARTH_TEST_BUS` (2026-12-01). The pop-up covers the bell's badge; the notifications' look is still to design.
 
 **Failure screens** (done: the screen, the [error code list](error-codes.md), QR codes; what happened, what still works and what to do, with the code small (agreed 2026-11-26); a bottom line with Hearth's version, the image's build from os-release, each graphics chip as maker, driver and PCI ID, and the memory (Claude's picks: no chip-name database, so no new package); an app that can't start, ends early or crashes shows one). Still to come: the wiki pages, and error history in Settings.
 

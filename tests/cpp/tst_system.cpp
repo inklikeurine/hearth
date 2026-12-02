@@ -130,6 +130,18 @@ private Q_SLOTS:
         QCOMPARE(failed.count(), 1);
     }
 
+    void aTestMayNameItsOwnSessionBus()
+    {
+        qunsetenv("HEARTH_SESSION_DEV");
+        qputenv("HEARTH_TEST_BUS", "unix:path=/nowhere/bus");
+        QCOMPARE(Buses::session().name(), u"hearth-test"_s);
+        // Never the system bus: that one is the computer's own.
+        QVERIFY(!Buses::system().isConnected());
+        qunsetenv("HEARTH_TEST_BUS");
+        QVERIFY(!Buses::session().isConnected());
+        QVERIFY(Buses::session().name() != u"hearth-test"_s);
+    }
+
     void onlyARealSessionUsesTheBuses()
     {
         QVERIFY(Buses::isTestSession({ }, false));

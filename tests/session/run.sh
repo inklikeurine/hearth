@@ -61,12 +61,19 @@ END
 chmod +x "$work/bin/wpctl"
 export PATH="$work/bin:$PATH"
 
+# A message bus of the test's own, for apps' notifications. The shell uses it
+# only because it's named here; everything else still finds no bus.
+dbus-daemon --session --address="unix:path=$work/bus" --nofork --nopidfile &
+bus=$!
+export HEARTH_TEST_BUS="unix:path=$work/bus"
+for _ in {1..50}; do [[ -S "$work/bus" ]] && break; sleep 0.1; done
+
 "$repo/src/session/hearth-session" --dev >"$work/session.log" 2>&1 &
 session=$!
 
 finish() {
-    kill "$session" 2>/dev/null
-    wait "$session" 2>/dev/null
+    kill "$session" "$bus" 2>/dev/null
+    wait "$session" "$bus" 2>/dev/null
     rm -rf "$work"
 }
 trap finish EXIT
