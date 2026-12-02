@@ -45,6 +45,10 @@ printf '[Desktop Entry]\nType=Application\nName=Test d-missing\nExec=/nowhere/at
 app e-fullscreen fullscreen
 app f-text text
 app g-boxes boxes
+printf '[Desktop Entry]\nType=Application\nName=Test h-sdl\nExec=%s h-sdl %s\n' \
+    "$build/tests/session/sdlapp/hearth-sdlapp" "$log" >"$work/data/applications/h-sdl.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Test i-gtk\nExec=gtk4-demo --run=entry_undo\n' \
+    >"$work/data/applications/i-gtk.desktop"
 
 # Instead of the real one, which would change the desktop's volume.
 mkdir -p "$work/bin"

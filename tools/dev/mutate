@@ -33,7 +33,7 @@ CONFIGURE = [
     "-DQT_QML_NO_CACHEGEN=ON",
 ]
 # The session test runs the real programs.
-SESSION_TARGETS = ["hearth-shell", "hearth-send", "hearth-testapp", "hearth-keyboard"]
+SESSION_TARGETS = ["hearth-shell", "hearth-send", "hearth-testapp", "hearth-sdlapp", "hearth-keyboard"]
 
 
 def box(command):

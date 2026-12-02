@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+add_subdirectory(sdlapp)
 add_subdirectory(testapp)
 
 # The whole session, in a labwc with no screen.
