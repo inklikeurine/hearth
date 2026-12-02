@@ -14,6 +14,8 @@ The shell is the program that draws Hearth: the home screen, the menu, the overl
 
 In the dev box nothing the shell does reaches your desktop: it uses no message bus, so power buttons, notifications and media keys do nothing there. `src/shell/system/buses.cpp` decides that. A test can start a private session bus and name it in `HEARTH_TEST_BUS`, as the session test does for notifications; there's never a system bus.
 
+In a dev session, `hearth-send test-screensaver-quick` makes the screensaver over apps start after two seconds instead of minutes, for the session test; `hearth-send test-screensaver-normal` undoes it. A normal session ignores both.
+
 ## How a session fits together
 
 1. greetd runs `hearth-session` for a profile ([src/session](../src/session)).

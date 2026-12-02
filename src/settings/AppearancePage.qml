@@ -163,7 +163,7 @@ SettingsPage {
         readonly property list<int> minutes: [0, 1, 2, 5, 10, 30]
 
         current: Math.max(0, minutes.indexOf(page.settings.screensaverMinutes))
-        detail: KI18n.i18n("On Hearth's own screens, when nobody presses anything")
+        detail: KI18n.i18n("When nobody presses anything. Apps playing a film can keep it off.")
         objectName: "screensaver"
         options: minutes.map(count => count === 0 ? KI18n.i18n("Off") : KI18n.i18np("After 1 minute", "After %1 minutes", count))
         text: KI18n.i18n("Screensaver")

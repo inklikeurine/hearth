@@ -51,9 +51,7 @@ RULES FOR YOUR ANSWER
 | Notifications' look, and the menu in more detail. Future UI rounds (the lead) | Neither has been mocked up | [UI guide](ui-guide.md) |
 | Profile picture crop controls: mock-up and flow. Later (the lead) | Needed before import can be built | Design doc, Profile pictures |
 | Is importing profile pictures admin-only? To consider (the lead) | Pictures are shared by every profile | Design doc, Profile pictures |
-| Screensaver over apps (Claude, 2026-12-01). The idle protocol is in the dev box now, but compositors count pointer movement as activity [M, to check in labwc's source], so a twitching air mouse would keep it from ever starting. Options: build it anyway (works with infrared remotes and keyboards); add a shell-side rule that ignores pointer movement (can't see keys pressed inside apps); leave it to Hearth's own screens. Claude's pick: build it anyway, and say so on the Appearance page | Burn-in protection over paused apps | Roadmap, Overlays |
-| Single-row keyboard, round 2 layout: where Space, Delete, Enter and Close go once abc / ABC / 123 / #+= sit below the keys. Claude can't see the mockup canvas (Claude, 2026-12-01) | Blocks rebuilding the single row as agreed | Design doc, On-screen keyboard |
-| Should the notifications list follow the menu's side? Today it stays on the right, by the bell (Claude's pick, 2026-12-01) | The menu now docks left | Roadmap, System menu |
+| Single-row keyboard: essentially a copy of how tvOS does it (the lead, 2026-12-01). The lead reviews how single-row keyboards work first; held until the next round of work | Blocks rebuilding the single row | Design doc, On-screen keyboard |
 | Review the failure screen's QR-code privacy wording. At alpha and each release candidate (the lead) | Depends on what diagnostic data the code carries | Design doc, Failure screens |
 
 ## Research tasks for a Sonnet chat

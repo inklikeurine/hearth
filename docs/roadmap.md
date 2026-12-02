@@ -107,20 +107,20 @@ Tasks, by component:
 **Home screen** (done: app list with each profile's order, rows of tiles with the next row peeking in, starting an app, rows and columns read from config, background picture, window switching: Home, return to a running app, one app at a time; Move mode from the menu)
 - Celebrations and particles: waiting on the lead (what they are, below)
 
-**Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver; volume through WirePlumber's `wpctl`)
-- The screensaver covers Hearth's own screens only. Over apps it needs the idle protocol (`ext-idle-notify-v1`), whose definition comes in `wayland-protocols-devel`, not yet in the dev box
+**Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver, over Hearth's screens and over apps; volume through WirePlumber's `wpctl`)
+- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet: Hearth would answer that interface itself. Which of the planned apps ask which way is untested
 - "No internet" when something fails: needs the DNS filter, so it moves to the OS image milestone
 
 **Key handling** (done: key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's own screens)
 - Other air mice and infrared remotes: untested
 
 **System menu** (done: the menu with its system section, play and pause through MPRIS, the [Menu Contribution API](menu-api.md) draft and its D-Bus interface; drawn in the shell's window over home and Settings, blurring them, and as an overlay over apps, solid on labwc; docked on the left, sliding in, or fading in with less movement, with a setting on the Appearance page for the right edge)
-- Closing is instant: it doesn't slide out. The notifications list stays on the right, by the bell (Claude's picks, 2026-11-29)
+- Closing is instant: it doesn't slide out (Claude's pick, 2026-11-29). The notifications list opens on the side opposite the menu (the lead, 2026-12-01)
 - Compositor blur over apps: untested, since labwc can't; the niri spike tries it
 - The API's format and limits wait on the lead
 - A native app using the API for real: not tried; there's no such app yet
 
-**On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift as agreed on 2026-11-26: one press for the next character, digits giving the symbols above them, two presses within 0.6 seconds lock it (Claude's pick: longer than the 0.3 seconds "Ignore double presses" drops), any other press turns it off; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless; GTK4 (gtk4-demo) and an SDL3 test app, as SDL is what Moonlight uses, in the session test since 2026-12-01.
+**On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift as agreed on 2026-11-26: one press for the next character, digits giving the symbols above them, two presses within 0.4 seconds lock it (the lead, 2026-12-01; longer than the 0.3 seconds "Ignore double presses" drops), any other press turns it off; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless; GTK4 (gtk4-demo) and an SDL3 test app, as SDL is what Moonlight uses, in the session test since 2026-12-01.
 - Gamepad wheel: a stub, driven by arrows; words are cut off at 150% text size
 - Word suggestions, kept per profile, with an off switch: not built (ranking waits on the lead, see the design doc)
 - Its Settings page has the layout choice only: QWERTY, A to Z, one row. The wheel isn't offered until it's designed (Claude's picks, 2026-12-01)

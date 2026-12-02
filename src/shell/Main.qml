@@ -66,6 +66,13 @@ Window {
         case "volume-mute":
             volume.toggleMute();
             break;
+        // For the session test, in dev sessions only.
+        case "test-screensaver-quick":
+            appIdle.setQuick(true);
+            break;
+        case "test-screensaver-normal":
+            appIdle.setQuick(false);
+            break;
         default:
             router.handle(command);
         }
@@ -123,6 +130,7 @@ Window {
     ShellSettings {
         id: shellSettings
 
+        objectName: "shellSettings"
         readonly property var keys: [shellSettings.extraKeys, shellSettings.repeatSpeed]
         property string usedTheme
 
@@ -223,11 +231,22 @@ Window {
         seconds: 60
     }
 
-    // The home screen and settings only: what's in an app may be a film.
+    // The home screen and settings, where pointer movement doesn't count.
     IdleWatcher {
         id: saverWatch
 
         running: switcher.homeInFront && !failureOverlay.shown
+        seconds: shellSettings.screensaverMinutes * 60
+
+        onIdleChanged: saverOverlay.shown = idle
+    }
+
+    // Over apps, as labwc sees it. An app playing a film holds it off, if it
+    // asks for the screen to stay on.
+    AppIdleWatcher {
+        id: appIdle
+
+        running: !switcher.homeInFront && !failureOverlay.shown
         seconds: shellSettings.screensaverMinutes * 60
 
         onIdleChanged: saverOverlay.shown = idle
@@ -432,8 +451,11 @@ Window {
             id: notificationList
 
             anchors.fill: parent
+            // The lead's call (2026-12-01): opposite the menu.
+            edge: shellSettings.menuOnRight ? Qt.LeftEdge : Qt.RightEdge
             focus: true
             notifications: notificationService
+            objectName: "notificationList"
 
             onDismissed: window.dismiss()
         }

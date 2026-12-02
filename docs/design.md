@@ -60,7 +60,7 @@ The following features are classified as "nice to have".
 ### When things break
 - Solo projects forget the broken state, so Hearth designs it first. Every failure has a screen: one sentence, what to do next, an error code and a QR code.
 - Every error code is human readable (`HEARTH-UPDATE-012`), and help pages live on the project's GitHub wiki.
-- The QR code carries only the error code and the Hearth version. The box sends nothing.
+- The QR code carries the error code and what the box is: the Hearth version, the image build, the graphics chips and the memory (the lead, 2026-12-01: "the failure info should go into the QR code if it can"). Never an app's name. The box sends nothing.
 - Process rule: every piece of work has a "what it looks like when it breaks" part and isn't done until its failure screens exist.
 
 ### Accessibility
@@ -205,8 +205,8 @@ Decided:
 
 Built (Claude's technical picks, 2026-11-25):
 - The status bar moves a few pixels each minute and dims after a minute with no press. The screensaver is a black screen with a dim clock that moves every 30 seconds; any press ends it and does nothing else.
-- The screensaver covers Hearth's own screens only, so it never covers a film. Covering an idle app needs the idle protocol; see the roadmap.
-- Pointer movement doesn't count as a press: an air mouse on a sofa cushion is never quite still.
+- On Hearth's own screens, pointer movement doesn't count as a press.
+- The screensaver covers apps too (the lead, 2026-12-01: "build it anyway"). It goes by labwc's word that nobody has pressed anything (the idle protocol, `ext-idle-notify-v1`), where pointer movement does count. An app that asks for the screen to stay on (the `idle-inhibit` protocol, as SDL apps do) holds it off: labwc 0.20.2 sets its idle notifier "inhibited" while any app holds that ([labwc src/idle.c](https://github.com/labwc/labwc/blob/0.20.2/src/idle.c)) [C].
 - Power asks logind without a password prompt; in the dev box, power buttons only show a failure screen, so a test can't switch the computer off.
 
 ### Key handling
