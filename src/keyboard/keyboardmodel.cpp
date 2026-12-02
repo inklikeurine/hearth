@@ -102,9 +102,12 @@ void KeyboardModel::press()
     case KeyAction::Enter:
         Q_EMIT enter();
         break;
-    case KeyAction::Shift:
-        setShift(m_shift == Off ? Once : m_shift == Once ? Locked : Off);
+    case KeyAction::Shift: {
+        const bool quick = m_shift == Once && m_shiftPressed.durationElapsed() < m_quick;
+        m_shiftPressed.start();
+        setShift(m_shift == Off ? Once : quick ? Locked : Off);
         break;
+    }
     case KeyAction::Symbols:
         show(Page::Symbols);
         // A second press goes back.
@@ -134,6 +137,13 @@ void KeyboardModel::setShift(ShiftState shift)
 
 QString KeyboardModel::textOf(const Key &key) const
 {
-    // Only letters: ".com" stays as it is.
-    return m_shift != Off && key.text.size() == 1 ? key.text.toUpper() : key.text;
+    // Only single characters: ".com" stays as it is. Digits become the symbols
+    // above them on a US keyboard.
+    static const QString digits = u"1234567890"_s;
+    static const QString symbols = u"!@#$%^&*()"_s;
+    if (m_shift == Off || key.text.size() != 1) {
+        return key.text;
+    }
+    const qsizetype digit = digits.indexOf(key.text);
+    return digit >= 0 ? QString(symbols.at(digit)) : key.text.toUpper();
 }

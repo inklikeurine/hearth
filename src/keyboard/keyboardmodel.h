@@ -4,7 +4,10 @@
 #include "layout.h"
 
 #include <QAbstractListModel>
+#include <QElapsedTimer>
 #include <QtQml/qqmlregistration.h>
+
+#include <chrono>
 
 // The keys on screen: which is highlighted, Shift, and what pressing one does.
 class KeyboardModel : public QAbstractListModel {
@@ -20,7 +23,8 @@ class KeyboardModel : public QAbstractListModel {
 
 public:
     enum Role { Action = Qt::UserRole, Text, Place };
-    // Once: for the next letter only. Locked: until pressed again.
+    // Once: for the next character only. Locked: two quick presses, until
+    // pressed again.
     enum ShiftState { Off, Once, Locked };
     Q_ENUM(ShiftState)
 
@@ -59,6 +63,11 @@ public:
     void press();
     // A key pressed with the pointer: it takes the highlight too.
     Q_INVOKABLE void pressKey(int index);
+    // How soon a second press of Shift has to come to lock it.
+    void setQuickPress(std::chrono::milliseconds quick)
+    {
+        m_quick = quick;
+    }
 
 Q_SIGNALS:
     // Any key, with the remote or the pointer.
@@ -86,4 +95,7 @@ private:
     int m_current = -1;
     qreal m_column = 0;
     ShiftState m_shift = Off;
+    QElapsedTimer m_shiftPressed;
+    // Above the 300 ms in which "Ignore double presses" drops the second press.
+    std::chrono::milliseconds m_quick { 600 };
 };

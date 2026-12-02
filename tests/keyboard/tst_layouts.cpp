@@ -336,6 +336,35 @@ private Q_SLOTS:
         QCOMPARE(model.shift(), KeyboardModel::Off);
     }
 
+    void aSlowSecondShiftTurnsItOff()
+    {
+        KeyboardModel model;
+        model.open(LayoutKind::Qwerty, FieldKind::Text);
+        const int shift = model.keys().find(KeyAction::Shift);
+        // Every second press counts as slow.
+        model.setQuickPress(std::chrono::milliseconds(0));
+        model.pressKey(shift);
+        QCOMPARE(model.shift(), KeyboardModel::Once);
+        model.pressKey(shift);
+        QCOMPARE(model.shift(), KeyboardModel::Off);
+    }
+
+    void shiftedDigitsAreSymbols()
+    {
+        KeyboardModel model;
+        model.open(LayoutKind::Qwerty, FieldKind::Text);
+        QSignalSpy typed(&model, &KeyboardModel::typed);
+        const int one = keyWith(model, u"1"_s);
+        const int zero = keyWith(model, u"0"_s);
+        model.pressKey(model.keys().find(KeyAction::Shift));
+        QCOMPARE(model.index(one).data(KeyboardModel::Text).toString(), u"!"_s);
+        QCOMPARE(model.index(zero).data(KeyboardModel::Text).toString(), u")"_s);
+        model.pressKey(one);
+        model.pressKey(one);
+        QCOMPARE(typed.at(0).at(0).toString(), u"!"_s);
+        QCOMPARE(typed.at(1).at(0).toString(), u"1"_s);
+    }
+
     void symbolsAndBackWithTheSameKey()
     {
         for (const LayoutKind layout : layouts()) {

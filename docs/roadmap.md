@@ -120,7 +120,7 @@ Tasks, by component:
 - The API's format and limits wait on the lead
 - A native app using the API for real: not tried; there's no such app yet
 
-**On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless.
+**On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift as agreed on 2026-11-26: one press for the next character, digits giving the symbols above them, two presses within 0.6 seconds lock it (Claude's pick: longer than the 0.3 seconds "Ignore double presses" drops), any other press turns it off; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless.
 - Gamepad wheel: a stub, driven by arrows; words are cut off at 150% text size
 - Word suggestions, kept per profile, with an off switch: not built (ranking waits on the lead, see the design doc)
 - A Settings page for the keyboard: not built
