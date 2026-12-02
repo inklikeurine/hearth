@@ -6,8 +6,9 @@ import Hearth.Controls
 import Hearth.Failures
 import Hearth.Theme
 
-// What every failure looks like: one sentence, what to do next, the error code
-// and a QR code to its help page.
+// What every failure looks like: what happened in one sentence, what still
+// works, what to do next, the error code, small, and a QR code to its help page.
+// The bottom line says what the box is, for support.
 FocusScope {
     id: screen
 
@@ -22,7 +23,7 @@ FocusScope {
         ok.forceActiveFocus();
     }
 
-    Accessible.description: screen.failure.next
+    Accessible.description: screen.failure.works + " " + screen.failure.next
     Accessible.name: screen.failure.what
     Accessible.role: Accessible.AlertMessage
 
@@ -53,6 +54,14 @@ FocusScope {
 
         Label {
             elide: Text.ElideNone
+            objectName: "works"
+            text: screen.failure.works
+            width: parent.width
+            wrapMode: Text.Wrap
+        }
+
+        Label {
+            elide: Text.ElideNone
             objectName: "next"
             text: screen.failure.next
             width: parent.width
@@ -61,6 +70,7 @@ FocusScope {
 
         Label {
             color: Theme.tokens.colors.textDim
+            font.pixelSize: Theme.tokens.sizes.textSmall
             objectName: "code"
             text: KI18n.i18n("Error code: %1", screen.failure.code)
             width: parent.width
@@ -125,5 +135,22 @@ FocusScope {
         horizontalAlignment: Text.AlignHCenter
         text: KI18n.i18n("Scan for help")
         width: qr.width
+    }
+
+    Label {
+        id: details
+
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.tokens.sizes.safeVertical
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.tokens.sizes.safeSide
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.tokens.sizes.safeSide
+        color: Theme.tokens.colors.textDim
+        elide: Text.ElideNone
+        font.pixelSize: Theme.tokens.sizes.textSmall
+        objectName: "details"
+        text: Failures.details()
+        wrapMode: Text.Wrap
     }
 }

@@ -6,19 +6,21 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
-// What a failure screen says: what went wrong in one sentence, what to do next,
-// and where the code's help page is.
+// What a failure screen says: what went wrong in one sentence, what still
+// works, what to do next, and where the code's help page is.
 struct FailureText {
     Q_GADGET
     QML_VALUE_TYPE(failureText)
     Q_PROPERTY(QString code MEMBER code)
     Q_PROPERTY(QString what MEMBER what)
+    Q_PROPERTY(QString works MEMBER works)
     Q_PROPERTY(QString next MEMBER next)
     Q_PROPERTY(QUrl help MEMBER help)
 
 public:
     QString code;
     QString what;
+    QString works;
     QString next;
     QUrl help;
 };
@@ -37,4 +39,8 @@ public:
     // SUBJECT is what it happened to, such as an app's name.
     Q_INVOKABLE static FailureText describe(const QString &code, const QString &subject = { });
     static QStringList codes();
+    // The bottom line, for support: Hearth's version, the OS image's build when
+    // there is one, the graphics chips and the memory. On screen only: none of
+    // it goes in the QR code. ROOT is where /etc and /sys are, for tests.
+    Q_INVOKABLE static QString details(const QString &root = QStringLiteral("/"));
 };

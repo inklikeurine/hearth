@@ -105,9 +105,28 @@ Item {
             verify(findChild(screen, "what").text.endsWith("couldn't start."));
         }
 
+        function test_saysWhatStillWorks() {
+            const works = findChild(screen, "works");
+            verify(works.visible);
+            compare(works.text, screen.failure.works);
+        }
+
+        // Small: it's for support.
+        function test_codeIsSmall() {
+            compare(findChild(screen, "code").font.pixelSize, screen.Theme.tokens.sizes.textSmall);
+        }
+
+        function test_bottomLineSaysWhatTheBoxIs() {
+            const details = findChild(screen, "details");
+            verify(details.text.startsWith("Hearth "), details.text);
+            verify(details.text.includes("memory"), details.text);
+            const place = details.mapToItem(root, 0, 0);
+            verify(place.y > root.height / 2);
+        }
+
         // At the largest text size too, nothing is cut off or off the screen.
         function test_everythingFits() {
-            for (const name of ["what", "next", "code"]) {
+            for (const name of ["what", "works", "next", "code", "details"]) {
                 const label = findChild(largeScreen, name);
                 verify(!label.truncated, name);
                 const place = label.mapToItem(root, 0, 0);

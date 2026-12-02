@@ -2,11 +2,14 @@
 #include "failures.h"
 #include "qrcode.h"
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QPainter>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -37,6 +40,8 @@ private Q_SLOTS:
             QVERIFY(!text.what.contains(u'%'));
             QVERIFY(!text.next.isEmpty());
             QVERIFY(!text.next.contains(u'%'));
+            QVERIFY(!text.works.isEmpty());
+            QVERIFY(!text.works.contains(u'%'));
         }
         QCOMPARE(
             Failures::describe(u"HEARTH-APP-001"_s, u"Test"_s).what, u"Test couldn't start."_s);
@@ -54,6 +59,35 @@ private Q_SLOTS:
         QCOMPARE(help.toString(),
             u"https://github.com/inklikeurine/hearth/wiki/HEARTH-APP-001?version=" EXPECTED_VERSION
             ""_s);
+    }
+
+    void theBottomLineSaysWhatTheBoxIs()
+    {
+        QTemporaryDir root;
+        const auto write = [&root](const QString &path, const QByteArray &text) {
+            QVERIFY(QDir(root.path()).mkpath(QFileInfo(path).path()));
+            QFile file(root.filePath(path));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(text);
+        };
+        write(u"etc/os-release"_s, "NAME=Hearth\nIMAGE_VERSION=\"2026.11.30\"\n");
+        write(u"sys/class/drm/card1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
+        write(u"sys/class/drm/card1-HDMI-A-1/device/uevent"_s, "DRIVER=i915\nPCI_ID=8086:5917\n");
+        write(u"sys/class/drm/card2/device/uevent"_s, "DRIVER=amdgpu\nPCI_ID=1002:15DD\n");
+        const QString details = Failures::details(root.path() + u'/');
+        QVERIFY2(details.startsWith(u"Hearth " EXPECTED_VERSION
+                                    " · Build 2026.11.30 · Intel graphics (i915, 8086:5917)"
+                                    " · AMD graphics (amdgpu, 1002:15DD) · "_s),
+            qPrintable(details));
+        QVERIFY2(details.endsWith(u" memory"_s), qPrintable(details));
+
+        // The real /sys too: its files say they're 4096 bytes long, whatever they hold.
+        QVERIFY(Failures::details().startsWith(u"Hearth "_s));
+
+        // Outside an image, with no graphics chip found.
+        QTemporaryDir empty;
+        QVERIFY(
+            Failures::details(empty.path() + u'/').startsWith(u"Hearth " EXPECTED_VERSION " · "_s));
     }
 
     void anUnknownCodeStillSaysSomething()
