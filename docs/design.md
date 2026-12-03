@@ -526,24 +526,42 @@ Decided: real suspend by default, tested on first run; screen-off if the test fa
 
 Does: the settings screens, all reachable from the remote. The frame comes with the shell; each page ships with the feature it controls. Pages for hardware the box doesn't have are hidden or say what's missing. Built on system interfaces and KDE libraries that don't need Plasma.
 
-| Page | What's on it | Built on |
-|---|---|---|
-| Network | Ethernet, Wi-Fi if present, password entry, box name | NetworkManager |
-| Bluetooth | Only on boxes with Bluetooth: remotes, controllers, headphones | BlueZ |
-| Display | Resolution, refresh rate, screen fit, TV colour range, HDR where possible. Options a box can't use are shown greyed out with a one-line reason (the lead's ask, 2026-11-26) | labwc's output settings; colour range needs a helper of our own |
-| Sound | Outputs with the TV's own name; volume limit, mono, balance | PipeWire / WirePlumber |
-| Remotes | "Press the button you want for Back", reset to defaults, key-repeat speed | Key handling |
-| Apps | Installed apps, add a web app | Flatpak, web-app definitions |
-| Profiles and parental controls | See Profiles | Profiles service |
-| Appearance | Presets and sliders with live preview, day/night, fonts, rows and columns, background, menu side, theme packs from USB | Theme tokens |
-| Accessibility | The 1.0.0 set | Several |
-| Privacy and network activity | Every kind of connection, named, with its switch | Network rules |
-| Updates | Status, pause or delay, mirror, roll back | systemd-sysupdate; not its D-Bus interface, which goes away in systemd 263 |
-| Time and language | Time zone, region, language | timedated, localed |
-| Power | Sleep timer, wake on remote, the power-cut setting explained | logind |
-| Developer mode | SSH, more logs | — |
-| About and help | Version, hardware tier, codec status, error history | — |
-| Reset | Reset settings, or full factory reset | — |
+Built so far (Milestone 1): the pages are QML files in `src/settings/`, compiled into the shell as the `Hearth.Settings` module and drawn in the shell's own window, which is why the menu can blur over them. Their values go through `ShellSettings` (`src/shell/apps/shellsettings.cpp`) into `~/.config/hearth/shell.ini` and `keyboard.ini`; the keyboard watches those files and re-reads them when they change. The screens are a development UI, to be redesigned once the features behind them are learned.
+
+How Settings is built (Claude's pick, taken by the lead provisionally on 2026-12-02; no decision record until the lead confirms it):
+- **Native, in the shell.** The pages stay inside the shell's window, as now; there is no separate Settings program. Why: it opens instantly on a 4 GB box, Appearance can preview over Home live, it shares the theme and controls, and the remote never has to switch windows. A crash in a page takes the shell down, but the session already restarts it.
+- **Thin screens.** A page only shows values and passes on what the user picked. The work sits in one C++ class per backend (as `ShellSettings` is for Appearance), which the page talks to. Replacing the development UI then means rewriting QML only; the backends, the settings writers and their tests carry over.
+- **Two kinds of setting.** Per profile: stored in the profile's home folder, changed without admin rights (Appearance, Accessibility, Remotes, Keyboard). Box-wide: belong to the system and are shared by every profile (Network, Display, Updates, Time, Power and the rest). The table says which each page is.
+- **Per-profile settings: one store with change notices**, so the shell, the keyboard and the session see a change at once. Today that's the ini files above and a file watch.
+- **Box-wide settings go through the system's own services over D-Bus** (the message bus programs use to call each other) where one exists. Where none does, one small Hearth helper per job runs as a system service and the page calls it. Every privileged change is checked by polkit (the system service that decides who may do what), with Hearth's rules deciding by Unix group, as profiles' permissions already do ([polkit rules](research/P5-polkit-admin.md)).
+- **What's hard to undo:** moving Settings into its own program later means adding messaging between programs. Pulling the logic out of the QML is cheap either way.
+- Turned down for now: a separate Settings program (starts slower, loads the theme twice, and live preview over Home would need messaging between two programs; Plasma's System Settings works this way [M]), and pages as plug-ins each feature installs (only pays off if outside add-ons need pages; it can be added later).
+
+Pages, with what each talks to. Interface names are from memory [M] unless marked; the Settings system-interfaces research task in [questions and tasks](questions-and-tasks.md) checks them.
+
+| Page | What's on it | Whose | Talks to | Privileged? |
+|---|---|---|---|---|
+| Network | Ethernet, Wi-Fi if present, password entry, box name. A guest can join a network but can't forget one or see saved passwords (Guest profile) | Box | NetworkManager over D-Bus, through KDE's NetworkManagerQt (Fedora 45: `kf6-networkmanager-qt` 6.32 [C, the dev box's package cache]); the box name through systemd's hostnamed [M] | Yes: NetworkManager's own polkit actions [M] |
+| Bluetooth | Only on boxes with Bluetooth: remotes, controllers, headphones; discoverable only while the page is open | Box | BlueZ over D-Bus, through KDE's BluezQt (Fedora 45: `kf6-bluez-qt` 6.32 [C, the dev box's package cache]) | BlueZ's own rules; not checked |
+| Display | Resolution, refresh rate, screen fit, TV colour range, HDR where possible. Options a box can't use are shown greyed out with a one-line reason (the lead's ask, 2026-11-26). A new mode undoes itself unless kept (UI guide) | Box | labwc's output-management protocol, which labwc 0.20.2 offers [C] ([labwc protocols](research/2026-11-22-labwc-protocols-fedora45.md)). Changes made that way last only for the session, so Hearth keeps the choice and applies it at each session start (Claude's proposal). Colour range: a helper of our own, since the protocol has no colour-range setting | Colour range only (its helper) |
+| Sound | Outputs with the TV's own name; volume limit, mono, balance | Outputs: box. Volume limit, mono, balance: profile | PipeWire's session manager, WirePlumber, which runs in each profile's session [M]; the shell already sets volume through its `wpctl` tool [C]. No D-Bus. The rule that puts the TV first is box-wide, in the image | No |
+| Remotes | "Press the button you want for Back", reset to defaults, key-repeat speed | Profile | `ShellSettings`, written into labwc's settings for the session [C] | No |
+| Keyboard | The on-screen keyboard's layout | Profile | `keyboard.ini`, watched by the keyboard [C] | No |
+| Apps | Installed apps, add a web app; which apps a profile may open is on the parental-control screens | Box | Flatpak's library, libflatpak [M]; web-app definitions | Yes: Flatpak's polkit actions for system-wide installs [M]; the admin PIN can guard adding apps |
+| Profiles and parental controls | See Profiles | Box | Hearth's Profiles service, on the system bus | Yes: the admin PIN |
+| Appearance | Presets and sliders with live preview, day/night, fonts, rows and columns, background, menu side, theme packs from USB | Profile | Theme tokens, `ShellSettings` [C] | No |
+| Accessibility | The 1.0.0 set | Profile | `ShellSettings` [C]; mono and balance through WirePlumber, as on the Sound page | No |
+| Privacy and network activity | Every kind of connection, named, with its switch | Box | A Hearth helper over the firewall (nftables) and each service's switch | Yes |
+| Updates | Status, pause or delay, mirror, roll back | Box | A Hearth helper in front of systemd-sysupdate, so only the helper changes when systemd does; not sysupdate's D-Bus interface, which goes away in systemd 263 [C] ([systemd 262](research/2026-11-24-systemd-262-installer-update-apis.md)) | Yes |
+| Time and language | Time zone, region, language | Box | systemd's timedated and localed over D-Bus [M] | Yes: their own polkit actions [M] |
+| Power | Sleep timer, wake on remote, the power-cut setting explained (a firmware setting the page can only explain) | Box | logind over D-Bus [C] ([greetd sessions](research/P1-greetd-sessions.md)) for sleep; the sleep timer is the shell's own; wake on remote needs a helper [M] | Wake on remote only |
+| Developer mode | SSH, more logs | Box | systemd, starting and stopping the SSH service over D-Bus [M] | Yes |
+| About and help | Version, hardware tier, codec status, error history | Box | Read only: os-release, the hardware check's results, the failure screens' history | No |
+| Reset | Reset this profile's settings, or full factory reset | Profile settings: profile. Factory reset: box | Profile settings: deletes its own files. Factory reset: a Hearth helper, shared with the recovery menu | Factory reset only |
+
+Open, for when the box-wide pages are built (Claude's notes):
+- How the admin PIN, which Hearth checks itself, meets polkit, which decides by user and group: for example, the Profiles service could grant a short-lived right once the PIN is entered. Not designed yet.
+- Whether one helper per job or one Hearth settings service for every box-wide change is less code to keep secure.
 
 - Overscan is handled inside Hearth, not by the TV or the kernel.
 - Sound goes to the TV first and stays there when the screen sleeps (from bifrost).

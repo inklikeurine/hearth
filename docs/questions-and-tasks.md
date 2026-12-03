@@ -52,6 +52,7 @@ RULES FOR YOUR ANSWER
 | Profile picture crop controls: mock-up and flow. Later (the lead) | Needed before import can be built | Design doc, Profile pictures |
 | Is importing profile pictures admin-only? To consider (the lead) | Pictures are shared by every profile | Design doc, Profile pictures |
 | Single-row keyboard: essentially a copy of how tvOS does it (the lead, 2026-12-01). The lead reviews how single-row keyboards work first; held until the next round of work | Blocks rebuilding the single row | Design doc, On-screen keyboard |
+| How Settings is built: native in the shell, thin screens, box-wide changes through system services and polkit. Taken provisionally (the lead, 2026-12-02); confirm to make it a decision record | Sets how every box-wide page is built from milestone 2 on | Design doc, Settings app |
 | Review the failure screen's QR-code privacy wording. At alpha and each release candidate (the lead) | Depends on what diagnostic data the code carries | Design doc, Failure screens |
 
 ## Research tasks for a Sonnet chat
@@ -71,6 +72,20 @@ Research, with primary sources (protocol XML, toolkit source, official platform 
 5. Options for Hearth (always copy / copy only when covered / move the keyboard away from the field / none) and what each needs from 1-3. Passwords: dots, or nothing?
 
 Out of scope: layouts, word suggestions, X11. Save a summary: facts confirmed, unconfirmed, open questions, conflicts with labwc, local-only, no Chromium/Electron. Under 500 words.
+```
+
+### Settings: the system interfaces behind the box-wide pages (2026-12-02)
+
+```
+Hearth's Settings pages run inside the shell, as the logged-in profile's own Unix user (not root). Box-wide changes go to the system's own services over D-Bus, and polkit decides whether that user may make them. Fedora 45, systemd 262, polkit 127.
+
+Research, with primary sources only (the project's own docs, man pages, D-Bus interface XML, polkit .policy files in the source), tagging each claim [C] [S] [M]. Fill this table, one row each for: NetworkManager (connect to Wi-Fi, forget a network, read a saved password), systemd-hostnamed (set the box name), BlueZ (pair a device, make the adapter discoverable), systemd-timedated (set the time zone), systemd-localed (set the system language), systemd's manager (start, stop and enable sshd.service), Flatpak (install an app system-wide).
+
+| Service | D-Bus name and interface | Method or property for the action | polkit action ID | Who the default policy allows without a password (active local session? admin only?) | Link |
+
+Then say, for each row, whether a polkit .rules file that checks the user's Unix group can allow it without a password (yes / no / NOT FOUND).
+
+Out of scope: KDE's Qt wrappers, the Display, Sound and Updates pages, anything about Plasma. Write NOT FOUND rather than guess. Save as "Settings system interfaces". Under 450 words.
 ```
 
 ## Spikes to add
