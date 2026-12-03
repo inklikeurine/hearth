@@ -19,7 +19,7 @@ work="$(mktemp -d)"
 mkdir -p "$work/runtime" "$work/config" "$work/data/applications" "$work/cache" "$work/state"
 chmod 700 "$work/runtime"
 export XDG_RUNTIME_DIR="$work/runtime" XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache"
-export XDG_DATA_HOME="$work/data" XDG_DATA_DIRS="$work/data" XDG_STATE_HOME="$work/state"
+export XDG_DATA_HOME="$work/data" XDG_DATA_DIRS="$work/data:$build/share" XDG_STATE_HOME="$work/state"
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$work/no-bus" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$work/no-bus"
 export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 # Nothing here needs a graphics card.

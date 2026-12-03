@@ -13,5 +13,6 @@ fi
 export PATH="$repo/build/src/send:$repo/build/src/shell:$repo/build/src/keyboard:$PATH"
 unset WAYLAND_DISPLAY
 # Only the box's own apps: the host's Flatpaks leak in and can't run in here.
-export XDG_DATA_DIRS=/usr/local/share:/usr/share
+# And the build's own data, such as the wallpaper.
+export XDG_DATA_DIRS="$repo/build/share:/usr/local/share:/usr/share"
 exec "$repo/src/session/hearth-session" --dev

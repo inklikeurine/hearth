@@ -3,6 +3,7 @@
 
 #include <QAbstractItemModelTester>
 #include <QFile>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -195,6 +196,18 @@ private Q_SLOTS:
         settings.setColumns(5);
         settings.setRows(0);
         QCOMPARE(settings.rows(), 1);
+    }
+
+    // The tests' data folder has a stand-in for Hearth's wallpaper.
+    void theWallpaperIsTheBackgroundUntilAnotherIsChosen()
+    {
+        QSettings(QSettings::IniFormat, QSettings::UserScope, u"hearth"_s, u"shell"_s)
+            .remove(u"home/background"_s);
+        ShellSettings settings;
+        QCOMPARE(settings.background().fileName(), u"background1.png"_s);
+        QVERIFY(settings.backgroundChoices().contains(settings.background().toLocalFile()));
+        settings.setBackground({ });
+        QCOMPARE(settings.background(), QUrl());
     }
 };
 

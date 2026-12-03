@@ -45,7 +45,12 @@ void ShellSettings::setRows(int rows)
 
 QUrl ShellSettings::background() const
 {
-    const QString path = m_settings.value(u"home/background"_s).toString();
+    // Hearth's own wallpaper until another is chosen; an empty choice is none.
+    const QVariant chosen = m_settings.value(u"home/background"_s);
+    const QString path = chosen.isValid()
+        ? chosen.toString()
+        : QStandardPaths::locate(
+              QStandardPaths::GenericDataLocation, u"hearth/backgrounds/background1.png"_s);
     return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
 }
 

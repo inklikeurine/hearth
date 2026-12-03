@@ -44,7 +44,8 @@ public:
     void setColumns(int columns);
     [[nodiscard]] int rows() const;
     void setRows(int rows);
-    // A still picture, or empty for the theme's plain background.
+    // A still picture, or empty for the theme's plain background. Hearth's own
+    // wallpaper until another is chosen.
     [[nodiscard]] QUrl background() const;
     void setBackground(const QUrl &background);
     // A built-in theme's name, as ThemeTokens has it.

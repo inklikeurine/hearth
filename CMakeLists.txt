@@ -22,6 +22,14 @@ add_compile_definitions(TRANSLATION_DOMAIN="hearth")
 
 add_compile_options(-Wall -Wextra)
 
+# Hearth's wallpaper. Also in the build's own share folder, so that a session run
+# from the build finds it (tools/dev/session, the session test).
+include(GNUInstallDirs)
+foreach(file background1.png LICENSE)
+    configure_file(wallpapers/${file} ${CMAKE_BINARY_DIR}/share/hearth/backgrounds/${file} COPYONLY)
+endforeach()
+install(DIRECTORY wallpapers/ DESTINATION ${CMAKE_INSTALL_DATADIR}/hearth/backgrounds)
+
 enable_testing()
 add_subdirectory(src/send)
 add_subdirectory(src/session)
