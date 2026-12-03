@@ -6,7 +6,7 @@ Started 2026-11-26. The principles come from the lead's calls in UI review round
 
 ### Layout
 1. **The home screen is a launcher, not a shop window.** No big featured banner, no category tabs, no side rail. Content lives in the apps.
-2. **A calm home screen.** One row of apps by default, with a sliver of the next row showing. The background does most of the work.
+2. **A calm home screen.** One row of apps by default, with a sliver of the next row showing: about 20 px of its tiles at 1080p with five columns, scaling with the tiles. In the code, 0.3 × (0.3 of a row − the gap above the tiles), in `TileGrid.qml` (the lead, locked 2026-12-02). The background does most of the work.
 3. **Status in one row at the top right,** clock and date at the far right. The profile shows as its picture, never its name.
 4. **Panels dock to a screen edge.** Menus, keyboards and the volume bar attach to an edge; they never float. Short yes/no questions are the exception: they sit in the centre.
 5. **Never add columns.** Going deeper adds rows where you are, or replaces the page.
