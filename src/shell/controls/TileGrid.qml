@@ -29,7 +29,9 @@ GridView {
     highlightFollowsCurrentItem: true
     highlightMoveDuration: Theme.tokens.reducedMotion ? 0 : Theme.tokens.motion.duration
     highlightRangeMode: GridView.StrictlyEnforceRange
-    implicitHeight: Math.round(cellHeight * (rows + 0.3))
+    // The next row's tiles show as a sliver: 30% of what showed when the grid
+    // was 0.3 rows taller than its whole rows (the lead, 2026-12-01).
+    implicitHeight: Math.round(cellHeight * rows + inset + Math.max(0, 0.3 * (0.3 * cellHeight - inset)))
     // Moved by the remote only, never dragged.
     interactive: false
     keyNavigationEnabled: true

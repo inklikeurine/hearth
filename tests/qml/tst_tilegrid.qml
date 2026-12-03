@@ -85,8 +85,10 @@ Item {
         }
 
         function test_nextRowPeeksIn() {
-            verify(grid.height > grid.cellHeight);
-            verify(grid.height < 2 * grid.cellHeight);
+            // Of the next row's tiles, only a sliver shows, past the gap above them.
+            const shown = grid.height - grid.cellHeight - grid.inset;
+            verify(shown > 0);
+            verify(shown < 0.1 * grid.cellHeight);
             grid.rows = 2;
             verify(grid.height > 2 * grid.cellHeight);
         }
