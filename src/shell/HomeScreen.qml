@@ -52,9 +52,11 @@ FocusScope {
         anchors.fill: parent
         asynchronous: true
         fillMode: Image.PreserveAspectCrop
+        objectName: "background"
         source: home.settings.background
         sourceSize: Qt.size(width, height)
-        visible: status === Image.Ready
+        // Named in full: a bare "status" is the status bar below.
+        visible: background.status === Image.Ready
     }
 
     // Keeps names readable over any picture.

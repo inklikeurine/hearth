@@ -136,6 +136,11 @@ Item {
             compare(message.text, "No apps are installed yet.");
         }
 
+        function test_9_backgroundShows() {
+            shellSettings.background = Qt.resolvedUrl("../data/share/hearth/backgrounds/background1.png");
+            tryVerify(() => findChild(home, "background").visible, 2000, "the background stays hidden");
+        }
+
         name: "Home"
         when: windowShown
     }
