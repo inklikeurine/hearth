@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Hearth.Theme
 
-// One of a few named values. Select opens the list of them, over the whole
-// window, with the current one ticked; Select there picks one, Back leaves it as
-// it was. The arrows never change it (the lead, 2026-12-01: Select enters,
-// selects, toggles or confirms; it never cycles).
+// One of a few named values. Left and right step through them in place,
+// stopping at the ends. Select opens the list of them, over the whole window,
+// with the current one ticked; Select there picks one, Back leaves it as it was
+// (the lead, 2026-12-02: Select never cycles, the arrows do).
 ListRow {
     id: control
 
@@ -35,6 +35,16 @@ ListRow {
 
     Accessible.description: control.options[control.current] ?? ""
     Accessible.role: Accessible.ComboBox
+    Keys.onLeftPressed: {
+        if (control.current > 0) {
+            control.chosen(control.current - 1);
+        }
+    }
+    Keys.onRightPressed: {
+        if (control.current + 1 < control.options.length) {
+            control.chosen(control.current + 1);
+        }
+    }
 
     onClicked: control.openList()
 

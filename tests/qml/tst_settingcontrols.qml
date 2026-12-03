@@ -161,10 +161,21 @@ Item {
             compare(slider.Accessible.role, Accessible.Slider);
         }
 
+        function test_arrowsStepThroughAChoice() {
+            choice.forceActiveFocus();
+            keyClick(Qt.Key_Left);
+            compare(choice.current, 0);
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Right);
+            compare(choice.current, 2);
+            verify(!choice.listOpen);
+            keyClick(Qt.Key_Left);
+            compare(choice.current, 1);
+        }
+
         function test_choiceOpensAListAndOkPicks() {
             choice.forceActiveFocus();
-            keyClick(Qt.Key_Right);
-            compare(choice.current, 0);
             keyClick(Qt.Key_Return);
             verify(choice.listOpen);
             compare(choice.current, 0);

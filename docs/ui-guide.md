@@ -24,7 +24,7 @@ Started 2026-11-26. The principles come from the lead's calls in UI review round
 13. **Private by default.** A guest's logins are cleared unless the guest says keep; nobody answering counts as clear.
 14. **The admin controls shared things:** turning the guest on, the guest PIN, possibly importing profile pictures.
 15. **The keyboard keeps the text with it:** what's being typed and the word suggestions sit in the keyboard panel.
-16. **OK enters, selects, toggles or confirms. It never cycles.** A setting with several values opens a list of them, the current one ticked; OK picks, Back leaves it as it was. The arrows don't change it in place (the lead, 2026-12-01).
+16. **OK enters, selects, toggles or confirms. It never cycles.** A setting with several values opens a list of them, the current one ticked; OK picks, Back leaves it as it was (the lead, 2026-12-01). Left and right also step through the values in place, stopping at the first and last (the lead, 2026-12-02).
 
 ### Already agreed elsewhere
 - Remote first: everything works with arrows, OK and Back.
