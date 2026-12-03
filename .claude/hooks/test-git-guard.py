@@ -78,7 +78,7 @@ def main():
                     failures += 1
                     print(f"git-guard-cases.txt:{number}: expected {expect}, got {got}: {command!r}")
         # Once end to end, as a program: the JSON Claude Code reads
-        got = run_guard("git push origin main", repos["main"])
+        got = run_guard("git push origin HEAD:main", repos["main"])
         total += 1
         if got != "ask":
             failures += 1

@@ -7,6 +7,8 @@ Reads the tool call as JSON on stdin and answers with a permission decision:
   deny: force pushes, deleting branches on GitHub, pushing many branches at
         once, pushing or deleting the local-only "spikes" branch, skipping git
         hooks, changing where git looks for hooks, deleting .git
+  none: "git push origin main", with -q or not: it can only add commits, since
+        force pushes are denied here and refused by the pre-push hook
   ask:  any other push; git commands that throw away work (reset --hard, clean,
         checking out or restoring files over changes, stash drop, branch -D);
         GitHub commands that publish or change things; shell commands that
@@ -20,7 +22,7 @@ It catches mistakes, not someone set on getting round it ("G=git; $G push"
 gets past). The git hooks in .githooks/ are the backstop.
 
 If the guard itself fails, it asks rather than lets the command through.
-Why: the lead approves every push, spikes stay on this machine, and the guards
+Why: the lead approves every push except plain ones to main, spikes stay on this machine, and the guards
 can't be loosened without the lead (AGENTS.md, "Code and repo safety").
 Tests: .claude/hooks/git-guard-cases.txt, run by .claude/hooks/test-git-guard.py
 (part of tools/dev/check).
@@ -55,6 +57,7 @@ PROTECTED = re.compile(r"(^|/)(\.githooks(/|$)|\.claude/?$|\.claude/(settings[^/
 PROTECTED_IN_CODE = re.compile(r"\.githooks|\.claude/(settings|hooks)|\.git/(config|hooks)")
 DOT_GIT = re.compile(r"(^|/)\.git/?$")
 HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(?:'([^']*)'|\"([^\"]*)\"|\\?([A-Za-z_][A-Za-z0-9_]*))")
+FD_NUMBER = re.compile(r"(?<![^\s;&|(])\d+(?=[<>])")
 SPIKES_REF = re.compile(r"(^|[:/+])spikes($|[:~^])")
 
 PUSH_DENIED = ["--force", "--force-with-lease", "--force-if-includes", "--mirror", "--all",
@@ -152,6 +155,8 @@ def segments(text, depth=0):
     if depth > 6:
         return []
     text, scripts = strip_heredocs(text)
+    # The 2 in "2>&1" names a stream, not an argument.
+    text = FD_NUMBER.sub("", text)
     found = []
     current = {"words": [], "redirects": []}
     redirect_next = False
@@ -331,12 +336,14 @@ def check_git(args, cwd, v):
 
 
 def check_push(rest, cwd, folders, v):
-    plain = []
+    plain, flags = [], []
     skip = False
     for w in rest:
         if skip:
             skip = False
             continue
+        if w.startswith("-"):
+            flags.append(w)
         if w.startswith("--"):
             if long_matches(w, PUSH_DENIED):
                 v.add("deny", "Force pushes, deleting branches on GitHub, and --all/--mirror/--prune pushes are not allowed.")
@@ -362,7 +369,10 @@ def check_push(rest, cwd, folders, v):
             v.add("deny", "The spikes branch is local only and is never pushed.")
     if current_branch(cwd, folders) == "spikes":
         v.add("deny", "You are on the local-only spikes branch; pushing from it is not allowed.")
-    v.add("ask", "The lead approves every push.")
+    # The lead's OK (2026-12-02): a plain push of main goes through without asking.
+    if plain == ["origin", "main"] and all(f in ("-q", "--quiet") for f in flags):
+        return
+    v.add("ask", "The lead approves every push except a plain 'git push origin main'.")
 
 
 def check_branch(rest, cwd, folders, v):

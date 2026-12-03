@@ -3,11 +3,21 @@
 # "deny@spikes" runs the case on the spikes branch. "\n" in a command is a new line.
 # Add a case whenever the guard changes or lets something through it shouldn't.
 
-# Pushes: every push asks; force, delete, many-branch and spikes pushes are denied
-ask	git push origin main
+# Pushes: a plain push of main passes; every other push asks; force, delete,
+# many-branch and spikes pushes are denied
+none	git push origin main
+none	git push -q origin main
+none	git push --quiet origin main 2>&1 | tail -3
+none	distrobox enter hearth-f45 -- git push origin main
 ask	git push
+ask	git push origin
+ask	git push -u origin main
+ask	git push origin main --follow-tags
+ask	git push origin main other
+ask	git push origin main:other
+ask	git push origin HEAD:main
+ask	git push backup main
 ask	git push -u origin HEAD
-ask	git push origin main 2>&1 | tail -3
 ask	git push origin --follow-tags
 deny	git push --force origin main
 deny	git push --force-with-lease
@@ -161,3 +171,7 @@ none	echo x > ~/.claude/projects/hearth/memory/a.md
 # A command the guard can't split asks if it mentions git
 ask	git commit -m "unclosed
 none	echo "unclosed
+
+# A number touching < or > is a stream, not an argument; a loose one is a branch
+none	git push origin main 2>/dev/null
+ask	git push origin main 2 >/dev/null

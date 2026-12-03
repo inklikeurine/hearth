@@ -54,7 +54,7 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 ### How the work flows
 - When the lead is unsure about a topic, write a research prompt in a code block, with enough context and a small enough scope for a fresh Sonnet chat.
 - Prune answered questions from the working docs. Locked-in decisions become decision records that keep why each was decided and what was turned down. Git keeps the rest.
-- The lead approves permissions and pushes. Check everything for personal info before it goes up.
+- The lead approves permissions and pushes, except a plain `git push origin main`, which the guard lets through (the lead, 2026-12-02). Check everything for personal info before it goes up.
 
 ### Ground rules
 - Borrow freely (with credit) from open source. Don't reinvent the wheel.
