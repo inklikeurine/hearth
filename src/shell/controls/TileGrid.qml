@@ -22,7 +22,8 @@ GridView {
     signal moveWanted(int from, int to)
     signal tileClicked(int index)
 
-    cellHeight: Math.round((cellWidth - 2 * inset) * 0.625 + Theme.tokens.sizes.textSmall * 1.5 + 3 * inset)
+    // Half a gap under each tile: rows 25% closer than a full one (the lead, 2026-12-02).
+    cellHeight: Math.round((cellWidth - 2 * inset) * 0.625 + Theme.tokens.sizes.textSmall * 1.5 + 2.5 * inset)
     cellWidth: Math.floor(width / Math.max(columns, 1))
     // Rows that scroll out of view mustn't draw over what's above the grid.
     clip: true
@@ -81,6 +82,7 @@ GridView {
         Tile {
             id: tile
 
+            anchors.bottomMargin: grid.inset / 2
             anchors.fill: parent
             anchors.margins: grid.inset
             focus: true

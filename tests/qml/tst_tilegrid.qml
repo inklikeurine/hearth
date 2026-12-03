@@ -93,6 +93,15 @@ Item {
             verify(grid.height > 2 * grid.cellHeight);
         }
 
+        function test_rowsAreCloseTogether() {
+            // From a row's names to the next row's tiles: 1.5 gaps, not 2. Tiles away
+            // from the focus, which grows its tile.
+            const tile = grid.itemAtIndex(1).children[0];
+            const nextTile = grid.itemAtIndex(6).children[0];
+            const below = nextTile.mapToItem(grid, 0, 0).y - tile.mapToItem(grid, 0, tile.height).y;
+            compare(Math.round(below), Math.round(1.5 * grid.inset));
+        }
+
         function test_columnsSetting() {
             grid.columns = 3;
             keyClick(Qt.Key_Down);
