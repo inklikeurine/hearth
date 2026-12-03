@@ -104,11 +104,11 @@ Tasks, by component:
 **Theme and controls** (done: theme tokens and loader, dark and high-contrast themes with their contrast check, glass tokens and the panel background that blurs or falls back to a solid tint, fonts, focus ring, tile, tile grid, button, dialog, list rows, toggle, slider, choice, text box, icons; every string through KI18n; accessible name and role on each)
 - High-contrast check of every screen, by eye: the automatic check covers the theme's colours, not each screen
 
-**Home screen** (done: app list with each profile's order, rows of tiles with the next row peeking in, starting an app, rows and columns read from config, background picture, window switching: Home, return to a running app, one app at a time; Move mode from the menu)
+**Home screen** (done: app list with each profile's order, rows of tiles with a sliver of the next row peeking in (cut to 30% on 2026-12-01, the lead), starting an app, rows and columns read from config, background picture (Hearth's wallpaper by default since 2026-12-01), window switching: Home, return to a running app, one app at a time; Move mode from the menu)
 - Celebrations and particles: waiting on the lead (what they are, below)
 
 **Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver, over Hearth's screens and over apps; volume through WirePlumber's `wpctl`)
-- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet: Hearth would answer that interface itself. Which of the planned apps ask which way is untested
+- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet ([scope](research/2026-12-01-screensaver-inhibit-scope.md))
 - "No internet" when something fails: needs the DNS filter, so it moves to the OS image milestone
 
 **Key handling** (done: key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's own screens)
