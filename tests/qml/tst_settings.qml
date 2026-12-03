@@ -70,6 +70,25 @@ Item {
             compare(closed.count, 1);
         }
 
+        // Opens the focused choice's list, moves BY down (or up), and picks.
+        function pick(by: int) {
+            keyClick(Qt.Key_Return);
+            for (let i = 0; i < Math.abs(by); ++i) {
+                keyClick(by > 0 ? Qt.Key_Down : Qt.Key_Up);
+            }
+            keyClick(Qt.Key_Return);
+        }
+
+        function test_backClosesAChoicesListFirst() {
+            screen.openPage(3);
+            keyClick(Qt.Key_Return);
+            verify((control("layout") as Choice).listOpen);
+            screen.goBack();
+            verify(!(control("layout") as Choice).listOpen);
+            compare(screen.open, 3);
+            verify(control("layout").activeFocus);
+        }
+
         function test_everyControlIsReachable_data() {
             return [
                 {
@@ -106,7 +125,7 @@ Item {
         function test_themeIsTriedBeforeItsUsed() {
             screen.openPage(0);
             verify(!control("use").enabled);
-            keyClick(Qt.Key_Right);
+            pick(1);
             compare(shellSettings.theme, "dark");
             verify(control("use").enabled);
             keyClick(Qt.Key_Down);
@@ -121,7 +140,7 @@ Item {
             verify(contrast.loadBuiltin("high-contrast"));
             const preview = findChild(screen, "preview");
             verify(!Qt.colorEqual(preview.color, contrast.colors.background));
-            keyClick(Qt.Key_Right);
+            pick(1);
             compare(preview.color, contrast.colors.background);
             compare(preview.Theme.tokens.colors.text, contrast.colors.text);
         }
@@ -176,25 +195,24 @@ Item {
         function test_screensaverCanBeOff() {
             screen.openPage(0);
             control("screensaver").forceActiveFocus();
-            keyClick(Qt.Key_Left);
-            keyClick(Qt.Key_Left);
+            pick(-2);
             compare(shellSettings.screensaverMinutes, 0);
         }
 
         function test_menuMovesToTheRight() {
             screen.openPage(0);
             control("menuEdge").forceActiveFocus();
-            keyClick(Qt.Key_Right);
+            pick(1);
             compare(shellSettings.menuOnRight, true);
-            keyClick(Qt.Key_Left);
+            pick(-1);
             compare(shellSettings.menuOnRight, false);
         }
 
         function test_keyboardLayout() {
             screen.openPage(3);
-            keyClick(Qt.Key_Right);
+            pick(1);
             compare(shellSettings.keyboardLayout, "alphabet");
-            keyClick(Qt.Key_Right);
+            pick(1);
             compare(shellSettings.keyboardLayout, "row");
             shellSettings.keyboardLayout = "wheel";
             compare((control("layout") as Choice).current, 0);

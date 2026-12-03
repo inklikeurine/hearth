@@ -12,6 +12,7 @@ Item {
     required property string name
     readonly property var paths: ({
             "bell": "M 12 3 C 8 3 6 6 6 9 L 6 14 L 4 17 L 20 17 L 18 14 L 18 9 C 18 6 16 3 12 3 M 10 20 L 14 20",
+            "check": "M 5 12 L 10 17 L 19 7",
             "close": "M 6 6 L 18 18 M 18 6 L 6 18",
             "home": "M 4 11 L 12 4 L 20 11 L 20 20 L 4 20 Z",
             "left": "M 15 5 L 8 12 L 15 19",

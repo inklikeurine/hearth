@@ -161,17 +161,38 @@ Item {
             compare(slider.Accessible.role, Accessible.Slider);
         }
 
-        function test_choice() {
+        function test_choiceOpensAListAndOkPicks() {
             choice.forceActiveFocus();
-            keyClick(Qt.Key_Left);
+            keyClick(Qt.Key_Right);
             compare(choice.current, 0);
-            keyClick(Qt.Key_Right);
-            keyClick(Qt.Key_Right);
-            keyClick(Qt.Key_Right);
-            compare(choice.current, 2);
-            compare(choice.Accessible.description, "Three");
             keyClick(Qt.Key_Return);
+            verify(choice.listOpen);
             compare(choice.current, 0);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            compare(choice.current, 2);
+            verify(!choice.listOpen);
+            verify(choice.activeFocus);
+            compare(choice.Accessible.description, "Three");
+        }
+
+        function test_choiceListStartsOnTheCurrentOne() {
+            choice.current = 1;
+            choice.forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            keyClick(Qt.Key_Return);
+            compare(choice.current, 1);
+        }
+
+        function test_backLeavesAChoiceUnchanged() {
+            choice.forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            verify(!choice.listOpen);
+            compare(choice.current, 0);
+            verify(choice.activeFocus);
         }
 
         function test_textBox() {

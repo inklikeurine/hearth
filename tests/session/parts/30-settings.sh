@@ -14,10 +14,13 @@ check "  home is in front" state_is home True
 picture 30-settings
 key Return
 picture 30-appearance
-key Right
+key Return
+key Down
+picture 30-choice
+key Return
 key Down
 key Return
-check "a theme can be used" state_is theme high-contrast
+check "a theme picked from its list can be used" state_is theme high-contrast
 picture 30-contrast
 key XF86Back
 key Down
