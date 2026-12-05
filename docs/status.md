@@ -1,0 +1,79 @@
+# Status
+
+*Update this page in the same commit as the work it describes. It says what's built and what's in flight; the plan is in the [roadmap](roadmap.md), the spec in the [design doc](design.md), and what waits on the lead in [questions and tasks](questions-and-tasks.md).*
+
+## Built
+
+### Milestone 0: Ready to code
+- Done: the repo layout, build system, test framework, code checkers and five packages, as [proposed and tested](research/2026-11-24-product-code-setup.md) (the lead, 2026-11-24). `tools/dev/check` runs the build and every check.
+- Left: the code-review setup (hosted reviewers, if any, and local checks), and branch protection for `main`. Free GitHub accounts don't offer it on private repos, so either the repo goes public or the protection waits.
+
+### Milestone 1: Shell (in progress)
+Runs in the dev box: labwc in a window, with the air mouse.
+
+| Component | Done | Left |
+|---|---|---|
+| Session setup | Start script with a restart after a crash, labwc key bindings, apps made full screen by the shell, `hearth-session.target`, portal file | A real greetd session: OS image milestone |
+| Theme and controls | Theme tokens and loader; dark and high-contrast themes with their contrast check; glass tokens and the panel background that blurs or falls back to a solid tint; fonts; focus ring, tile, tile grid, button, dialog, list rows, toggle, slider, choice, text box, icons; every string through KI18n; an accessible name and role on each | High-contrast check of every screen by eye: the automatic check covers the theme's colours, not each screen |
+| Home screen | App list with each profile's order; rows of tiles with a sliver of the next row; starting an app; rows and columns from config; background picture, Hearth's wallpaper by default; window switching (Home, back to a running app, one app at a time); Move mode from the menu | Celebrations and particles: waiting on the lead |
+| Overlays | Status row at the top right (network state, bell, power, the profile's picture, then clock and date); burn-in protection; screensaver over Hearth's screens and over apps; volume through WirePlumber's `wpctl` | The screensaver hears only apps that ask through Wayland, not over D-Bus ([scope](research/2026-12-01-screensaver-inhibit-scope.md)). "No internet" needs the DNS filter: OS image milestone. The profile's picture needs the profiles service |
+| Key handling | Key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's screens | Other air mice and infrared remotes: untested |
+| System menu | System section; play and pause through MPRIS; the [Menu Contribution API](menu-api.md) draft and its D-Bus interface; drawn in the shell's window over Home and Settings (blurred), as an overlay over apps (solid on labwc); docked left, sliding or fading in, with a setting for the right edge; notifications open on the side opposite the menu | The API's format and limits wait on the lead. No native app uses the API yet. Compositor blur over apps: the niri spike |
+| On-screen keyboard | `hearth-keyboard`: input-method v2, virtual-keyboard v1, a layer-shell strip; QWERTY grid, alphabet grid, single row; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift (two presses within 0.4 s lock it); follows the theme, text size, reduced motion and reduce transparency; blurs where the compositor offers it; restarted if it crashes. Types into the test app, a Hearth text box, Firefox, foot, GTK4 and SDL3, in the session test | Gamepad wheel is a stub (words cut off at 150% text size). Word suggestions: not built; ranking waits on the lead. Its Settings page offers QWERTY, A to Z and one row; the wheel isn't offered until it's designed |
+| Settings | The frame; Appearance, Accessibility (with Reduce transparency), Remotes and Keyboard pages | Appearance: the font setting and day/night themes, which need a second everyday theme. Mono audio and balance: with the Sound page, hardware milestone |
+| Notifications | The service, the bell's list, short pop-ups; a real app's `notify-send` reaches them in the session test | The pop-up covers the bell's badge; the look is still to design |
+| Failure screens | The screen, the [error code list](error-codes.md), QR codes; what happened, what still works, what to do, with the code small; a bottom line with Hearth's version, the image build, each graphics chip (maker, driver, PCI ID) and the memory; shown when an app can't start, ends early or crashes | The wiki pages; error history in Settings |
+| Tests and docs | Headless session suite in `tests/session`, run by `tools/dev/check`; [shell.md](shell.md) | Each feature adds its part |
+
+### Milestones 2 to 8
+Not started.
+
+## Claude's picks still standing
+
+These are Claude's technical calls, built and in use. The lead can overturn any of them.
+
+**Session setup**
+- The shell makes apps full screen, not a labwc window rule: labwc's rule can only toggle, so it undid full screen for apps that start that way. An app's own dialogs stay windows.
+- A crashed shell starts again, up to three times in a row; the app that was open stays open.
+
+**Overlays**
+- The status bar moves a few pixels each minute and dims after a minute with no press. The screensaver is a black screen with a dim clock that moves every 30 seconds; any press ends it and does nothing else.
+- On Hearth's own screens, pointer movement doesn't count as a press.
+- Over apps, the screensaver goes by labwc's idle protocol (`ext-idle-notify-v1`), where pointer movement does count. An app holding `idle-inhibit` (as SDL apps do) holds it off: labwc 0.20.2 marks its idle notifier inhibited while any app holds that ([labwc src/idle.c](https://github.com/labwc/labwc/blob/0.20.2/src/idle.c)) [C].
+- Power asks logind with no password prompt. In the dev box, power buttons only show a failure screen, so a test can't switch the computer off.
+
+**Key handling**
+- Remotes page: up to eight extra buttons each for Back, Home and Menu. Buttons that type, move or select can't be given a meaning, so a remote can't lock its owner out. "Forget the buttons added here" goes back to the usual ones, which always work.
+- Key-repeat speed (slow, normal, fast) is labwc's own setting, so it reaches apps too. "Ignore double presses" covers Hearth's screens and the buttons labwc catches, not keys inside apps.
+
+**System menu**
+- Each theme has a `glass` group: how solid panels are (at least 60%, so text stays readable) and how far the blur reaches. Dark: 72% solid, 48 px. High contrast: solid. "Reduce transparency" makes every panel solid.
+- One panel background serves the menu, the notifications list and the keyboard. Over Home and Settings, Qt blurs them. Over apps the panel asks the compositor through KDE's KWindowSystem (ext-background-effect-v1); labwc doesn't blur, so the panel is solid. With Qt's software renderer the panel is solid too.
+- The keyboard is a program of its own, so Qt can't see Home behind it: it's solid over Home on labwc too, and blurs only where the compositor does.
+- Closing the menu is instant: it doesn't slide out.
+
+**On-screen keyboard**
+- When a box counts as a text box: once it has shown a cursor, the keyboard follows the cursor; before that, the box's own text counts; its kind alone counts only when the compositor says nothing about cursors. Risk: an app that gives neither a cursor nor its text gets no keyboard.
+- A real keyboard's keys reach the app as key presses, not typed text: Firefox dropped letters the other way.
+- Backspace deletes one whole character; the keyboard tracks only sizes, never the text. In terminals it's sent as a key.
+- Nothing typed reaches the shell or the session log.
+- Key labels are words ("Delete", "Enter", "?123"), since the font may lack the symbols.
+- Each box starts on q (QWERTY), a (alphabet) or 1 (number pad).
+- Hiding waits 50 ms, so moving between boxes doesn't flash the strip.
+- The word-suggestion engine: a small one of our own that completes the word being typed and ranks by what the profile has typed before, with spelling fixes and the word list from hunspell. presage isn't in Fedora 45; Fedora's Stevia uses hunspell only (checked in the dev box). Not built.
+- The Keyboard settings page offers the layout only; the wheel isn't offered until it's designed.
+
+**Notifications**
+- Text only: apps' pictures, sounds, buttons and markup are left out. Up to 50 kept, newest first, in memory only.
+- An app can replace or close only its own notifications. More than ten in ten seconds from one app are refused.
+- "Transient" ones (such as "now playing") pop up and aren't kept.
+
+**Failure screens**
+- The bottom line names graphics chips by maker, driver and PCI ID: no chip-name database, so no new package.
+
+## Open threads
+
+Listed so they aren't lost. Nothing is done with them until the lead says.
+- **Skills proposal:** on branch `docs/skills-proposal`, not merged; its revision hasn't started.
+- **Two old design branches**, `design/fresh-shell-menu-a11y` and `design/research-fold-and-repo-safety` (also on GitHub): they hold only decision records that newer ones replaced.
+- **The keyboard branch** is merged into `main`. Its worktree, in a scratch folder that no longer exists, is listed by git as prunable.

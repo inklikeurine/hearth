@@ -51,3 +51,6 @@ In a dev session, `hearth-send test-screensaver-quick` makes the screensaver ove
 - Each feature ships with its settings page and its failure screens.
 - Tests wait for things to happen, never for a fixed time: the dev box shares its processor.
 - Fedora's Qt drops `console.log`; use `console.warn`.
+- Read sysfs files whole, with `readAll()`: they say they're 4096 bytes long, so `atEnd()` never comes.
+- In an overlay window, it's the window that shows, so an item's own `visible` never changes. Act when the window shows, and don't count on its size then: it has none yet.
+- In a test, a one-off `gdbus call` leaves the bus straight away, which ends anything it asked for that lasts while it's connected, such as a screensaver inhibit. Keep a program on the bus instead.
