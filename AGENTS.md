@@ -3,10 +3,16 @@
 Hearth is an open-source TV interface ("10-foot UI") for cheap Linux home-theater PCs, meant to replace a smart TV and run like an appliance.
 
 - Plan, agreed lines, open questions: [docs/design.md](docs/design.md)
+- What's built and in flight, Claude's picks still standing: [docs/status.md](docs/status.md)
+- Milestones, and which open decision blocks which piece of work: [docs/roadmap.md](docs/roadmap.md)
 - UI principles to design against (draft): [docs/ui-guide.md](docs/ui-guide.md)
 - Decisions in force: [docs/decisions/](docs/decisions/)
 - Open questions, research prompts, tasks: [docs/questions-and-tasks.md](docs/questions-and-tasks.md)
 - What we've learned, one doc per topic: [docs/learnings/](docs/learnings/)
+- The shell's code, for contributors: [docs/shell.md](docs/shell.md)
+- The Menu Contribution API draft: [docs/menu-api.md](docs/menu-api.md)
+- Error codes: [docs/error-codes.md](docs/error-codes.md)
+- How apps get tested and rated, after 1.0.0: [docs/tested-with-hearth.md](docs/tested-with-hearth.md)
 - Development box and repo guards: [docs/dev-environment.md](docs/dev-environment.md)
 
 ## Sources you may use
@@ -23,9 +29,6 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 - The solo lead is the ideas person, learning as they go. They build with AI help rather than as a trained programmer, and learn best from real examples.
 - The assistant is the co-lead and subject-matter expert. Fill in what the lead doesn't know yet, perform research, and push back when something won't work.
 - Decisions are the lead's. Run them by the lead rather than settling them yourself. Make routine calls on your own.
-
-### Where we are
-- Discovery: planning and design exploration, working out what to build. Everything is up for debate.
 
 ### Decisions
 - Nothing is decided until the lead says yes in their own words. When they are spitballing or floating ideas, treat it as exploration, not a decision.
@@ -53,6 +56,7 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 
 ### How the work flows
 - When the lead is unsure about a topic, write a research prompt in a code block, with enough context and a small enough scope for a fresh Sonnet chat.
+- Docs describe the current state only. When something changes, rewrite the line; no history notes, no links to deleted files. Git keeps the history.
 - Prune answered questions from the working docs. Locked-in decisions become decision records that keep why each was decided and what was turned down. Git keeps the rest.
 - The lead approves permissions and pushes, except a plain `git push origin main`, which the guard lets through (the lead, 2026-12-02). Check everything for personal info before it goes up.
 
@@ -64,7 +68,7 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 ## Decision records
 - One file per decision in `docs/decisions/`, named `NNNN-short-name.md` with the next free number. Numbers are never reused.
 - A record states what the lead decided, why, and what was turned down. Claude's proposals inside it are labelled as such.
-- To change a decision, write a new record saying why it changed and what was turned down, and delete the old file in the same commit.
+- To change a decision, write a new record saying what's decided now, why, and what was turned down, with the old choice under "Turned down" and no story of how it changed. Delete the old file in the same commit.
 - "Agreed" lines in the design doc are the lead's decisions that don't have a record yet.
 
 ## Writing code

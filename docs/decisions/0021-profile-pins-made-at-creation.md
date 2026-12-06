@@ -2,9 +2,9 @@
 
 Related: [One Unix user per profile](0002-one-unix-user-per-profile.md), [Boot shows the profile picker](0004-boot-shows-profile-picker.md), design doc: [Profiles service](../design.md#profiles-service); [profiles and sessions](../learnings/profiles-and-sessions.md).
 
-## Why it changed
+## Why
 
-The earlier PIN decision left PINs off by default and asked each adult to set one only when parental controls came on. An adult with no PIN could then stop parental controls from being turned on, or leave a profile a child at the picker could open. The lead, 2026-12-05: "Pins need to be created at account creation, but that doesn't mean they're on by default. The thinking is, that way if parental controls are enabled at a later date accounts already have pins that would be forced to 'enabled' at that time." The rest of the earlier decision is carried over.
+The lead, 2026-12-05: "Pins need to be created at account creation, but that doesn't mean they're on by default. The thinking is, that way if parental controls are enabled at a later date accounts already have pins that would be forced to 'enabled' at that time." So no adult can stop parental controls from being turned on by having no PIN, and turning them on never leaves a profile a child at the picker could open.
 
 ## Decision
 
@@ -23,7 +23,6 @@ The earlier PIN decision left PINs off by default and asked each adult to set on
 
 ## Consequences
 
-- No account can block parental controls by having no PIN, and turning them on never leaves an adult profile open to a child.
 - Profile creation, the install's first profile included, has a PIN step.
 - Hearth needs admin machinery: a Unix group plus Hearth's own polkit rules, checked by Hearth's system services. Not built or tested.
 - An admin can open any adult's profile by setting its PIN.

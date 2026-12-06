@@ -2,10 +2,6 @@
 
 Related: [labwc for 1.0.0](0015-labwc-for-1-0.md), [Theming](0016-theming-own-tokens-no-kirigami.md).
 
-## Why it changed
-
-The earlier accessibility decision listed screen zoom and a separate simple layout under 2.0.0 while calling them "unwanted" and "unnecessary". The lead, 2026-11-24: "Zoom and the simple layout: drop both." The rest is carried over.
-
 ## Decision
 
 | Feature | Release | Why |
@@ -29,5 +25,5 @@ The earlier accessibility decision listed screen zoom and a separate simple layo
 
 - A screen reader in 1.0.0: too big to get right alongside everything else.
 - Dropping all the heavy features: only zoom and the simple layout go.
-- Screen zoom: unwanted.
+- Screen zoom: unwanted. The lead, 2026-11-24: "Zoom and the simple layout: drop both."
 - A separate simple layout: unnecessary, Hearth's layout is simple by design.

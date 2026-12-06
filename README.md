@@ -2,9 +2,7 @@
 
 An open-source TV interface ("10-foot UI") for cheap Linux home-theatre PCs. A smart-TV replacement that runs like an appliance: easy to install and keep running, driven by a remote or a phone, local only, secure.
 
-> **Docs refactor first.** No other work continues until the [docs refactor](docs/docs-refactor-plan.md) is done. The lead reviews each step before it starts.
-
-Status: design phase. Each piece of product code starts once nothing in the [roadmap](docs/roadmap.md) grid blocks it and the lead asks. The first spike, a working shell on labwc, has answered its software questions ([compositor and shell](docs/learnings/compositor-and-shell.md)). What's built: [status](docs/status.md); what's still open: [questions and tasks](docs/questions-and-tasks.md).
+Status: building milestone 1, the shell. Each piece of product code starts once nothing in the [roadmap](docs/roadmap.md) grid blocks it and the lead asks. The first spike, a working shell on labwc, has answered its software questions ([compositor and shell](docs/learnings/compositor-and-shell.md)). What's built: [status](docs/status.md); what's still open: [questions and tasks](docs/questions-and-tasks.md).
 
 | Read | For |
 |---|---|
