@@ -60,6 +60,7 @@ Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-meth
 | System | Fedora 45, minimal set ("Fedora Custom Operating System"), Secure Boot on, SELinux enforcing; SSH and mDNS on. Packages: everything in [tools/dev/distrobox.ini](../tools/dev/distrobox.ini) (Firefox 161 on 2026-12-05) |
 | Reinstall | A USB stick that installs with no questions: Fedora 45's network installer with an answer file (kickstart) built in. It erases the internal drive, then switches the box off. The files that build it are on the lead's machine, outside the repo |
 | The code | Copied from the lead's clone with `rsync` (the build folder left out) to `~/hearth`, and built there with `tools/dev/check`'s CMake settings. `tools/dev/check` itself only runs inside `hearth-f45` |
+| On the screen | The box logs `dev` in on its screen (the first console) by itself, and that login starts the `--dev` session from `~/hearth`'s build, as `tools/dev/session` does on the lead's machine (`~/bin/hearth-tv`; log in `~/.local/state/hearth-tv.log`). When Hearth quits, a text console is left. Start it again: `ssh hearth-dev sudo systemctl restart getty@tty1` |
 
 Speed: a build from scratch takes about 2 minutes (10 jobs); the drive is a hard disk, so first starts are slow.
 
