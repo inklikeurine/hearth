@@ -16,7 +16,7 @@ Decision 0013 listed screen zoom and a separate simple layout under 2.0.0 while 
 | Text size, high-contrast themes, reduced motion | 1.0.0 | Theme tokens ([Theming](0016-theming-own-tokens-no-kirigami.md)) |
 | Mono audio, balance | 1.0.0 | Small sound settings |
 | Slower key repeat, ignore accidental double presses, longer hold times | 1.0.0 | Key-handling settings |
-| Never use color as the only signal; no more than three flashes a second ([WCAG 2.3.1](../research/A3-wcag22-numbers.md)) | 1.0.0 | Design rules |
+| Never use color as the only signal; no more than three flashes a second ([TV design](../learnings/tv-design.md)) | 1.0.0 | Design rules |
 
 - Captions are left to each app, not the OS.
 - Every control gets an accessible name and role (Qt's `Accessible.name` and `Accessible.role`) from 1.0.0, so the 2.0.0 screen reader doesn't need every screen reopened.

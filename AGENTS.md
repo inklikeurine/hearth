@@ -6,7 +6,7 @@ Hearth is an open-source TV interface ("10-foot UI") for cheap Linux home-theate
 - UI principles to design against (draft): [docs/ui-guide.md](docs/ui-guide.md)
 - Decisions in force: [docs/decisions/](docs/decisions/)
 - Open questions, research prompts, tasks: [docs/questions-and-tasks.md](docs/questions-and-tasks.md)
-- Research results: [docs/research/](docs/research/)
+- What we've learned, one doc per topic: [docs/learnings/](docs/learnings/)
 - Development box and repo guards: [docs/dev-environment.md](docs/dev-environment.md)
 
 ## Sources you may use
@@ -15,7 +15,7 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 
 - Any Hearth git history, branch or pull request from before this repo's first commit.
 - Earlier Hearth plans: proposal v0.2, the old decision records ADR-0001 to ADR-0031, spikes S01 to S10, slices. The old ADR numbers overlap with `docs/decisions/` but none of their content carries over.
-- claude.ai chats and project files. A chat counts only once its summary is saved in `docs/research/`.
+- claude.ai chats and project files. A chat counts only once its findings are folded into a doc in `docs/learnings/`.
 
 ## Working with the lead
 

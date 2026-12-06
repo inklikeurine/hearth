@@ -46,7 +46,7 @@ Claude's proposal, from the lead's note (2026-11-26) that several alternate layo
 Theme packs are data only and carry no fonts ([Theming](decisions/0016-theming-own-tokens-no-kirigami.md)).
 
 ## Mockups
-The round 1 and 2 mockups are on a private claude.ai design canvas: home screen, profile picker, Settings with Display sub-pages, the menu over the home screen and over an app, three keyboards, the profile picture picker, the guest leave question, a failure screen and a volume stand-in. The lead's reactions: [visual references](research/V1-visual-references.md).
+The round 1 and 2 mockups are on a private claude.ai design canvas: home screen, profile picker, Settings with Display sub-pages, the menu over the home screen and over an app, three keyboards, the profile picture picker, the guest leave question, a failure screen and a volume stand-in. The lead's reactions: [TV design](learnings/tv-design.md).
 
 ## Still to design
 - Volume overlay (round 3).

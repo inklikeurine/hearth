@@ -3,7 +3,7 @@
 
 namespace {
 
-// From text-input v3's definition (docs/research/K1-wayland-keyboard-protocols.md).
+// From text-input v3's definition (docs/learnings/keyboard-and-input.md).
 enum Purpose : uint32_t {
     PurposeDigits = 2,
     PurposeNumber = 3,

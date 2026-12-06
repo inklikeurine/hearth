@@ -4,7 +4,7 @@ Related: design doc, section 2 ([OS image and updates](../design.md)); [Release 
 
 ## Context
 
-Hearth builds no flasher. The guide tells an end user how to put our release file on a USB stick. Research, including the picture-by-picture outline: [installer research](../research/2026-11-19-installer-flasher-and-usb-install.md).
+Hearth builds no flasher. The guide tells an end user how to put our release file on a USB stick. Research, including the picture-by-picture outline: [OS image](../learnings/os-image.md).
 
 - Fedora Media Writer: Windows, macOS, Linux; writes the image and reads it back to verify.
 - Rufus: Windows only; built-in checksum button.

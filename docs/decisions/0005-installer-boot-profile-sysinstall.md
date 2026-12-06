@@ -6,7 +6,7 @@ Related: design doc, section 2 ([OS image and updates](../design.md)); [Release 
 
 Hearth ships one disk image. The user writes it to a USB stick, boots the box from the stick, and installs to the box's internal drive. Hearth builds no flasher of its own.
 
-Findings from the [installer research](../research/2026-11-19-installer-flasher-and-usb-install.md):
+Findings ([OS image](../learnings/os-image.md)):
 
 - `systemd-sysinstall` is a systemd tool for this step. It asks for the target disk, checks its size, erases it or uses free space, partitions it with `systemd-repart`, copies the OS, and sets up the boot partition. Added in systemd 261 ([man page](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysinstall.html)).
 - Fedora 45 ships systemd 261.2 (262.1 in updates) ([Fedora packages](https://packages.fedoraproject.org/pkgs/systemd/systemd-libs/)).

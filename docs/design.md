@@ -55,7 +55,7 @@ The following features are classified as "nice to have".
 - **Firmware:** UEFI only; boxes in legacy (BIOS) mode are switched to UEFI first, and the install guide says how ([UEFI only](decisions/0014-uefi-only.md)).
 - **Optional hardware:** on-board Wi-Fi, Bluetooth, USB infrared receivers, gamepads and HDMI-CEC are recommended and supported by default, never assumed present. Every core path (install, setup, recovery, settings, updates) works without them; features that need one appear only when it's there, or say what's missing ([Optional hardware](decisions/0008-optional-hardware-supported-never-assumed.md)).
 - **RAM budget** on a 4 GB box: system and DNS filter 300–400 MB, compositor 80–150 MB, shell 150–250 MB, one Firefox web app 600 MB–1.2 GB, native video playback 150–300 MB. One web app open at a time; going home closes it after a short grace period; zram on.
-- Test boxes: a Dell OptiPlex 3080 Micro and a Lenovo ThinkCentre M910q Tiny (at the floor) ([bifrost: test boxes and TVs](research/2026-11-22-bifrost-optiplex-and-tv.md)).
+- Test boxes: a Dell OptiPlex 3080 Micro and a Lenovo ThinkCentre M910q Tiny (at the floor) ([hardware](learnings/hardware.md)).
 
 ### When things break
 - Solo projects forget the broken state, so Hearth designs it first. Every failure has a screen: one sentence, what to do next, an error code and a QR code.
@@ -72,7 +72,7 @@ The following features are classified as "nice to have".
 
 ### Languages
 
-English only until 1.0.0, scoped so 1.0.0 doesn't block other languages. Hearth's text goes through KDE's translation system (KI18n). The image ships every system language (`glibc-all-langpacks`), the Chinese, Japanese and Korean fonts and Firefox's language packs: easy translations and little work matter more than disk space ([Bigscreen translations](research/L1-bigscreen-translations.md), [system locales](research/L3-system-locales.md)).
+English only until 1.0.0, scoped so 1.0.0 doesn't block other languages. Hearth's text goes through KDE's translation system (KI18n). The image ships every system language (`glibc-all-langpacks`), the Chinese, Japanese and Korean fonts and Firefox's language packs: easy translations and little work matter more than disk space ([Languages](learnings/languages.md), [languages](learnings/languages.md)).
 
 ## 3. Component map
 
@@ -106,7 +106,7 @@ System: Profiles service · DNS filter · Updates (sysupdate) · Hardware check 
 
 ## 4. Shell
 
-Hearth writes its own shell in Qt 6 QML, with no plasmashell and no desktop session underneath. It borrows parts from Plasma Bigscreen with credit: the input handler, the link redirector, design ideas ([Borrow from Bigscreen](decisions/0012-borrow-from-bigscreen-write-shell-fresh.md)). The shell spike proved the core loop in the dev box ([shell spike results](research/2026-11-22-shell-spike-results.md)).
+Hearth writes its own shell in Qt 6 QML, with no plasmashell and no desktop session underneath. It borrows parts from Plasma Bigscreen with credit: the input handler, the link redirector, design ideas ([Borrow from Bigscreen](decisions/0012-borrow-from-bigscreen-write-shell-fresh.md)). The shell spike proved the core loop in the dev box ([compositor and shell](learnings/compositor-and-shell.md)).
 
 ### Session setup
 
@@ -141,7 +141,7 @@ Tied to labwc (Claude's proposal, asked for by the lead on 2026-11-25, so the mo
 
 Not ties: layer-shell (overlays and the keyboard strip, through layer-shell-qt), wlr foreign-toplevel, input-method v2, virtual-keyboard v1 and text-input v3 are standard protocols that niri 26.04 is listed with [S, wayland.app]. Planned but not built: the Display page on labwc's output settings (Settings app table).
 
-Detail: why labwc and not KWin, Weston, cage or our own compositor; Fedora 45's labwc protocols ([design doc detail, 5.4](research/2026-11-23-design-doc-detail.md), [labwc protocols on Fedora 45](research/2026-11-22-labwc-protocols-fedora45.md)).
+Detail: why labwc and not KWin, Weston, cage or our own compositor, and Fedora 45's labwc protocols: [compositor and shell](learnings/compositor-and-shell.md).
 
 ### Theme and controls
 
@@ -153,9 +153,9 @@ Talks to: every screen; web apps take the focus highlight and overlay colours fr
 - Theme packs are data only (tokens, wallpapers, icons, sounds), never code. Layout skins are QML, so developer mode only, after 1.0.0.
 
 Agreed for now (the lead, 2026-11-24); tested on a TV before 1.0.0 ships:
-- Text sizes: smallest text 24 px at 1080p, body around 32–36 px, checked from a sofa ([TV text size](research/A4-tv-text-size.md)).
-- TV-safe margins: 54–60 px top and bottom, 80–96 px at the sides at 1920×1080 ([TV layout and safe area](research/B3-tv-layout-safe-area.md)).
-- Motion: about 200 ms with Material 3's standard easing as the starting point; reduced motion swaps slides and zooms for fades ([TV motion](research/B4-tv-motion.md)).
+- Text sizes: smallest text 24 px at 1080p, body around 32–36 px, checked from a sofa ([TV design](learnings/tv-design.md)).
+- TV-safe margins: 54–60 px top and bottom, 80–96 px at the sides at 1920×1080 ([TV design](learnings/tv-design.md)).
+- Motion: about 200 ms with Material 3's standard easing as the starting point; reduced motion swaps slides and zooms for fades ([TV design](learnings/tv-design.md)).
 - Focus never follows the pointer, on every screen (a drifting air mouse must not move the selection).
 - Ship the "variable" font packages (one file for all weights). Noto Sans has one; Fedora 45's Atkinson Hyperlegible Next is one file per weight.
 - An automatic test checks every built-in theme against WCAG AA contrast.
@@ -163,7 +163,7 @@ Agreed for now (the lead, 2026-11-24); tested on a TV before 1.0.0 ships:
 Agreed (the lead, 2026-11-25):
 - Blur only behind Hearth's menu and keyboard, never the whole screen. Over the home screen Qt draws it. Over apps it needs the compositor to blur; labwc can't, so it's a solid tint there until niri used. (The lead clarified this on 2026-11-25. The earlier line came from a misreading. [niri before 2.0.0](decisions/0020-niri-before-2-0.md).)
 - No window open or close animations: apps open instantly. The menu and the keyboard move and scroll with animations. Qt draws those inside Hearth's own overlays, so they don't depend on the compositor ([niri before 2.0.0](decisions/0020-niri-before-2-0.md)).
-- The lead's likes and dislikes from 11 reference screenshots, and the round 1 mockups: [visual references](research/V1-visual-references.md).
+- The lead's likes and dislikes from 11 reference screenshots, and the round 1 mockups: [TV design](learnings/tv-design.md).
 
 Design principles from UI review rounds 1 and 2, and the looks a theme may choose: [UI guide](ui-guide.md) (a draft Claude started on 2026-11-26 from principles the lead reviewed).
 
@@ -171,7 +171,7 @@ Agreed (the lead, 2026-11-26):
 - No colour is fixed yet: every colour in the mockups is a development placeholder.
 - App tiles are frosted glass tinted with the app's own colour by default. Colourless frosted tiles and the other tile styles tried are good options for themes.
 
-Detail: [theming research](research/2026-11-19-theming.md), [TV design principles](research/B1-tv-design-principles.md), [TV focus and navigation](research/B2-tv-focus-navigation.md), [open-source fonts](research/B5-oss-fonts.md), what other platforms offer ([design doc detail, 9.1](research/2026-11-23-design-doc-detail.md)).
+Detail: [theming](learnings/theming.md), [TV design](learnings/tv-design.md).
 
 ### Home screen
 
@@ -184,8 +184,8 @@ Talks to: the app list (desktop files, Flatpaks, web-app definitions), labwc's w
 - Each profile keeps its own app order; new apps go at the end; a kid profile shows only its allowed apps.
 - Still images only as backgrounds in 1.0.0.
 - Opening an app asks the running one to close first. It's never ended while it still has a window, since it may hold unsaved work.
-- Particles: no more than three flashes a second ([WCAG numbers](research/A3-wcag22-numbers.md)).
-- Theme packs can supply art for app tiles (the lead, 2026-11-25). Tile art as a whole needs scoping, including whether art is ever fetched online (undecided) and the lead's "default tile" idea: the app's icon, a name the user can change, and a background colour picked automatically ([visual references](research/V1-visual-references.md)).
+- Particles: no more than three flashes a second ([TV design](learnings/tv-design.md)).
+- Theme packs can supply art for app tiles (the lead, 2026-11-25). Tile art as a whole needs scoping, including whether art is ever fetched online (undecided) and the lead's "default tile" idea: the app's icon, a name the user can change, and a background colour picked automatically ([TV design](learnings/tv-design.md)).
 
 Agreed (the lead, 2026-11-26):
 - Status sits in one row at the top right: the status icons and the profile's picture, then the clock and date at the far right. The profile shows as its picture only, never its name.
@@ -201,7 +201,7 @@ Talks to: PipeWire (volume), NetworkManager, the notification service, the profi
 Decided:
 - The clock and other fixed elements get burn-in protection: they dim or shift a few pixels over time, and a screensaver starts when the screen sits idle.
 - Internet status shows the network state (wired, Wi-Fi, none). "No internet" shows only when something actually fails; no new connection is added to check (2026-11-22). How: AdGuard Home answers "server failure" when the connection is down (tested, 2026-11-24).
-- Screensaver delay is user settable with a 2 minute default ([OLED burn-in](research/A6-oled-burn-in.md)).
+- Screensaver delay is user settable with a 2 minute default ([TV design](learnings/tv-design.md)).
 
 Built (Claude's technical picks, 2026-11-25):
 - The status bar moves a few pixels each minute and dims after a minute with no press. The screensaver is a black screen with a dim clock that moves every 30 seconds; any press ends it and does nothing else.
@@ -224,7 +224,7 @@ Built (Claude's technical picks, 2026-11-25):
 - Remotes page: up to eight extra buttons each for Back, Home and Menu. Buttons that type, move or select can't be given a meaning, so a remote can't lock its owner out. "Forget the buttons added here" goes back to the usual ones, which always work.
 - Key-repeat speed (slow, normal, fast) is labwc's own setting, so it reaches apps too. "Ignore double presses" covers Hearth's screens and the buttons labwc catches, not keys inside apps.
 
-Detail: Bigscreen's input handler compared, what the air mouse sends ([design doc detail, 6–6.2](research/2026-11-23-design-doc-detail.md)).
+Detail: Bigscreen's input handler compared, what the air mouse sends ([keyboard and input](learnings/keyboard-and-input.md)).
 
 ### System menu
 
@@ -232,7 +232,7 @@ Does: the overlay the Menu button opens: a system section always, an app section
 Talks to: apps over D-Bus, web apps through `hearth-web-bridge`, MPRIS for play and pause.
 
 - Hearth owns the menu. Apps add items through a Menu Contribution API, in 1.0.0, used by Hearth's own screens and by web apps. A public SDK for app makers comes after 1.0.0.
-- The lead's design notes: apps send structured data only; name and icon come from the installed manifest; Hearth enforces limits and owns presentation; the app reports state and requests changes; no toolkit or compositor dependency ([App Menu Contribution API](research/2026-11-20-app-menu-contribution-api.md)).
+- The lead's design notes: apps send structured data only; name and icon come from the installed manifest; Hearth enforces limits and owns presentation; the app reports state and requests changes; no toolkit or compositor dependency ([Menu Contribution API](menu-api.md)).
 
 Agreed for now (the lead, 2026-11-24):
 - Borrow MPRIS so every media app gets play and pause; GTK's exported actions for request-versus-confirmed state; Qt Application Manager for ideas only.
@@ -285,10 +285,10 @@ Agreed (the lead, 2026-11-26, from UI review round 2):
 - Shift: one press shifts the next character only (digits become symbols); two quick presses lock it; one more press from either turns it off.
 - The alphabet and QWERTY grids use the same key size and panel; the number pad sits centred in the panel.
 - The text being typed shows in the keyboard panel; in the grid layouts word suggestions sit below the keys.
-- Single row: the highlight moves along a fixed row (not a scrolling row), is round, and wraps from the last key to the first; a held arrow repeats one key at a time. The keys sit at the bottom of the screen, word suggestions above them, the abc / ABC / 123 / #+= buttons below ([single-row keyboard](research/K5-single-row-keyboard.md)).
+- Single row: the highlight moves along a fixed row (not a scrolling row), is round, and wraps from the last key to the first; a held arrow repeats one key at a time. The keys sit at the bottom of the screen, word suggestions above them, the abc / ABC / 123 / #+= buttons below ([keyboard and input](learnings/keyboard-and-input.md)).
 - The gamepad wheel needs its own design time.
 
-Detail: [existing keyboards](research/K3-existing-keyboards.md), [TV keyboard layouts](research/K4-tv-keyboard-layouts.md), [Wayland keyboard protocols](research/K1-wayland-keyboard-protocols.md), [apps and text input](research/K2-apps-text-input.md), parts to borrow ([design doc detail, 6.4](research/2026-11-23-design-doc-detail.md)).
+Detail: protocols, toolkits, keyboards to borrow from and TV layouts: [keyboard and input](learnings/keyboard-and-input.md).
 
 ### Notifications
 
@@ -331,11 +331,11 @@ Does: builds each web app's Firefox profile: kiosk mode, prefs, `policies.json`,
 - Firefox ships in the OS image, pinned and tested with our extension, `policies.json` and kiosk mode; latest release only; updates and rolls back with the OS ([Firefox in the OS image](decisions/0011-firefox-in-the-os-image.md)).
 - Paid streaming: Firefox's copy protection is on and fetches Widevine on first use.
 - Telemetry and studies off (see Local only).
-- Each web app's Firefox language set from Hearth's setting through `RequestedLocales` ([how Firefox picks a language](research/L4-firefox-language.md)).
+- Each web app's Firefox language set from Hearth's setting through `RequestedLocales` ([Firefox and web apps](learnings/firefox-and-web-apps.md)).
 - Turn off pop-ups a remote can't close in every profile: password saving, notification requests, first-run pages.
-- One Firefox profile per web app; uBlock Origin only where it's worth its RAM. Decided in the lighter-Firefox review (parked to near 1.0.0; starting point in [Firefox memory settings](research/F4-firefox-memory-prefs.md)).
+- One Firefox profile per web app; uBlock Origin only where it's worth its RAM. Decided in the lighter-Firefox review (parked to near 1.0.0; starting point in [Firefox and web apps](learnings/firefox-and-web-apps.md)).
 
-Detail: [Firefox outside customising](research/2026-11-19-firefox-outside-customising.md), [Leanback's Firefox findings](research/2026-11-22-leanback-firefox-learnings.md), engines compared ([design doc detail, 8.3–8.6](research/2026-11-23-design-doc-detail.md)).
+Detail: shaping Firefox from outside, Leanback's findings and engines compared: [Firefox and web apps](learnings/firefox-and-web-apps.md).
 
 ### `hearth-web-bridge`
 
@@ -347,7 +347,7 @@ Decided:
 Waiting on the lead:
 - Plain, unminified JavaScript with no build step; it passes Hearth's actions and page reports only, never page content or user data; force-installed through `policies.json` in the image.
 
-Detail: [unlisted signing](research/M1-unlisted-extension-signing.md), [extension in the OS image](research/M2-extension-in-the-os-image.md).
+Detail: signing and shipping the extension: [Firefox and web apps](learnings/firefox-and-web-apps.md).
 
 ## 6. OS image and releases
 
@@ -356,19 +356,19 @@ Detail: [unlisted signing](research/M1-unlisted-extension-signing.md), [extensio
 Does: product code layout, build system, test framework, code checkers, code review, branch protection.
 
 - Hosted code reviewers parked until we're ready to code; branch protection for `main` after them.
-- Repo layout, build system, test framework, code checkers and five packages, as [proposed and tested](research/2026-11-24-product-code-setup.md) (the lead, 2026-11-24).
+- Repo layout, build system, test framework, code checkers and five packages, as proposed and tested ([how we build](learnings/how-we-build.md)) (the lead, 2026-11-24).
 
 Waiting on the lead:
-- Which hosted reviewers, if any, and which checks run locally ([agentic review checks](research/2026-11-19-agentic-review-checks.md)).
+- Which hosted reviewers, if any, and which checks run locally ([how we build](learnings/how-we-build.md)).
 
 ### Image build
 
 Does: the mkosi configuration: pinned Fedora 45 snapshot, read-only `/usr`, writable `/etc`, `/var` and `/home`, every system language, the fonts, labwc, greetd, oo7, Firefox; AdGuard Home fetched and checked.
 
 Decided:
-- mkosi builds the image on Fedora 45 ([design doc detail, 5.1](research/2026-11-23-design-doc-detail.md) has the reasons).
+- mkosi builds the image on Fedora 45 ([OS image](learnings/os-image.md) has the reasons).
 - Read-only system: yes.
-- AdGuard Home: pulled from AdGuard's own releases and pinned. Version and checksum pinned in the repo; the build fails on a mismatch. ([AdGuard Home import](research/2026-11-22-adguard-home-import.md)).
+- AdGuard Home: pulled from AdGuard's own releases and pinned. Version and checksum pinned in the repo; the build fails on a mismatch. ([OS image](learnings/os-image.md)).
 - The image blocks drivers for hardware an HTPC never has (FireWire, ISDN, old filesystems).
 - Each Hearth release keeps the source archive of the AdGuard Home version it ships (GPL-3.0).
 
@@ -382,12 +382,12 @@ Agreed (the lead, 2026-11-25), for development builds; the test-image spike rebu
 Does: systemd-boot with boot counting, sysupdate's transfer files, the good-boot check, update timing, the rollback message.
 
 - systemd-sysupdate updates the image: A/B, the new version installs beside the old; automatic rollback if it fails to boot.
-- "Healthy" means the home screen works: a Hearth unit before `boot-complete.target` holds the good mark until the shell reports in ([boot assessment and BIOS](research/2026-11-19-boot-assessment-and-bios.md)).
+- "Healthy" means the home screen works: a Hearth unit before `boot-complete.target` holds the good mark until the shell reports in ([OS image](learnings/os-image.md)).
 - Never restart for an update during viewing.
 - "Viewing" means an idle inhibitor is held or an audio stream is running and not paused; recheck every 30 minutes; notification after 3 hours.
-- Pin the systemd version per release and test the update path in CI. systemd 262 marks sysupdate experimental again and removes its D-Bus interface in 263 ([systemd 262](research/2026-11-24-systemd-262-installer-update-apis.md)).
+- Pin the systemd version per release and test the update path in CI. systemd 262 marks sysupdate experimental again and removes its D-Bus interface in 263 ([OS image](learnings/os-image.md)).
 - Update timers catch up after a wake.
-- Tested in a VM: update, rollback of a broken version, and the good mark waiting for the shell. The boot file must be `Mode=0644`, or rollback never happens ([test image results](research/2026-11-24-test-image-results.md)).
+- Tested in a VM: update, rollback of a broken version, and the good mark waiting for the shell. The boot file must be `Mode=0644`, or rollback never happens ([OS image](learnings/os-image.md)).
 - Hearth's own settings live in `/usr`, which each version replaces; `/etc` is copied from the image once, on first boot, and belongs to the box (the lead took Claude's pick, 2026-11-24).
 
 ### Installer
@@ -396,7 +396,7 @@ Does: the "Installer" boot profile running `systemd-sysinstall`, and the Hearth 
 
 - No flasher of our own. The box installs from an "Installer" boot profile running `systemd-sysinstall`, driven by a Hearth page ([Installer](decisions/0005-installer-boot-profile-sysinstall.md)).
 - The default profile is made in the install flow.
-- systemd 262, in Fedora 45, gives sysinstall an API with a drive list and progress; the Hearth page can use it, with a polkit rule for the installer page only ([systemd 262](research/2026-11-24-systemd-262-installer-update-apis.md)). Claude's proposal.
+- systemd 262, in Fedora 45, gives sysinstall an API with a drive list and progress; the Hearth page can use it, with a polkit rule for the installer page only ([OS image](learnings/os-image.md)). Claude's proposal.
 
 ### Recovery and diagnostics
 
@@ -443,7 +443,7 @@ Decided:
 - When a keyring can't be opened: a fresh, empty keyring and one notice to sign in to apps again; no "Saved logins" page in 1.0.0 (2026-11-22).
 - Plain `useradd` for 1.0.0, not systemd-homed (an encrypted home needs the user's password, which clashes with the no-prompt boot).
 - Checked in the dev box (2026-11-24): Fedora 45's greetd login config includes `system-auth`, which loads `pam_systemd`, so its sessions should register with logind; `KillUserProcesses=` is off, so a logout alone can leave programs running and Hearth has to end the user with `loginctl terminate-user`.
-- Tested in a VM ([test image results](research/2026-11-24-test-image-results.md)): greetd sessions register with logind; `loginctl terminate-user` ended Firefox, a Flatpak and a detached program in 0.6 seconds; `useradd` and `userdel` work with `/usr` read-only; the oo7 keyring opens with no prompt. Before deleting a user, Hearth ends every program it runs; Hearth checks for itself that the keyring opened.
+- Tested in a VM ([OS image](learnings/os-image.md)): greetd sessions register with logind; `loginctl terminate-user` ended Firefox, a Flatpak and a detached program in 0.6 seconds; `useradd` and `userdel` work with `/usr` read-only; the oo7 keyring opens with no prompt. Before deleting a user, Hearth ends every program it runs; Hearth checks for itself that the keyring opened.
 
 ### Guest profile
 
@@ -474,7 +474,7 @@ Claude's proposal (not decided): each category the user made ends with an "Add f
 Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its own client; safe search and restricted mode for kid profiles; Hearth's settings drive it.
 
 - AdGuard Home (one program, about 60–80 MB of RAM, safe search and restricted mode built in); its own web page off or bound to the box.
-- Per-profile clients through the firewall (nftables), by Unix user. Works, Flatpak apps included ([test image results](research/2026-11-24-test-image-results.md)).
+- Per-profile clients through the firewall (nftables), by Unix user. Works, Flatpak apps included ([OS image](learnings/os-image.md)).
 - How it runs: its own system user with only the port-53 right and `--no-check-update`. Works. Without systemd-resolved: its lookups skip a profile's rules (tested).
 
 ### Screen-time keeper
@@ -495,7 +495,7 @@ Does: a first-boot step, checked again for changes on every later boot ([Optiona
 - Hardware tiers: supported (the floor and newer) and legacy (anything below that still boots), with a "Legacy hardware: fewer security guarantees" notice and a support end date in Settings → About.
 - H.264 is set up on every box so it's available (the lead, 2026-11-24). Not forced: each site picks what it plays.
 
-Detail: [video-decode review](research/2026-11-19-hardware-video-decode-review.md).
+Detail: [hardware](learnings/hardware.md).
 
 ### Hardware add-ons
 
@@ -508,7 +508,7 @@ Does: codecs and outside drivers (NVIDIA, Broadcom Wi-Fi) built or fetched on th
 Waiting on the lead:
 - Where the compiler comes from: in every image, or fetched only on boxes that need it.
 
-Detail: [NVIDIA on image-based Fedora](research/D1-nvidia-on-image-fedora.md), [drivers as system extensions](research/D2-driver-sysext.md), [NVIDIA support and licence](research/D4-nvidia-support-and-licence.md), codecs ([design doc detail, 5.3–5.3a](research/2026-11-23-design-doc-detail.md)).
+Detail: outside drivers, system extensions, NVIDIA's support and licence, and codecs: [hardware](learnings/hardware.md).
 
 ### Gamepads and HDMI-CEC
 
@@ -533,7 +533,7 @@ How Settings is built (Claude's pick, taken by the lead provisionally on 2026-12
 - **Thin screens.** A page only shows values and passes on what the user picked. The work sits in one C++ class per backend (as `ShellSettings` is for Appearance), which the page talks to. Replacing the development UI then means rewriting QML only; the backends, the settings writers and their tests carry over.
 - **Two kinds of setting.** Per profile: stored in the profile's home folder, changed without admin rights (Appearance, Accessibility, Remotes, Keyboard). Box-wide: belong to the system and are shared by every profile (Network, Display, Updates, Time, Power and the rest). The table says which each page is.
 - **Per-profile settings: one store with change notices**, so the shell, the keyboard and the session see a change at once. Today that's the ini files above and a file watch.
-- **Box-wide settings go through the system's own services over D-Bus** (the message bus programs use to call each other) where one exists. Where none does, one small Hearth helper per job runs as a system service and the page calls it. Every privileged change is checked by polkit (the system service that decides who may do what), with Hearth's rules deciding by Unix group, as profiles' permissions already do ([polkit rules](research/P5-polkit-admin.md)).
+- **Box-wide settings go through the system's own services over D-Bus** (the message bus programs use to call each other) where one exists. Where none does, one small Hearth helper per job runs as a system service and the page calls it. Every privileged change is checked by polkit (the system service that decides who may do what), with Hearth's rules deciding by Unix group, as profiles' permissions already do ([profiles and sessions](learnings/profiles-and-sessions.md)).
 - **What's hard to undo:** moving Settings into its own program later means adding messaging between programs. Pulling the logic out of the QML is cheap either way.
 - Turned down for now: a separate Settings program (starts slower, loads the theme twice, and live preview over Home would need messaging between two programs; Plasma's System Settings works this way [M]), and pages as plug-ins each feature installs (only pays off if outside add-ons need pages; it can be added later).
 
@@ -543,7 +543,7 @@ Pages, with what each talks to. Interface names are from memory [M] unless marke
 |---|---|---|---|---|
 | Network | Ethernet, Wi-Fi if present, password entry, box name. A guest can join a network but can't forget one or see saved passwords (Guest profile) | Box | NetworkManager over D-Bus, through KDE's NetworkManagerQt (Fedora 45: `kf6-networkmanager-qt` 6.32 [C, the dev box's package cache]); the box name through systemd's hostnamed [M] | Yes: NetworkManager's own polkit actions [M] |
 | Bluetooth | Only on boxes with Bluetooth: remotes, controllers, headphones; discoverable only while the page is open | Box | BlueZ over D-Bus, through KDE's BluezQt (Fedora 45: `kf6-bluez-qt` 6.32 [C, the dev box's package cache]) | BlueZ's own rules; not checked |
-| Display | Resolution, refresh rate, screen fit, TV colour range, HDR where possible. Options a box can't use are shown greyed out with a one-line reason (the lead's ask, 2026-11-26). A new mode undoes itself unless kept (UI guide) | Box | labwc's output-management protocol, which labwc 0.20.2 offers [C] ([labwc protocols](research/2026-11-22-labwc-protocols-fedora45.md)). Changes made that way last only for the session, so Hearth keeps the choice and applies it at each session start (Claude's proposal). Colour range: a helper of our own, since the protocol has no colour-range setting | Colour range only (its helper) |
+| Display | Resolution, refresh rate, screen fit, TV colour range, HDR where possible. Options a box can't use are shown greyed out with a one-line reason (the lead's ask, 2026-11-26). A new mode undoes itself unless kept (UI guide) | Box | labwc's output-management protocol, which labwc 0.20.2 offers [C] ([compositor and shell](learnings/compositor-and-shell.md)). Changes made that way last only for the session, so Hearth keeps the choice and applies it at each session start (Claude's proposal). Colour range: a helper of our own, since the protocol has no colour-range setting | Colour range only (its helper) |
 | Sound | Outputs with the TV's own name; volume limit, mono, balance | Outputs: box. Volume limit, mono, balance: profile | PipeWire's session manager, WirePlumber, which runs in each profile's session [M]; the shell already sets volume through its `wpctl` tool [C]. No D-Bus. The rule that puts the TV first is box-wide, in the image | No |
 | Remotes | "Press the button you want for Back", reset to defaults, key-repeat speed | Profile | `ShellSettings`, written into labwc's settings for the session [C] | No |
 | Keyboard | The on-screen keyboard's layout | Profile | `keyboard.ini`, watched by the keyboard [C] | No |
@@ -552,9 +552,9 @@ Pages, with what each talks to. Interface names are from memory [M] unless marke
 | Appearance | Presets and sliders with live preview, day/night, fonts, rows and columns, background, menu side, theme packs from USB | Profile | Theme tokens, `ShellSettings` [C] | No |
 | Accessibility | The 1.0.0 set | Profile | `ShellSettings` [C]; mono and balance through WirePlumber, as on the Sound page | No |
 | Privacy and network activity | Every kind of connection, named, with its switch | Box | A Hearth helper over the firewall (nftables) and each service's switch | Yes |
-| Updates | Status, pause or delay, mirror, roll back | Box | A Hearth helper in front of systemd-sysupdate, so only the helper changes when systemd does; not sysupdate's D-Bus interface, which goes away in systemd 263 [C] ([systemd 262](research/2026-11-24-systemd-262-installer-update-apis.md)) | Yes |
+| Updates | Status, pause or delay, mirror, roll back | Box | A Hearth helper in front of systemd-sysupdate, so only the helper changes when systemd does; not sysupdate's D-Bus interface, which goes away in systemd 263 [C] ([OS image](learnings/os-image.md)) | Yes |
 | Time and language | Time zone, region, language | Box | systemd's timedated and localed over D-Bus [M] | Yes: their own polkit actions [M] |
-| Power | Sleep timer, wake on remote, the power-cut setting explained (a firmware setting the page can only explain) | Box | logind over D-Bus [C] ([greetd sessions](research/P1-greetd-sessions.md)) for sleep; the sleep timer is the shell's own; wake on remote needs a helper [M] | Wake on remote only |
+| Power | Sleep timer, wake on remote, the power-cut setting explained (a firmware setting the page can only explain) | Box | logind over D-Bus [C] ([profiles and sessions](learnings/profiles-and-sessions.md)) for sleep; the sleep timer is the shell's own; wake on remote needs a helper [M] | Wake on remote only |
 | Developer mode | SSH, more logs | Box | systemd, starting and stopping the SSH service over D-Bus [M] | Yes |
 | About and help | Version, hardware tier, codec status, error history | Box | Read only: os-release, the hardware check's results, the failure screens' history | No |
 | Reset | Reset this profile's settings, or full factory reset | Profile settings: profile. Factory reset: box | Profile settings: deletes its own files. Factory reset: a Hearth helper, shared with the recovery menu | Factory reset only |
@@ -569,7 +569,7 @@ Open, for when the box-wide pages are built (Claude's notes):
 - The WirePlumber rule that puts the TV's detected video output (HDMI/DisplayPort) first.
 
 Waiting on the lead:
-- TV colour range: Auto / Full / Limited ([TV colour range](research/A5-tv-colour-range.md)); how to set it under labwc is the spike's real-hardware check.
+- TV colour range: Auto / Full / Limited ([TV design](learnings/tv-design.md)); how to set it under labwc is the spike's real-hardware check.
  
 ### First-boot wizard
 
@@ -591,10 +591,10 @@ Does: install, update and remove Flatpaks from Flathub; launch them full screen.
 
 ## 11. Phone
 
-All phone features come in 2.0.0 (the lead, 2026-11-24): typing and voice typing, private listening ([Private listening](decisions/0010-private-listening-webrtc-then-bluetooth.md)), photos and files, casting a link, screen mirroring. What they're built on is decided then; earlier research is in [docs/research](research/).
+All phone features come in 2.0.0 (the lead, 2026-11-24): typing and voice typing, private listening ([Private listening](decisions/0010-private-listening-webrtc-then-bluetooth.md)), photos and files, casting a link, screen mirroring. What they're built on is decided then; what's known so far: [phone](learnings/phone.md).
 
 ## 12. After 1.0.0
 
 Decided: casting (AirPlay, DLNA), screen mirroring, Tested with Hearth ([process](tested-with-hearth.md)) (2026-11-22). Also parked: app adapters for native apps' Back, a public SDK for the Menu Contribution API, Secure Boot and kernel lockdown, heavy accessibility (2.0.0), other languages.
 
-Ideas, not scheduled: a Hearth API for web apps; native browse screens from service APIs; TV control over the home network for TVs without HDMI-CEC ([design doc detail, 6.5 and 8.6](research/2026-11-23-design-doc-detail.md)).
+Ideas, not scheduled: a Hearth API for web apps; native browse screens from service APIs; TV control over the home network for TVs without HDMI-CEC ([Firefox and web apps](learnings/firefox-and-web-apps.md), [hardware](learnings/hardware.md#controlling-a-tv-without-hdmi-cec)).

@@ -1,6 +1,6 @@
 # Decision 0011: Firefox ships in the OS image, pinned and tested, not as a Flatpak
 
-Related: design doc, sections 2, 3, 5.2, 5.3 and 12.1; [Firefox outside customising](../research/2026-11-19-firefox-outside-customising.md).
+Related: design doc, sections 2, 3, 5.2, 5.3 and 12.1; [Firefox and web apps](../learnings/firefox-and-web-apps.md).
 
 ## Context
 

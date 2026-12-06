@@ -6,7 +6,7 @@ Related: design doc, section 4.
 
 Apps save logins through the freedesktop Secret Service, and Flatpak apps through the Secret portal. Hearth has no desktop and no typed login password, so the store must unlock without one and never show a prompt.
 
-Findings from the [secret store research](../research/2026-11-19-keyring-store.md):
+Findings ([profiles and sessions](../learnings/profiles-and-sessions.md)):
 - oo7 can unlock from a systemd credential, has its own Flatpak portal backend, and is the Secret Service provider Fedora 45 moved to. It is still beta (0.7.0 beta in Fedora 45; no stable 0.7.0). Its daemon has no network access.
 - With no password typed by a person, the keyring password has to live on the box. The keyring is not a vault.
 

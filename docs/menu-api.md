@@ -1,6 +1,22 @@
 # Menu Contribution API, version 1
 
-*Claude's draft, 2026-11-24, from the lead's design notes ([App Menu Contribution API](research/2026-11-20-app-menu-contribution-api.md)). The notes are agreed; the format and the limits below are Claude's and wait for the lead.*
+*Claude's draft, 2026-11-24, from the lead's design notes below. The notes are agreed; the format and the limits after them are Claude's and wait for the lead.*
+
+## The lead's design notes (2026-11-20)
+
+The Menu button opens one overlay drawn by Hearth: a system section always (settings, power, network, accessibility shortcuts, profile switcher) and an app section when an app is open. The app sends a small structured description over a local channel (D-Bus for native apps, the Firefox extension's native-messaging channel for web apps); it never draws into the menu.
+
+1. The OS owns the menu: Hearth decides where items appear, how they look, how focus moves, and whether they show at all (permissions, parental controls).
+2. Structured data only: no HTML, QML, scripts, SVG or embedded surfaces; only set control types and fields.
+3. Trusted identity: the app's name and icon come from its installed manifest (Flatpak metadata, web-app definition), never from the payload.
+4. Bounded: Hearth enforces limits on depth, item count, label length, update rate and payload size.
+5. Request, not command: the app reports its state ("paused at 12:34") and asks for changes ("pause"); Hearth decides whether to honour them.
+
+The lead's idea (2026-11-22): Moonfin, the Jellyfin client the lead is considering, as a first outside app for the public SDK after 1.0.0.
+
+Its open questions are rows in [questions and tasks](questions-and-tasks.md).
+
+## The draft
 
 An app adds items to the menu Hearth opens with the Menu button. The app sends data and Hearth draws it: an app can't put pictures, markup or code in the menu. The app's name and icon come from its installed files, never from here.
 

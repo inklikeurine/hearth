@@ -27,7 +27,7 @@ struct Range {
     double max;
 };
 
-// 24 px is the smallest text at 1080p (docs/research/A4-tv-text-size.md).
+// 24 px is the smallest text at 1080p (docs/learnings/tv-design.md).
 constexpr Range ranges[] = {
     { "textSmall", 24, 48 },
     { "textBody", 24, 64 },

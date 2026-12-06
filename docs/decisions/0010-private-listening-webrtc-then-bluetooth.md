@@ -1,6 +1,6 @@
 # Decision 0010: Private listening: a WebRTC phone page first, then Bluetooth
 
-Related: design doc, section 7 (phone features, priority 2); [Optional hardware](0008-optional-hardware-supported-never-assumed.md); [private listening research](../research/2026-11-19-private-listening.md).
+Related: design doc, section 7 (phone features, priority 2); [Optional hardware](0008-optional-hardware-supported-never-assumed.md); [phone](../learnings/phone.md).
 
 ## Context
 

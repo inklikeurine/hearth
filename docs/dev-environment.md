@@ -38,7 +38,7 @@ Not in the box yet: Xwayland (the layer for old X11 apps; Firefox runs natively 
 
 ### Running labwc
 
-- **Headless, no window** (confirmed working, used for the [protocol check](research/2026-11-22-labwc-protocols-fedora45.md)):
+- **Headless, no window** (confirmed working, used for the [compositor and shell](learnings/compositor-and-shell.md)):
 
   ```sh
   WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 labwc -S wayland-info

@@ -1,6 +1,6 @@
 # Decision 0018: Users manage their own PINs; accounts with parental controls can't; admins can set any profile's PIN
 
-Replaces decision 0017 (profile PINs and the admin PIN). Related: [One Unix user per profile](0002-one-unix-user-per-profile.md), [Boot shows the profile picker](0004-boot-shows-profile-picker.md), [polkit rules](../research/P5-polkit-admin.md).
+Replaces decision 0017 (profile PINs and the admin PIN). Related: [One Unix user per profile](0002-one-unix-user-per-profile.md), [Boot shows the profile picker](0004-boot-shows-profile-picker.md), [profiles and sessions](../learnings/profiles-and-sessions.md).
 
 ## Why it changed
 

@@ -4,7 +4,7 @@ An open-source TV interface ("10-foot UI") for cheap Linux home-theatre PCs. A s
 
 > **Docs refactor first.** No other work continues until the [docs refactor](docs/docs-refactor-plan.md) is done. The lead reviews each step before it starts.
 
-Status: design phase. Each piece of product code starts once nothing in the [roadmap](docs/roadmap.md) grid blocks it and the lead asks. The first spike, a working shell on labwc, has answered its software questions: [results](docs/research/2026-11-22-shell-spike-results.md); what's still open: [assessment](docs/research/2026-11-22-open-questions-assessment.md).
+Status: design phase. Each piece of product code starts once nothing in the [roadmap](docs/roadmap.md) grid blocks it and the lead asks. The first spike, a working shell on labwc, has answered its software questions ([compositor and shell](docs/learnings/compositor-and-shell.md)). What's built: [status](docs/status.md); what's still open: [questions and tasks](docs/questions-and-tasks.md).
 
 | Read | For |
 |---|---|
@@ -12,7 +12,7 @@ Status: design phase. Each piece of product code starts once nothing in the [roa
 | [docs/roadmap.md](docs/roadmap.md) | The proposed road to 1.0.0: milestones and the work in each |
 | [docs/decisions/](docs/decisions/) | Decisions in force, one file each, with why and what was turned down |
 | [docs/questions-and-tasks.md](docs/questions-and-tasks.md) | Open questions, research prompts, tasks |
-| [docs/research/](docs/research/) | Research results |
+| [docs/learnings/](docs/learnings/) | What we've learned, one doc per topic |
 | [docs/tested-with-hearth.md](docs/tested-with-hearth.md) | How apps get tested and rated for Hearth |
 | [docs/dev-environment.md](docs/dev-environment.md) | The development box and the repo's guards |
 | [src/](src/), [tests/](tests/) | The code, and its tests (`tools/dev/check` builds and runs everything) |

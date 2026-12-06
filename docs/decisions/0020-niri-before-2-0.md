@@ -1,6 +1,6 @@
 # Decision 0020: niri replaces labwc before 2.0.0
 
-Related: [labwc for 1.0.0](0015-labwc-for-1-0.md), which stands unchanged; [Heavy accessibility in 2.0.0](0019-heavy-accessibility-in-2-0.md); design doc: Session setup, Theme and controls, System menu, On-screen keyboard; [shell spike results](../research/2026-11-22-shell-spike-results.md).
+Related: [labwc for 1.0.0](0015-labwc-for-1-0.md), which stands unchanged; [Heavy accessibility in 2.0.0](0019-heavy-accessibility-in-2-0.md); design doc: Session setup, Theme and controls, System menu, On-screen keyboard; [compositor and shell](../learnings/compositor-and-shell.md).
 
 ## Context
 
@@ -44,7 +44,7 @@ These don't touch the decision, but they make the move bigger than a config swap
 In the roadmap's 2.0.0 milestone.
 
 Dev box or VM:
-- Re-run the labwc shell spike's checks on niri ([shell spike results](../research/2026-11-22-shell-spike-results.md)).
+- Re-run the labwc shell spike's checks on niri ([compositor and shell](../learnings/compositor-and-shell.md)).
 - One full-screen app at a time, through niri's window rules.
 - App open is instant with niri's animations off.
 - The blur area follows the menu as it slides in.

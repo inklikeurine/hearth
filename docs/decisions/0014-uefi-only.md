@@ -4,9 +4,9 @@ Related: design doc, sections 5.2 and 12.1; [USB install guide](0007-usb-install
 
 ## Context
 
-Automatic rollback relies on systemd-boot counting boot attempts, and systemd-boot runs only on UEFI firmware. mkosi can build one image that also boots on old-style BIOS, but rollback there would depend on GRUB doing the counting ([boot assessment and BIOS](../research/2026-11-19-boot-assessment-and-bios.md)). The open question was whether "BIOS-only" boxes exist at the hardware floor at all.
+Automatic rollback relies on systemd-boot counting boot attempts, and systemd-boot runs only on UEFI firmware. mkosi can build one image that also boots on old-style BIOS, but rollback there would depend on GRUB doing the counting ([OS image](../learnings/os-image.md)). The open question was whether "BIOS-only" boxes exist at the hardware floor at all.
 
-The research ([UEFI at the hardware floor](../research/U1-uefi-at-the-floor.md)) found:
+The research ([OS image](../learnings/os-image.md)) found:
 
 - Windows 8 (2012) required every new PC to ship in native UEFI mode. [C]
 - Intel planned to remove the old-BIOS layer (CSM, the Compatibility Support Module) from its platforms by 2020, after Hearth's floor (Kaby Lake, 2017; Raven Ridge, 2018). [C] So floor-era machines have UEFI, with CSM usually still present.

@@ -91,7 +91,7 @@ Done when: the lead has OK'd the repo layout, build system, test framework and c
 
 Tasks:
 - Decide the code-review setup: hosted reviewers, if any, and local checks.
-- Branch protection for `main`. Free GitHub accounts don't offer it on private repos ([agentic review checks](research/2026-11-19-agentic-review-checks.md)), so either the repo goes public or the protection waits.
+- Branch protection for `main`. Free GitHub accounts don't offer it on private repos ([how we build](learnings/how-we-build.md)), so either the repo goes public or the protection waits.
 
 ### 1. Shell
 
@@ -108,7 +108,7 @@ Tasks, by component:
 - Celebrations and particles: waiting on the lead (what they are, below)
 
 **Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver, over Hearth's screens and over apps; volume through WirePlumber's `wpctl`)
-- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet ([scope](research/2026-12-01-screensaver-inhibit-scope.md))
+- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet ([compositor and shell](learnings/compositor-and-shell.md))
 - "No internet" when something fails: needs the DNS filter, so it moves to the OS image milestone
 
 **Key handling** (done: key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's own screens)
@@ -174,7 +174,7 @@ After 1.0.0. Done when: not set yet. Planned so far: phone features ([design doc
 Tasks:
 
 **Spike: niri** (Claude's proposal; it blocks Session setup's 2.0.0 cell). If it fails, the lead decides again.
-- Dev box or VM: re-run the labwc shell spike's checks on niri ([shell spike results](research/2026-11-22-shell-spike-results.md)). Also check:
+- Dev box or VM: re-run the labwc shell spike's checks on niri ([compositor and shell](learnings/compositor-and-shell.md)). Also check:
   - one full-screen app at a time, through niri's window rules;
   - app open is instant with niri's animations off;
   - the blur area follows the menu as it slides in;

@@ -4,7 +4,7 @@ Related: design doc, sections 2 and 5.2 ([OS image and updates](../design.md)); 
 
 ## Context
 
-Users download one file and write it to a USB stick. The same files also feed the box's own updates. Research: [installer research](../research/2026-11-19-installer-flasher-and-usb-install.md).
+Users download one file and write it to a USB stick. The same files also feed the box's own updates. Research: [OS image](../learnings/os-image.md).
 
 - Raw or ISO. mkosi builds GPT disk images (raw); its listed outputs have no ISO (secondary source). Every app in the install guide writes the file byte for byte, so a raw image boots as it is. Rufus offers an "ISO mode" and a "DD mode" for hybrid ISOs and recommends ISO mode ([Rufus FAQ](https://github.com/pbatard/rufus/wiki/FAQ)); a raw image avoids that choice. Costs of raw: Windows shows the stick as unreadable or "needs formatting"; the stick's spare space is hidden until it's reformatted; on a larger stick the backup partition table lands mid-stick.
 - Updates only check GPG. `systemd-sysupdate` checks each downloaded `SHA256SUMS` file against a detached `SHA256SUMS.gpg`, using the keyring `/usr/lib/systemd/import-pubring.pgp`. `Verify=` defaults to yes and "should be left enabled, outside of test environments" ([sysupdate.d](https://www.freedesktop.org/software/systemd/man/latest/sysupdate.d.html)). The page mentions no other signature type.

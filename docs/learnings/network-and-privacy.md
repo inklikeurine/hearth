@@ -1,0 +1,104 @@
+# Network and privacy
+
+What the base system and Firefox connect to and how each is switched off, kinds of connection, what listens on the network, supply-chain risk, and how to record a box's traffic. Tags: [C] primary source read, [T] tested, [S] secondary source, [M] memory. Read 2026-11-19; host names tagged [M] need checking before they go in any allowlist.
+
+The first allowlist draft (2026-11-19) drifted into per-app audits, which the lead said isn't the goal ("User decided, not me. Stop focusing on individual apps."). Only its platform-level findings are kept here; the per-app rows are gone. Redoing it at platform level is an open row in [questions and tasks](../questions-and-tasks.md).
+
+## What we know
+
+### What the base system connects to
+- Almost every outgoing connection has an off switch or can be left out of the image. Three can't reach zero: DNS to some upstream, a clock source (secure websites fail with a wrong clock), and the OS update host (which can be a mirror).
+- Defaults that would bypass AdGuard Home unless set: systemd-resolved's built-in fallback DNS servers (Cloudflare, Google, Quad9; empty `FallbackDNS=` turns them off) [C], and Firefox's DNS-over-HTTPS rollout [C].
+- NetworkManager's connectivity check fetches `http://fedoraproject.org/static/hotspot.txt` every 300 s, only if `NetworkManager-config-connectivity-fedora` is installed [C] ([config](https://github.com/NetworkManager/NetworkManager/blob/main/contrib/fedora/rpm/20-connectivity-fedora.conf)); `[connectivity] enabled=false` turns it off [M].
+- Time: systemd-timesyncd has Google's NTP servers compiled in [C]; chrony uses Fedora's pool [M]. Which one Fedora 45 ships by default: unconfirmed.
+- systemd-sysupdate reaches only the host named in its `.transfer` files and checks `SHA256SUMS` [C] ([sysupdate.d](https://www.freedesktop.org/software/systemd/man/latest/sysupdate.d.html)).
+- dnf and rpm-ostree send a "countme" flag to Fedora's mirror lists (`countme=0` turns it off) [C]; Hearth's box has no dnf.
+- fwupd fetches firmware metadata from `cdn.fwupd.org`; upstream's default is on; `Enabled=false` in `/etc/fwupd/remotes.d/lvfs.conf` turns it off [C] ([fwupd](https://github.com/fwupd/fwupd)).
+- Flatpak sends a `Flatpak-Os-Info: os-id;version;arch` header to its remotes; `report-os-info=false` turns it off [C].
+- AdGuard Home fetches its filter lists every 24 h from `adguardteam.github.io` (list 1 on, list 2 off), uses Cloudflare DNS over HTTPS upstream with bootstrap `1.0.0.1`, `1.1.1.1` and their IPv6 pair, and checks `static.adtidy.org` for new versions; its Safe Browsing and parental lookups go to `family.adguard-dns.com` [C, `internal/home/config.go`] ([AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)).
+- Qt and KDE Frameworks' networking code has no hard-coded URLs; `QNetworkInformation` reads NetworkManager over D-Bus [C].
+
+### What Firefox connects to [C, mozilla-central `firefox.js`, `Policies.sys.mjs` and the policy schema]
+The `Preferences` policy accepts only prefs starting `browser.`, `network.`, `dom.`, `media.`, `extensions.`, `app.update.` and a few others; not `services.settings.*` or `toolkit.telemetry.*`.
+
+| What | Where to | Default | How to turn it off |
+|---|---|---|---|
+| Remote Settings (blocklists, certificate data) | `firefox.settings.services.mozilla.com` [M] | On | Policy `DisableRemoteSettingsAndAcceptSecurityConsequences` (Firefox 153+) or `MOZ_REMOTE_SETTINGS_DISABLED=1` |
+| Telemetry, health report | `incoming.telemetry.mozilla.org` [M] | On in Mozilla's builds | Policy `DisableTelemetry` |
+| Studies | Through Remote Settings | On | Policy `DisableFirefoxStudies` |
+| Region lookup | `location.services.mozilla.com/v1/country` | On | `browser.region.update.enabled=false` |
+| Wi-Fi login page check (captive portal) | `firefox-portal-detection.com` over plain HTTP | On | Policy `CaptivePortal: false` |
+| Safe Browsing | `safebrowsing.googleapis.com` | On | No policy; `browser.safebrowsing.*` prefs (exact names [M]) |
+| Web push | `push.services.mozilla.com` [M], only when a site subscribes | Pref on | `dom.push.enabled=false` |
+| DNS over HTTPS | Cloudflare, switched on by a rollout; canary `use-application-dns.net` | Rollout can switch it on | Policy `DNSOverHTTPS {Enabled:false, Locked:true}`; a user value in `network.trr.mode` also stops the rollout |
+| Add-on updates | `versioncheck.addons.mozilla.org` | On | Policy `ExtensionUpdate: false` |
+| Firefox updates | Mozilla's update server | On | Policy `DisableAppUpdate` |
+| DRM and codec modules | `aus5.mozilla.org/update/3/GMP/…`, then vendors [M] | When needed | Policy `EncryptedMediaExtensions {Enabled:false}` |
+| OCSP certificate checks | Each certificate authority [M] | Unconfirmed | `security.OCSP.enabled=0` |
+| Accounts, Suggest, New Tab, search suggestions, prefetch, AI features | [M] | On | Policies `DisableFirefoxAccounts`, `FirefoxSuggest`, `FirefoxHome`, `SearchSuggestEnabled`, `NetworkPrediction`, `GenerativeAI` |
+
+Telemetry code stays in the binary; policy only silences it.
+
+uBlock Origin updates its default lists (uBlock filters, EasyList, EasyPrivacy, URLhaus, Peter Lowe's) from `cdn.jsdelivr.net`, `ublockorigin.github.io` and others, `autoUpdate: true` by default; it reads managed `userSettings`, so `autoUpdate: false` should work there, untested [C] ([uBlock](https://github.com/gorhill/uBlock), `assets/assets.json`, `storage.js`).
+
+### Wi-Fi login pages (captive portals)
+Hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for one by fetching a small test page from a third party over plain HTTP. On a living-room box it matters mostly for travel or shared Wi-Fi. On, off or off with a switch is an open row in [questions and tasks](../questions-and-tasks.md).
+
+### Kinds of connection (Claude's proposal, 2026-11-19, except where marked)
+| Kind | Examples | Default | User can |
+|---|---|---|---|
+| A. Needed to work | Time sync, DNS | On | Point at their own servers |
+| B. Updates | OS image, Flatpak apps, web-app definitions | On | Pause, delay, use a mirror, turn off with a warning |
+| C. Home network only | Phone, casting, mDNS name (`hearth.local`), SSH in developer mode | Phone on; SSH off | Turn each off; the firewall keeps these off the internet |
+| D. What you open | YouTube, Jellyfin, apps the user installs (allowed to connect, limited by Flatpak's own network permission: agreed 2026-11-22), DRM download for paid streaming | When used | Their choice |
+| E. Opt-in extras | The Wi-Fi login page check | Off | Turn on |
+| Never | Telemetry, analytics, automatic crash uploads | — | — |
+
+Enforcement proposed with it: each Hearth service runs under systemd rules listing the addresses it may reach; an egress test in CI fails the build on any connection not on a reviewed allowlist; the allowlist is a repo file only the lead approves. The first allowlist is generated from Hearth's dependencies (agreed, 2026-11-19).
+
+### What listens (Claude's proposal)
+| What | Default | Reach | Limits |
+|---|---|---|---|
+| Phone pairing (KDE Connect, ports 1714–1764) | On after pairing | Home network only | Refuse old-protocol devices ([phone](phone.md)) |
+| mDNS (`hearth.local`, casting discovery) | On | Home network only | |
+| SSH | Off | Home network only | Developer mode; keys only |
+| DNS filter | On | This box only | Sharing it with the home network is opt-in |
+| Bluetooth | On if present | The room | Discoverable only while the pairing page is open |
+| Firefox | When used | The internet | The biggest risk: one profile per app, its sandbox, fast updates |
+| USB | — | The room | Out of scope beyond Secure Boot and the read-only system |
+
+### Supply chain
+- A box that installs the newest release from a GitHub repo automatically installs a bad release on every box within a week if that account is taken over or a bad change slips in. Mozilla's signing doesn't stop it: unlisted signing is automatic, not human-reviewed [C] ([Firefox and web apps](firefox-and-web-apps.md)).
+- Pinned versions and checksums mean a new version reaches boxes only through a release the lead approves. Two-factor login is on for the lead's GitHub (2026-11-22).
+
+### Web content
+A bad page in one app can't see another app's logins with one Firefox profile per app. Malicious ads are a common attack route, which uBlock Origin blocks [M].
+
+### Recording a box's traffic (untested sketch)
+DNS logs alone miss connections to raw IP addresses (AdGuard's `1.1.1.1` bootstrap, resolved's fallback DNS, NTP), so record both.
+1. Boot the image in a VM on a private bridge (`br-hearth`); the host answers DHCP and DNS and forwards nothing.
+2. Log every DNS question, answered or not:
+   ```
+   dnsmasq --no-daemon --interface=br-hearth --bind-interfaces --no-resolv \
+     --log-queries --log-facility=/tmp/hearth-dns.log \
+     --dhcp-range=192.168.100.10,192.168.100.50
+   ```
+3. Log every new outgoing connection, raw IPs included:
+   ```
+   nft add table inet hearthtest
+   nft add chain inet hearthtest fwd '{ type filter hook forward priority 0; policy drop; }'
+   nft add rule inet hearthtest fwd ct state new log prefix \"HEARTH-EGRESS \" counter
+   tcpdump -ni br-hearth -w egress.pcap 'not (udp port 67 or udp port 68)'
+   ```
+4. From a fresh boot each: first boot and 30 minutes idle; 25 hours idle (move the clock forward for daily timers); each web app opened; an update check; each opt-in feature on.
+5. Compare the names and IPs seen against the allowlist; fail on anything not in it.
+
+## What we chose
+- The local-only rule, network defaults (AdGuard Home's own defaults, the base image's time source) and security rules: [design doc, Rules for every part](../design.md#local-only).
+- Firefox's connections are allowed, not locked down heavily; Remote Settings stays on (the lead, 2026-11-19: "We can allow firefox through. We want to trust apps (mostly). This needs to be seamless for the end-user."). [Firefox in the OS image](../decisions/0011-firefox-in-the-os-image.md).
+- Safe Browsing off: the lead said "Off." (2026-11-19); waiting on the lead's confirmation, in [questions and tasks](../questions-and-tasks.md).
+- Moonlight's calls at every launch: "it's fine" (the lead, 2026-11-19).
+- An AdGuard settings screen in Hearth "would be nice" (the lead, 2026-11-19); not scheduled.
+
+## Still to test
+Everything tagged [M] needs a real boot with traffic recorded: Fedora 45's time service, its resolved fallback setting, whether the connectivity package is installed, fwupd's Fedora default, Flathub's hosts, Firefox's startup traffic in kiosk mode, OCSP's default, uBlock's managed `autoUpdate`. Open rows: [questions and tasks](../questions-and-tasks.md).

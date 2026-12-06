@@ -1,0 +1,96 @@
+# OS image, updates and install
+
+What a mkosi-built Fedora 45 image does in a VM, how systemd's update and install tools work and are changing, boot assessment, UEFI at the hardware floor, writing the USB stick, and fetching AdGuard Home. Tags: [C] primary source read, [T] tested in a VM (mkosi image of Fedora 45, systemd 262.1, kernel 7.3.4, UEFI and a virtual TPM, 2026-11-24) or in the dev box, [S] secondary source, [M] memory, [U] unconfirmed.
+
+## What we know
+
+### The image [T]
+- Boots on UEFI in 11–13 seconds in the VM. `/usr` is read-only and verified (dm-verity); the second slot and the data partition are made on first boot. 1.9 GB on disk.
+- A minimal Fedora image lacks two packages Hearth needs: `systemd-pam` (without it sessions never reach logind) and `systemd-container` (holds the updater's downloader).
+- mkosi: `UnifiedKernelImages=unsigned` until Secure Boot; `UnifiedKernelImageFormat=` must be set so the boot file's name matches what the updater looks for.
+- `/etc` is copied from the image once, on first boot; later images can't change it.
+- `/var/spool/mail` and `/var/lib/greetd` don't exist in the image; `tmpfiles.d` makes them.
+- SELinux ran in log-only mode.
+- mkosi: `ExtraTrees=` copies a folder into the image after packages are installed; build scripts have no network unless `WithNetwork=` is set; `Incremental=yes` reuses the installed tree while the package list stays the same [C] ([mkosi manual](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)).
+
+### Updates and rollback
+- Version 1 to 2 installed into the other slot in 40 seconds. A deliberately broken version 3 failed three boots in about 90 seconds and the box went back to version 2 by itself, data kept [T].
+- The boot file must be `Mode=0644`. systemd's own example uses `0444`, which sets the read-only flag on the boot partition, so the boot loader can't rename the file to count tries and rollback silently never happens [T, both ways].
+- After a rollback, the updater still lists the bad version as "current" because it's the newest installed; the running version is in `/usr/lib/os-release` [T].
+- systemd-boot keeps a try counter in each boot entry's file name (`+3-1`) and falls back when it runs out; `systemd-bless-boot.service` marks the entry good once `boot-complete.target` is reached. A unit ordered `Before=boot-complete.target` with `RequiredBy=boot-complete.target` holds the mark back, the pattern systemd's own walkthrough uses [C] ([boot assessment](https://github.com/systemd/systemd/blob/main/docs/AUTOMATIC_BOOT_ASSESSMENT.md)). It needs `FailureAction=reboot` so a failed boot restarts [T]. The counting is done by systemd-boot, a UEFI program [C].
+- systemd 262 [C] ([NEWS](https://github.com/systemd/systemd/blob/v262/NEWS)):
+  - `systemd-sysupdated`'s D-Bus API goes in systemd 263. Its Varlink replacement in 262 lists components and checks for new versions, but can't install yet.
+  - `systemd-sysupdate` is experimental again, with "more breaking changes" to come, and moved out of the normal program path.
+  - Its units are renamed `systemd-sysupdate-update.service` and `.timer`, with compatibility links.
+  - Secrets sealed to a TPM are pinned to that TPM's own key; older systemd can't open them.
+- sysupdate checks each downloaded `SHA256SUMS` against a detached `SHA256SUMS.gpg`, using `/usr/lib/systemd/import-pubring.pgp`; `Verify=` "should be left enabled, outside of test environments" [C] ([sysupdate.d](https://www.freedesktop.org/software/systemd/man/latest/sysupdate.d.html)). So signed updates need a long-lived GPG key whose public half ships in every image, and a box installed from an unsigned image has no key to check later signed ones [M].
+- GitHub artifact attestations are signed claims about how a file was built, through Sigstore; they help only if someone verifies them, with `gh attestation verify` [C] ([attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)).
+- Signing wasn't tested: signature checking was off in the VM.
+
+### The installer
+- `systemd-sysinstall` (systemd 261+) asks for a drive, checks its size, erases or uses free space, writes partitions from `/usr/lib/repart.sysinstall.d/`, runs `bootctl link` and `bootctl install`, and stores locale, keymap and time zone as credentials [C] ([man page](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysinstall.html)). `--erase=yes --confirm=no` runs it unattended.
+- systemd 262 adds a Varlink API, `io.systemd.SysInstall`, with `ListCandidateDevices` (size, fit, minimum size; leaves out the stick it booted from) and `Run` (with progress) [C][T]. Both ask polkit for an administrator's password [T].
+- It installed to a blank disk in 75 seconds with 118 progress messages, and the disk booted by itself [T].
+- It writes `default hearth-*` in the boot loader's settings, which matches its own entry (`hearth-commit_1.2`) but not an update named `hearth_3.efi`: updates installed and were never booted. Removing the line fixed it [T].
+- It keeps the kernel in `/boot/hearth/`, so the updater calls the installed version "incomplete" [T].
+- ParticleOS installs the same way (an "Installer" boot profile) and promises no backwards compatibility [C] ([ParticleOS](https://github.com/systemd/particleos)). GNOME OS uses an ISO, a live session and an installer on `systemd-repart`, with Secure Boot off [C] ([GNOME OS](https://os.gnome.org/docs/install.html)).
+
+### UEFI at the hardware floor
+- Since Windows 8 (2012), PCs ship in native UEFI mode; most keep a legacy layer (CSM) that can be switched on [C] ([Intel 2012](https://intel.com/content/dam/develop/external/us/en/documents/sf12-efis004-100-820238.pdf)). Intel planned to drop CSM from 2020 platforms [C] ([Intel 2017](https://uefi.org/sites/default/files/resources/Brian_Richardson_Intel_Final.pdf)); Intel NUCs dropped it on some 10th-gen models [C].
+- Dell 7th gen and newer: set Boot Sequence to UEFI and turn off "Enable Legacy Option ROMs"; a system installed in legacy mode needs reinstalling [C] ([Dell](https://dell.com/support/kbdoc/en-ie/000151899/no-boot-device-found-when-you-change-the-boot-sequence-to-legacy-mode)). AMD Ryzen with Vega: disable CSM under Boot [C] ([AMD](https://www.amd.com/en/resources/support-articles/faqs/CPU-UEFI-Mode.html)). Some AM4 boards won't disable CSM with a graphics card lacking a UEFI driver [S].
+- One mkosi image can boot both UEFI and BIOS (`BiosBootloader=grub`); rollback on BIOS would need GRUB to count tries, unchecked [C].
+
+### Writing the USB stick
+- The release is a raw disk image, compressed `.xz`, plus a signed checksum. mkosi makes GPT disk images, not ISOs [S]. Every app below writes the file byte for byte, so it boots as it is. Rufus offers "ISO mode" or "DD mode" for hybrid ISOs and recommends ISO mode, which rebuilds the stick [C] ([Rufus FAQ](https://github.com/pbatard/rufus/wiki/FAQ)); a raw image gives no such choice [S].
+- After writing, Windows may call the stick unreadable or offer to format it, and its spare space is hidden until it's reformatted [S].
+
+| App | Platforms | Facts |
+|---|---|---|
+| Fedora Media Writer | Windows, macOS, Linux | Qt, GPL-2.0; "Custom image" button; reads the stick back to verify; builds with `xz-libs` [C] ([README](https://github.com/FedoraQt/MediaWriter)). On Linux from Flathub or `dnf install mediawriter` |
+| Rufus | Windows 8+ | GPL-3.0+, 4.16; the only one with a checksum button; reads `.xz`; checks for updates without asking when named `rufus.exe` [C] ([rufus.ie](https://rufus.ie/en/)) |
+| balenaEtcher | Windows, macOS | Electron, over 400 MiB [S]; analytics removed in 2.1.2 [C] ([balena](https://blog.balena.io/balenaetcher-and-privacy/)); Tails dropped it over privacy concerns [S] |
+| GNOME Disks | Linux | Disk Image Writer from a file's menu; `.xz` support added in 2013 [C] ([man page](https://man.archlinux.org/man/gnome-disks.1)) |
+| Raspberry Pi Imager | — | Shows its Pi device list first; statistics on by default [C] |
+| Ventoy | — | No macOS [C] |
+
+Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha256sum` on Linux. Dell's boot-menu key is F12 [M].
+
+### Codec add-on [T]
+- RPM Fusion's `libavcodec-freeworld`, `intel-media-driver` and `mesa-va-drivers-freeworld` installed over the image in a scratch copy, and what they added became a system extension (107 MB, built in 20 seconds). FFmpeg then had H.264 and HEVC.
+- The extension must leave out the package database, or it hides the box's own; it needs `ldconfig` after loading. One tagged for another version was skipped and the box carried on.
+- Package signature checks were off; rebuilding after an update wasn't tested. More on codecs and drivers: [hardware](hardware.md).
+
+### Firefox from read-only `/usr` [T]
+`policies.json`, AutoConfig with its sandbox off, two signed extensions installed by policy from files in the image, and a native-messaging host in `/usr/lib64/mozilla/native-messaging-hosts` all work. With telemetry and studies off by policy, Firefox still fetched its experiments list (Nimbus) and installed a new-tab add-on by itself. More: [Firefox and web apps](firefox-and-web-apps.md).
+
+### Apps beyond Firefox [T]
+- The on-screen keyboard showed and typed in a GTK4 Flatpak, a Qt Flatpak (shut on a page with no text box) and an SDL3 program; each went full screen and Home worked. Qt can draw its own title bar.
+- One letter of four sent with no gap was lost in the GTK4 app; 30 ms apart, none were.
+- A GTK4 app with unsaved text didn't close when another app opened, probably waiting to ask about saving.
+- Flatpak apps see the Secret, file chooser, screenshot, open-link, notification, settings, inhibit and screen-cast portals once the session has a portal file for the desktop name `Hearth` and pulls in `graphical-session.target`.
+- Some apps won't open full screen by themselves. Moonfin (the Jellyfin client the lead is considering) reopens the way it was last closed, first as a 1280×720 window; bifrost forced it full screen with a KWin window rule (bifrost's records, untested). It isn't on Flathub: GitHub releases carry an unsigned `.flatpak` bundle (`org.moonfin.linux`) built with no update source, so Flatpak never sees new versions; only its AppImage updates in place ([build script](https://github.com/Moonfin-Client/Moonfin-Core/blob/main/build-linux.sh)). It has a TV mode, switched on per box, and stores its server login through KWallet on Plasma (bifrost's records).
+
+### AdGuard Home in the image [C]
+- Not packaged in Fedora 45 (nor Blocky) ([package list](../f45-packages.txt)). GPL-3.0.
+- v1.0.0 (2026-11-19): one archive per platform (`AdGuardHome_linux_amd64.tar.gz`), a web-interface archive, and `checksums.txt` (SHA-256). The archive holds the program, `AdGuardHome.sig`, licence, changelog and README ([release](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.0)).
+- v1.0.0's archive SHA-256: `19e023d98eb42eb1cdbfd6e4b6ebc937dade59e969506c62eafb3a3d6d2c1e4f`. The signature is good: "AdGuard <devteam@adguard.com>", fingerprint `2864 5AC9 776E C4C0 0BCE 2AFC 0FE6 41E7 235E 2EC6` (RSA 4096, 2022-08-15), key from [keys.openpgp.org](https://keys.openpgp.org/search?q=28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6). No AdGuard page giving the fingerprint was found.
+- From 1.0, patch releases are fixes; minor releases add features and may drop API calls; security fixes may break anything ([CHANGELOG](https://github.com/AdguardTeam/AdGuardHome/blob/v1.0.0/CHANGELOG.md)). v1.0.0's default upstream DNS is Cloudflare.
+- Options ([options.go](https://github.com/AdguardTeam/AdGuardHome/blob/v1.0.0/internal/home/options.go)): `--config`, `--work-dir`, `--web-addr`, `--no-check-update` (stops its update check to `static.adtidy.org` before anything else), `--pidfile`, `--logfile`. `--update` replaces its own program file.
+- Building from source needs Go plus Node.js and npm; the web interface pulls hundreds of npm packages [M].
+- In the VM it ran as its own user with only the port-53 right, used 30 MB, and answered "server failure" at once when the connection was cut [T]. Per-profile filtering: [profiles and sessions](profiles-and-sessions.md).
+
+### Update cadence (Claude's proposal)
+| What | How it updates | How often |
+|---|---|---|
+| OS image | systemd-sysupdate, A/B, signed | Weekly, plus urgent security fixes |
+| Firefox, AdGuard Home | In the image | With the OS, plus an image for each of their security releases |
+| Flatpak apps | Flathub | Daily check |
+| Web-app definitions and their extensions | Hearth's own signed channel, pinned versions | When the lead publishes |
+| Codecs and drivers | Built on the box | After each OS update |
+
+## What we chose
+- [Installer](../decisions/0005-installer-boot-profile-sysinstall.md), [Release files](../decisions/0006-release-files-raw-image-signed-checksum.md), [USB install guide apps](../decisions/0007-usb-install-guide-apps.md), [UEFI only](../decisions/0014-uefi-only.md).
+- Image build, boot and updates, installer, publishing: [design doc, OS image and releases](../design.md#6-os-image-and-releases).
+
+## Still to test
+In a VM: signed updates, SELinux enforcing, the recovery menu, rebuilding the codec add-on after an update, the Installer boot profile with Hearth's page. On real hardware: labwc's Vulkan renderer (it refused to start in the VM, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).
