@@ -1,6 +1,6 @@
 # Decision 0001: oo7 is Hearth's secret store
 
-Related: design doc, section 4.
+Related: design doc: [Profiles service](../design.md#profiles-service).
 
 ## Context
 

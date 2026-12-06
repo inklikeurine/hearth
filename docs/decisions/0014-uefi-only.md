@@ -1,6 +1,6 @@
 # Decision 0014: Hearth boots on UEFI only
 
-Related: design doc, sections 5.2 and 12.1; [USB install guide](0007-usb-install-guide-apps.md).
+Related: design doc: [Hardware](../design.md#hardware); [UEFI at the hardware floor](../learnings/os-image.md#uefi-at-the-hardware-floor); [USB install guide](0007-usb-install-guide-apps.md).
 
 ## Context
 

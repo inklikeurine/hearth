@@ -1,12 +1,12 @@
 # Decision 0015: labwc is Hearth 1.0.0's compositor
 
-Related: design doc, sections 5.4, 6.2, 6.4 and 7; [compositor and shell](../learnings/compositor-and-shell.md); [Heavy accessibility in 2.0](0019-heavy-accessibility-in-2-0.md); [niri before 2.0.0](0020-niri-before-2-0.md), which replaces labwc before 2.0.0.
+Related: design doc: [Session setup](../design.md#session-setup), [Key handling](../design.md#key-handling), [On-screen keyboard](../design.md#on-screen-keyboard); [compositor and shell](../learnings/compositor-and-shell.md); [Heavy accessibility in 2.0](0019-heavy-accessibility-in-2-0.md); [niri before 2.0.0](0020-niri-before-2-0.md), which replaces labwc before 2.0.0.
 
 ## Context
 
 The compositor is the program that draws every window and passes input to apps. Hearth needs one full-screen app at a time, its own overlays above it (menu, volume, keyboard), switching apps and going home, and its on-screen keyboard typing into every app.
 
-The candidates were KWin on its own, labwc (a small compositor built on the wlroots library), and Hearth as its own compositor (Qt Wayland Compositor). Cage and Weston were already out: neither speaks the keyboard protocols Firefox uses, and neither has an overlay layer (design doc, section 5.4).
+The candidates were KWin on its own, labwc (a small compositor built on the wlroots library), and Hearth as its own compositor (Qt Wayland Compositor). Cage and Weston were already out: neither speaks the keyboard protocols Firefox uses, and neither has an overlay layer ([compositor and shell](../learnings/compositor-and-shell.md)).
 
 The shell spike ran on Fedora 45's labwc 0.20.2, headless in the dev box. Every software check passed (69 of 69, nice): home screen, menu overlay over full-screen Firefox, going home and back, forcing apps full screen, the remote's Back through native messaging, and typing with a test keyboard through input-method v2. 
 
@@ -21,7 +21,7 @@ From the spike and the research:
 - Moving to KWin later would cost more: from memory, KWin offers keyboards only input-method v1, so the keyboard's link to the compositor would be rewritten. Not checked.
 - labwc has no screen reader, zoom or colour filters. Those are 2.0.0 features ([Heavy accessibility in 2.0.0](0019-heavy-accessibility-in-2-0.md)); 2.0 needs its own plan for them.
 - HDR on labwc needs its Vulkan renderer; the default renderer has no HDR.
-- The display settings protocol labwc offers has no TV colour-range setting (design doc, section 10).
+- The display settings protocol labwc offers has no TV colour-range setting (design doc: [Settings app](../design.md#settings-app)).
 
 ## Turned down
 

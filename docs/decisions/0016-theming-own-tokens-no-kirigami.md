@@ -1,6 +1,6 @@
 # Decision 0016: Theming: Hearth's own tokens with no Kirigami, preview-first Appearance, day/night toggle, no fonts in theme packs, Atkinson Hyperlegible Next by default
 
-Related: design doc, sections 2 and 9; [theming](../learnings/theming.md); [Borrow from Bigscreen, write the shell fresh](0012-borrow-from-bigscreen-write-shell-fresh.md).
+Related: design doc: [Theme and controls](../design.md#theme-and-controls); [theming](../learnings/theming.md); [Borrow from Bigscreen, write the shell fresh](0012-borrow-from-bigscreen-write-shell-fresh.md).
 
 ## Context
 
@@ -24,12 +24,12 @@ Since then:
 - One fewer dependency (KDE Frameworks' Kirigami) and no bridge to keep in step with it.
 - Every control Hearth needs is Hearth's own to build, theme and make accessible: buttons, lists, sliders, text boxes, dialogs.
 - No font importer or sanitiser is needed, which removes the riskiest part of theme-pack import. Images and sounds still need re-encoding at import.
-- Atkinson Hyperlegible Next (`atkinson-hyperlegible-next-fonts`) and Noto Sans (`google-noto-sans-fonts`) are Fedora 45 packages; each ships with its licence file. Neither font's legibility claims cite independent tests ([theming](../learnings/theming.md)).
-- Letters a font family lacks (other languages) fall back to other fonts in the image, which ties into the languages work (design doc, section 9.3).
+- Atkinson Hyperlegible Next (`atkinson-hyperlegible-next-fonts`) and Noto Sans (`google-noto-sans-vf-fonts`, the variable font) are Fedora 45 packages; each ships with its licence file. Neither font's legibility claims cite independent tests ([theming](../learnings/theming.md)).
+- Letters a font family lacks (other languages) fall back to other fonts in the image, which ties into the languages work ([languages](../learnings/languages.md)).
 - The Appearance screen needs two theme instances (live and preview).
 
 ## Turned down
 
 - Kirigami: Hearth's tokens plus a bridge for leftover Kirigami controls.
-- Fonts allowed in packs, sanitised at import: the lead's first answer in 0009; turned down because font parsing is a known attack route (CVE-2025-27363, a FreeType bug reported as exploited) and a sanitiser adds work and risk.
+- Fonts allowed in packs, sanitised at import: turned down because font parsing is a known attack route (CVE-2025-27363, a FreeType bug reported as exploited) and a sanitiser adds work and risk.
 - Other default fonts from the research (Inter, Source Sans 3, Red Hat Text, IBM Plex Sans and others): Claude recommended Atkinson Hyperlegible Next for being made for low vision and packaged in Fedora 45; the lead agreed.

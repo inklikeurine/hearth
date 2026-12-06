@@ -1,10 +1,10 @@
 # Decision 0004: Boot shows the profile picker, except for one unlocked profile; each keyring unlocks from a sealed random password
 
-Related: [Secret store: oo7](0001-keyring-oo7.md), [One Unix user per profile](0002-one-unix-user-per-profile.md), [Profile PINs](0018-profile-pins-self-managed.md).
+Related: [Secret store: oo7](0001-keyring-oo7.md), [One Unix user per profile](0002-one-unix-user-per-profile.md), [Profile PINs](0021-profile-pins-made-at-creation.md).
 
 ## Context
 
-Two rules for boot: with several profiles, boot shows the profile picker; with one profile that is locked, boot also shows it. [Profile PINs](0018-profile-pins-self-managed.md).
+Two rules for boot: with several profiles, boot shows the profile picker; with one profile that is locked, boot also shows it. [Profile PINs](0021-profile-pins-made-at-creation.md).
 
 For the keyring, research found that `systemd-creds` uses TPM2 when the box has one and also uses a host key stored on the box. oo7's daemon can read the password from a systemd credential. An empty password would store the keyring unencrypted ([profiles and sessions](../learnings/profiles-and-sessions.md)).
 
@@ -12,7 +12,7 @@ For the keyring, research found that `systemd-creds` uses TPM2 when the box has 
 
 - At boot, if there is more than one profile, the box shows the profile picker.
 - At boot, if there is one profile and it is locked (its PIN is on), the box shows the profile picker.
-- The box logs in straight away only when there is exactly one profile and it has no PIN.
+- The box logs in straight away only when there is exactly one profile and it has no PIN enabled.
 - A locked profile's PIN is entered on the picker, after the profile is chosen.
 - Each profile's keyring is unlocked by a random password made when the profile is created. The password is sealed for that Unix user with `systemd-creds` and handed to `oo7-daemon` as a systemd credential.
 

@@ -2,7 +2,7 @@
 
 > **Before each step: show the lead what that step will do, and wait for their OK.** Say which files change, what moves where, and what gets deleted. Don't start the step until the lead says yes. This catches misunderstandings before they're built. (The lead, 2026-12-02.)
 
-**Status: steps 1 to 3 done; step 4 next.** The lead approved this plan on 2026-12-02. Steps 1-5 run one at a time, each after the lead's OK on what it will do. No other work continues until the refactor is done (README.md says so). When it's done, delete this file and the README flag.
+**Status: steps 1 to 4 done; step 5 next.** The lead approved this plan on 2026-12-02. Steps 1-5 run one at a time, each after the lead's OK on what it will do. No other work continues until the refactor is done (README.md says so). When it's done, delete this file and the README flag.
 
 Line numbers below are from the audit on 2026-12-02 (main at 8be5483). Re-find each spot before editing.
 
@@ -18,13 +18,7 @@ The lead says the docs need a refactor. No refactor was under way. The two paste
 
 ## The lead's answers to the conflicts (2026-12-05)
 Applied in the step named; each row then leaves this list.
-- **Unavailable options:** Claude's pick. Show them greyed, with the reason, wherever a setting or feature is missing. Tested with Hearth keeps hiding apps that don't work. Step 4 (a new record replaces Private listening's "detect and hide").
-- **Profile PINs:** the lead: "Pins need to be created at account creation, but that doesn't mean they're on by default", so that turning parental controls on later finds every account with a PIN to switch on, and no account can block it. Every profile, kid profiles and the first one made at install included, picks a PIN when it's created; it's kept but off until the profile turns it on. Kid profiles still enter without theirs. Turning parental controls on switches every adult profile's PIN on; it can then be changed but not switched off. Turning parental controls off leaves those PINs on, and each person can switch theirs off again (the lead, 2026-12-05). Step 4 (a new record replaces Profile PINs).
-- **Noto Sans:** the variable package, `google-noto-sans-vf-fonts`, in the package list. Step 4 (Theming record's consequence line).
 - **"Discovery":** Claude's pick. "Building milestone 1, the shell." Step 5 (AGENTS.md).
-- **Roadmap "(proposed)":** Claude's pick. The order and the grid are agreed as they stand; later milestones' tasks stay Claude's proposal until each starts. Step 4 (roadmap).
-- **Tested with Hearth:** decided, it comes after 1.0.0; the rest Claude's pick. The page says it's Claude's proposal; "the weekly restart" becomes "a restart after an update"; the "add an app" screen becomes a line on the Settings Apps page, after 1.0.0. Step 4.
-- **Older "Agreed" blocks:** Claude's pick. They stay Agreed lines; two become records: the keyboard's makeup and the guest profile. Step 4.
 
 ## The new shape
 ```

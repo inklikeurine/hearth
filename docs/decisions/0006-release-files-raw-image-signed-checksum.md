@@ -1,6 +1,6 @@
 # Decision 0006: Releases are a raw disk image in a .xz with a signed checksum; signing starts after alpha testing
 
-Related: design doc, sections 2 and 5.2 ([OS image and updates](../design.md)); [Installer boot profile](0005-installer-boot-profile-sysinstall.md).
+Related: design doc: [Boot and updates](../design.md#boot-and-updates), [Publishing](../design.md#publishing); [Installer boot profile](0005-installer-boot-profile-sysinstall.md).
 
 ## Context
 

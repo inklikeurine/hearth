@@ -1,6 +1,6 @@
 # Decision 0007: The USB install guide covers four apps; the wiki is written for 1.0.0
 
-Related: design doc, section 2 ([OS image and updates](../design.md)); [Release files](0006-release-files-raw-image-signed-checksum.md).
+Related: design doc: [Installer](../design.md#installer); [Release files](0006-release-files-raw-image-signed-checksum.md).
 
 ## Context
 

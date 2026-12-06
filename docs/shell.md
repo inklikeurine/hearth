@@ -40,6 +40,7 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 | `src/shell/panels` | `Hearth.Panels` | The status bar, the system menu, notifications, volume, the screensaver |
 | `src/settings` | `Hearth.Settings` | Settings and its pages |
 | `src/shell` | `Hearth.Shell` | `Main.qml`, which ties them together, and the home screen |
+| `src/keyboard` | — | `hearth-keyboard`, the on-screen keyboard: its layouts, the kinds of text box, its settings, and its link to labwc through input-method v2 and virtual-keyboard v1. The two protocol files in `protocol/` are Stevia's, unchanged; the build fails if their checksums don't match |
 | `src/send` | — | `hearth-send` |
 | `src/session` | — | `hearth-session`, labwc's settings, the systemd target, the portal file |
 
@@ -55,4 +56,5 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 - Fedora's Qt drops `console.log`; use `console.warn`.
 - Read sysfs files whole, with `readAll()`: they say they're 4096 bytes long, so `atEnd()` never comes.
 - In an overlay window, it's the window that shows, so an item's own `visible` never changes. Act when the window shows, and don't count on its size then: it has none yet.
+- A session-test picture is taken as soon as the test sees a panel open, which can be while it's still sliding in. A half-drawn panel in a picture is timing, not a bug.
 - In a test, a one-off `gdbus call` leaves the bus straight away, which ends anything it asked for that lasts while it's connected, such as a screensaver inhibit. Keep a program on the bus instead.

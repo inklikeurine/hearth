@@ -1,6 +1,6 @@
-# Roadmap to 1.0.0 (proposed)
+# Roadmap to 1.0.0
 
-Milestones are GitHub milestones, used to track how complete a feature is and whether it's ready to ship; milestones go part by part; every milestone gets broken into tasks; the grid shows which open decision blocks which piece of work. The order of the parts, the grid and the tasks are Claude's proposal. Nothing here is decided except those answers.
+Milestones are GitHub milestones, used to track how complete a feature is and whether it's ready to ship; milestones go part by part; every milestone gets broken into tasks; the grid shows which open decision blocks which piece of work. The order of the parts and the grid are agreed (Claude's proposal, taken by the lead 2026-12-05). Each later milestone's tasks stay Claude's proposal until it starts. What's built so far: [status](status.md).
 
 ## How it works
 
@@ -23,7 +23,7 @@ A GitHub milestone shows the percentage of its issues that are closed. Under par
 
 Other labels: `kind:` screen, service, API, script, config, test, docs.
 
-## Order of the parts (Claude's proposal; web apps near the end is the lead's)
+## Order of the parts (Claude's proposal, agreed; web apps near the end is the lead's)
 
 | # | Milestone | Why here | You can try at the end |
 |---|---|---|---|
@@ -49,13 +49,13 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | OS image | Repo and code checks | done (empty project builds, its checks run) | | | | | | | | | | Hosted reviewers |
 | Shell | Session setup | | done | + started by greetd | + per-profile sessions | | | | | | + niri | Spike: niri (for the 2.0.0 cell) |
 | Shell | Theme and controls | | done, with Appearance | | | | | | | + accessibility pass | | — |
-| Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | — |
+| Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations and particles |
 | Shell | Overlays | | done | | + profile switcher | | | | | | | — |
 | Shell | Key handling | | done, with remapping | | | + gamepads, CEC | | + bridge | | | | — |
-| Shell | System menu | | done | | | | | + web-app items | | | | — |
-| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | — |
+| Shell | System menu | | done | | | | | + web-app items | | | | Menu API format and limits |
+| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | Ranking suggestions for a new profile; reopening after Back; the password note |
 | Shell | Notifications | | done | | | | | | | | | — |
-| Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings' | + web apps' | | | | — |
+| Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings' | + web apps' | | | | An app that won't close |
 | Web apps | Web-app definitions | | | | | | | done, with allowed profiles and "add a web app" | | | | — |
 | Web apps | Firefox setup | | | stub (in the image) | | | | done, with website limits and hardware decode | | + lighter Firefox | | uBlock Origin (lighter-Firefox review, parked) |
 | Web apps | `hearth-web-bridge` | | | | | | | done (signed, installed by policy) | | | | Bridge rules (plain JavaScript, actions only); the lead's addons.mozilla.org account |
@@ -75,7 +75,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | Hardware | Hardware add-ons | | | | | done | | | | | | Where the compiler comes from; spike: driver add-ons (needs hardware) |
 | Hardware | Gamepads and HDMI-CEC | | | | | done | | | | | | — |
 | Hardware | Power and sleep | | | | | done | | | | | | — |
-| Settings | Settings app | | frame; Appearance, Accessibility, Remotes | + Updates, Network, Time, Reset, Developer mode | + Profiles | + Display, Sound, Bluetooth, Power | done | | | | | TV colour range |
+| Settings | Settings app | | frame; Appearance, Accessibility, Remotes, Keyboard | + Updates, Network, Time, Reset, Developer mode | + Profiles | + Display, Sound, Bluetooth, Power | done | | | | | TV colour range |
 | Settings | First-boot wizard | | | | | | done | | | | | — |
 | Settings | Apps | | stub (launch only) | | | | done | | | | | — |
 | Docs | Help pages | | | | | | | | done | | | — |
@@ -97,45 +97,19 @@ Tasks:
 
 Done when: in the dev box, labwc in a window, with the air mouse: the home screen shows installed apps in rows; an app opens full screen and Home comes back; Menu opens the system menu over it; volume shows over it; the on-screen keyboard types into Firefox, a GTK4 app, a Qt app and an SDL app; a notification reaches the bell; a failed app launch shows a failure screen; the Appearance, Accessibility and Remotes pages work; every screen passes the high-contrast check; the headless test suite passes.
 
-Tasks, by component:
+What's built is in [status](status.md). Left, by component:
 
-**Session setup** (done: start script with a restart after a crash, labwc key bindings, apps made full screen by the shell, `hearth-session.target`, portal file). Not run yet as a real greetd session: that's the OS image milestone.
-
-**Theme and controls** (done: theme tokens and loader, dark and high-contrast themes with their contrast check, glass tokens and the panel background that blurs or falls back to a solid tint, fonts, focus ring, tile, tile grid, button, dialog, list rows, toggle, slider, choice, text box, icons; every string through KI18n; accessible name and role on each)
-- High-contrast check of every screen, by eye: the automatic check covers the theme's colours, not each screen
-
-**Home screen** (done: app list with each profile's order, rows of tiles with a sliver of the next row peeking in (cut to 30% on 2026-12-01, the lead), starting an app, rows and columns read from config, background picture (Hearth's wallpaper by default since 2026-12-01), window switching: Home, return to a running app, one app at a time; Move mode from the menu)
-- Celebrations and particles: waiting on the lead (what they are, below)
-
-**Overlays** (done: status row at the top right with network state, bell, power and the profile's picture (never its name; nothing supplies a picture until the profiles service), then the clock and date; burn-in protection; screensaver, over Hearth's screens and over apps; volume through WirePlumber's `wpctl`)
-- The screensaver over apps (done 2026-12-01) is held off only by apps that ask through the Wayland protocol. Apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit) aren't heard yet ([compositor and shell](learnings/compositor-and-shell.md))
-- "No internet" when something fails: needs the DNS filter, so it moves to the OS image milestone
-
-**Key handling** (done: key router, held-key rules, the default key map from the lead's air mouse, extra buttons for Back, Home and Menu from the Remotes page, key-repeat speed, ignoring double presses on Hearth's own screens)
-- Other air mice and infrared remotes: untested
-
-**System menu** (done: the menu with its system section, play and pause through MPRIS, the [Menu Contribution API](menu-api.md) draft and its D-Bus interface; drawn in the shell's window over home and Settings, blurring them, and as an overlay over apps, solid on labwc; docked on the left, sliding in, or fading in with less movement, with a setting on the Appearance page for the right edge)
-- Closing is instant: it doesn't slide out (Claude's pick, 2026-11-29). The notifications list opens on the side opposite the menu (the lead, 2026-12-01)
-- Compositor blur over apps: untested, since labwc can't; the niri spike tries it
-- The API's format and limits wait on the lead
-- A native app using the API for real: not tried; there's no such app yet
-
-**On-screen keyboard** (done: `hearth-keyboard` with input-method v2, virtual-keyboard v1 and a layer-shell strip; QWERTY grid, alphabet grid and single-row layouts; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift as agreed on 2026-11-26: one press for the next character, digits giving the symbols above them, two presses within 0.4 seconds lock it (the lead, 2026-12-01; longer than the 0.3 seconds "Ignore double presses" drops), any other press turns it off; follows the theme, text size, reduced motion and reduce transparency; blurs behind it where the compositor offers it; restarted if it crashes). Typed into the test app, a Hearth text box, Firefox and foot, headless; GTK4 (gtk4-demo) and an SDL3 test app, as SDL is what Moonlight uses, in the session test since 2026-12-01.
-- Gamepad wheel: a stub, driven by arrows; words are cut off at 150% text size
-- Word suggestions, kept per profile, with an off switch: not built (ranking waits on the lead, see the design doc)
-- Its Settings page has the layout choice only: QWERTY, A to Z, one row. The wheel isn't offered until it's designed (Claude's picks, 2026-12-01)
-
-**Settings** (done: the frame; Appearance, Accessibility with Reduce transparency, Remotes and Keyboard pages)
-- Appearance: the font setting and day/night themes, which need a second everyday theme first
-- Accessibility: mono audio and balance belong with the Sound page (hardware milestone)
-
-**Notifications** (done: the service, the bell's list and short pop-ups). A real app's notification (`notify-send`) reaches the bell and the list in the session test, over a private bus the test starts and names in `HEARTH_TEST_BUS` (2026-12-01). The pop-up covers the bell's badge; the notifications' look is still to design.
-
-**Failure screens** (done: the screen, the [error code list](error-codes.md), QR codes; what happened, what still works and what to do, with the code small (agreed 2026-11-26); a bottom line with Hearth's version, the image's build from os-release, each graphics chip as maker, driver and PCI ID, and the memory (Claude's picks: no chip-name database, so no new package); an app that can't start, ends early or crashes shows one). Still to come: the wiki pages, and error history in Settings.
-
-**Tests and docs**
-- Headless test suite, grown from the spike's checks (started: `tests/session`, run by `tools/dev/check`; each feature adds its part)
-- Shell contributor doc (started: [shell.md](shell.md))
+- **Session setup:** run it as a real greetd session (OS image milestone).
+- **Theme and controls:** a high-contrast check of every screen, by eye; the automatic check covers the theme's colours, not each screen.
+- **Home screen:** celebrations and particles, waiting on the lead.
+- **Overlays:** the screensaver hears apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit), waiting on the lead ([compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film)). "No internet" needs the DNS filter, so it moves to the OS image milestone.
+- **Key handling:** other air mice and infrared remotes, untested.
+- **System menu:** the API's format and limits, waiting on the lead; a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
+- **On-screen keyboard:** word suggestions, kept per profile, with an off switch (ranking waits on the lead); the gamepad wheel beyond its stub (words are cut off at 150% text size).
+- **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
+- **Notifications:** the pop-up covers the bell's badge; the look is still to design.
+- **Failure screens:** the wiki pages, and error history in Settings.
+- **Tests and docs:** each feature adds its part to `tests/session` and [shell.md](shell.md).
 
 ### 2. OS image and releases
 

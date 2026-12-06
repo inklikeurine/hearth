@@ -17,7 +17,7 @@ A [distrobox](https://distrobox.it/) is a container that feels like a second Lin
 - **Its own home folder:** `~/.local/share/distrobox-homes/hearth-f45`. Firefox profiles and config files made inside the box land there, not in your real home. Your real home is still mounted, so the repo is at the same path inside and out.
 - **Process limit:** the host's podman (4.9) can't start a box with distrobox's default "no process limit", so every program in it fails to start. The manifest sets a fixed limit of 8192 instead.
 
-### What's in it (versions on 2026-11-22)
+### What's in it
 
 | Group | Packages | Version |
 |---|---|---|
@@ -25,7 +25,7 @@ A [distrobox](https://distrobox.it/) is a container that feels like a second Lin
 | Shell toolkit | Qt 6 (base, QML, Wayland, SVG, shader tools, Qt tools), layer-shell-qt (turns a Qt window into an overlay), wlr-protocols-devel (the window-switching protocol's definition) | Qt 6.11.2, layer-shell-qt 6.8.3 |
 | Building | cmake, ninja, gcc-c++, pkgconf, git | cmake 4.3.0 |
 | Checkers | qmllint and qmlformat (from Qt), clang-tidy and clang-format (clang-tools-extra), gitleaks (secret scanner). ShellCheck (shell scripts) and clazy (Qt-specific C++ checks) installed by the lead, 2026-11-26 | clang-tools-extra 23.1.5, gitleaks 8.30.1, ShellCheck 0.11.0, clazy 1.17 |
-| Apps the spike tests against | Firefox, Stevia (a ready-made on-screen keyboard; it doesn't run on labwc, so the spike has its own test keyboard) | Firefox 160.0, Stevia 0.57.0 |
+| Apps the tests run against | Firefox; Stevia (a ready-made on-screen keyboard that doesn't run on labwc; Hearth's keyboard borrows its two protocol files) | Firefox 160.0, Stevia 0.57.0 |
 | Building OS images | mkosi (approved 2026-11-22; pinned to Fedora 45's build). Installing it prints a harmless grub warning: grub can't find a real disk inside a container | mkosi 26 |
 | Product code (approved 2026-11-24) | kf6-ki18n-devel, libxkbcommon-devel, qrencode-devel, hunspell-devel, hunspell-en-US | KI18n 6.32.0, libxkbcommon 1.13.1, qrencode 4.1.1, hunspell 1.7.6 |
 | Faster builds (installed by the lead, 2026-11-25) | ccache (keeps compiled files), mold (a fast linker). Used by `tools/dev/check` since 2026-11-25 and by break-on-purpose runs | ccache 4.13.6, mold 2.41.0 |
@@ -44,9 +44,9 @@ Not in the box yet: Xwayland (the layer for old X11 apps; Firefox runs natively 
   WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 labwc -S wayland-info
   ```
 
-- **In a window on your desktop:** `spikes/shell/run.sh` (on the `spikes` branch) builds the shell spike and opens labwc as a window, with the home screen inside. Works (the lead, 2026-11-22). labwc opens as an X11 window because `DISPLAY` is set and no Wayland session is.
+- **In a window on your desktop:** `tools/dev/session`, after a build, opens labwc as a window with a whole Hearth session inside ([shell.md](shell.md)). labwc opens as an X11 window because `DISPLAY` is set and no Wayland session is.
 
-Borrowed files approved for the spike: two Wayland protocol definitions from Stevia v0.57.0 (input-method v2, virtual-keyboard v1), pinned by checksum in `spikes/shell/protocol/README.md` (2026-11-22).
+Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-method v2, virtual-keyboard v1), in `src/keyboard/protocol/`, pinned by checksum in `src/keyboard/CMakeLists.txt` (approved by the lead, 2026-11-22).
 
 ## Building and checking
 
@@ -66,7 +66,7 @@ Both use 6 of the 12 cores at low priority, so the desktop stays usable, and bui
 
 `tools/dev/mutate BREAKS.json` breaks the code on purpose, one change at a time, in a copy outside the repo, and says whether the tests notice each one. Its builds use ccache, mold, no optimising and uncompiled QML, and build only the tests each break needs: about 5 seconds a break against 11 with a normal build (two breaks, 2026-11-25; the first run builds the copy once, about 90 seconds).
 
-`tests/session/run.sh build` runs the session with no screen and checks it with key presses (part of `tools/dev/check`, about 48 seconds on 2026-11-25, up from 15 as the keyboard parts were added). Add a folder name to save pictures of the screen at each step. It can't reach your desktop: it has its own runtime folder, settings, apps and a message-bus address where nothing answers.
+`tests/session/run.sh build` runs the session with no screen and checks it with key presses (part of `tools/dev/check`, about 48 seconds on 2026-11-25, up from 15 as the keyboard parts were added). Add a folder name to save pictures of the screen at each step. It can't reach your desktop: it has its own runtime folder, settings and apps, and its own private message bus, named in `HEARTH_TEST_BUS`, for the notification tests. The usual bus addresses point where nothing answers.
 
 ## Image builds for development
 
@@ -105,7 +105,7 @@ Tested 2026-11-22 in a throwaway clone: each refusal fired, normal commits and p
 
 ### Not covered yet
 
-- Branch protection on GitHub: refused for a private repo on a free account; decision deferred (lead's log).
+- Branch protection on GitHub: refused for a private repo on a free account; decision deferred ([roadmap](roadmap.md), milestone 0).
 - Checks on GitHub's side (Actions running the same scans): wait for code.
 
 ## Spike code

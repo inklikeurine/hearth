@@ -67,7 +67,7 @@ How a profile's session starts and ends, why a PIN isn't a Unix password, how us
 - Blocky is lighter (about 30–50 MB) but has no safe search [M].
 
 ## What we chose
-- [One Unix user per profile](../decisions/0002-one-unix-user-per-profile.md), [Profile PINs](../decisions/0018-profile-pins-self-managed.md), [Boot shows the profile picker](../decisions/0004-boot-shows-profile-picker.md), [Secret store: oo7](../decisions/0001-keyring-oo7.md).
+- [One Unix user per profile](../decisions/0002-one-unix-user-per-profile.md), [Profile PINs](../decisions/0021-profile-pins-made-at-creation.md), [Boot shows the profile picker](../decisions/0004-boot-shows-profile-picker.md), [Secret store: oo7](../decisions/0001-keyring-oo7.md).
 - The profiles service, admin PIN, guest profile and DNS filter: [design doc, Profiles](../design.md#7-profiles).
 
 ## Still to test

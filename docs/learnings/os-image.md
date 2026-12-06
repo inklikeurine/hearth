@@ -70,6 +70,13 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 - Flatpak apps see the Secret, file chooser, screenshot, open-link, notification, settings, inhibit and screen-cast portals once the session has a portal file for the desktop name `Hearth` and pulls in `graphical-session.target`.
 - Some apps won't open full screen by themselves. Moonfin (the Jellyfin client the lead is considering) reopens the way it was last closed, first as a 1280×720 window; bifrost forced it full screen with a KWin window rule (bifrost's records, untested). It isn't on Flathub: GitHub releases carry an unsigned `.flatpak` bundle (`org.moonfin.linux`) built with no update source, so Flatpak never sees new versions; only its AppImage updates in place ([build script](https://github.com/Moonfin-Client/Moonfin-Core/blob/main/build-linux.sh)). It has a TV mode, switched on per box, and stores its server login through KWallet on Plasma (bifrost's records).
 
+### Rating apps for a device: how others do it
+| Project | How it rates | What to borrow | What to avoid |
+|---|---|---|---|
+| [Steam Deck Verified](https://steamdeck.com/verified) (Valve) | Four levels: Verified, Playable, Unsupported, Unknown. Verified means passing all four areas: input, display, seamlessness, system support [U] | The four-area checklist, and an "Unknown" level for untested apps | Valve tests privately; Hearth would publish every test record |
+| ProtonDB (community) | Platinum, Gold, Silver, Borked. Reporters used to pick a tier, which was inconsistent; since 2019 they answer factual questions and the tier is calculated from the answers [S] ([Boiling Steam](https://boilingsteam.com/protondb-ratings-revised/)) | Factual yes/no questions with a calculated rating; reporters never pick the rating | Ratings that never expire |
+| AppStream (the app-description format Flathub uses) | Apps can declare the inputs they support, including `tv-remote` and `gamepad` [U] ([control kinds](https://world.pages.gitlab.gnome.org/Rust/libappstream-rs/git/docs/libappstream/enum.ControlKind.html), [device and input metadata](https://blog.tenstral.net/?p=1969), [Flathub metainfo guidelines](https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines)) | Read it as a hint; a test result wins | Trusting it: it's self-declared |
+
 ### AdGuard Home in the image [C]
 - Not packaged in Fedora 45 (nor Blocky) ([package list](../f45-packages.txt)). GPL-3.0.
 - v1.0.0 (2026-11-19): one archive per platform (`AdGuardHome_linux_amd64.tar.gz`), a web-interface archive, and `checksums.txt` (SHA-256). The archive holds the program, `AdGuardHome.sig`, licence, changelog and README ([release](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.0)).
@@ -91,6 +98,7 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 ## What we chose
 - [Installer](../decisions/0005-installer-boot-profile-sysinstall.md), [Release files](../decisions/0006-release-files-raw-image-signed-checksum.md), [USB install guide apps](../decisions/0007-usb-install-guide-apps.md), [UEFI only](../decisions/0014-uefi-only.md).
 - Image build, boot and updates, installer, publishing: [design doc, OS image and releases](../design.md#6-os-image-and-releases).
+- How apps would be tested and rated, after 1.0.0: [Tested with Hearth](../tested-with-hearth.md) (Claude's proposal).
 
 ## Still to test
 In a VM: signed updates, SELinux enforcing, the recovery menu, rebuilding the codec add-on after an update, the Installer boot profile with Hearth's page. On real hardware: labwc's Vulkan renderer (it refused to start in the VM, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).

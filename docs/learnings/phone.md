@@ -116,7 +116,7 @@ Record: delay on Wi-Fi idle and loaded, drift after 10 minutes, dropouts, whethe
 
 ## What we chose
 - All phone features come in 2.0.0; what they're built on is decided then: [design doc, Phone](../design.md#11-phone).
-- [Private listening: a WebRTC phone page first, then Bluetooth](../decisions/0010-private-listening-webrtc-then-bluetooth.md).
+- [Private listening: a WebRTC phone page first, then Bluetooth](../decisions/0022-private-listening-shows-what-it-cant-do.md).
 - Casting and screen mirroring after 1.0.0: [design doc, After 1.0.0](../design.md#12-after-100).
 
 ## Still to test

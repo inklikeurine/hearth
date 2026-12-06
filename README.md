@@ -9,7 +9,7 @@ Status: design phase. Each piece of product code starts once nothing in the [roa
 | Read | For |
 |---|---|
 | [docs/design.md](docs/design.md) | The plan: goals, what's agreed, what's still open |
-| [docs/roadmap.md](docs/roadmap.md) | The proposed road to 1.0.0: milestones and the work in each |
+| [docs/roadmap.md](docs/roadmap.md) | The road to 1.0.0: milestones and the work in each |
 | [docs/decisions/](docs/decisions/) | Decisions in force, one file each, with why and what was turned down |
 | [docs/questions-and-tasks.md](docs/questions-and-tasks.md) | Open questions, research prompts, tasks |
 | [docs/learnings/](docs/learnings/) | What we've learned, one doc per topic |

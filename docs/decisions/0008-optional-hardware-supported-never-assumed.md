@@ -1,6 +1,6 @@
 # Decision 0008: Optional hardware is supported but never assumed
 
-Related: design doc, sections 2, 6 and 10.
+Related: design doc: [Hardware](../design.md#hardware), [Hardware add-ons](../design.md#hardware-add-ons), [Settings app](../design.md#settings-app).
 
 ## Context
 

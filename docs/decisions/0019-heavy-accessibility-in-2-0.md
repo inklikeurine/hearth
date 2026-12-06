@@ -1,10 +1,10 @@
 # Decision 0019: Heavy accessibility features for v2.0.0; zoom and the simple layout dropped
 
-Replaces decision 0013. Related: [labwc for 1.0.0](0015-labwc-for-1-0.md), [Theming](0016-theming-own-tokens-no-kirigami.md).
+Related: [labwc for 1.0.0](0015-labwc-for-1-0.md), [Theming](0016-theming-own-tokens-no-kirigami.md).
 
 ## Why it changed
 
-Decision 0013 listed screen zoom and a separate simple layout under 2.0.0 while calling them "unwanted" and "unnecessary". The lead, 2026-11-24: "Zoom and the simple layout: drop both." The rest is carried over.
+The earlier accessibility decision listed screen zoom and a separate simple layout under 2.0.0 while calling them "unwanted" and "unnecessary". The lead, 2026-11-24: "Zoom and the simple layout: drop both." The rest is carried over.
 
 ## Decision
 

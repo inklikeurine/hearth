@@ -257,11 +257,7 @@ Waiting on the lead:
 Does: types into every app, driven by remote, gamepad or keyboard.
 Talks to: labwc through input-method v2 and virtual-keyboard v1; apps through text-input v3.
 
-- Types into every app, including Flatpaks the user installs.
-- Designed from scratch now the compositor is chosen. Layouts: QWERTY grid, alphabet grid, single row, gamepad wheel. Themeable.
-- Layout notes (the lead, 2026-11-25): the keyboard has blur behind it as the menu has: a solid tint over apps in 1.0.0 on labwc, blur once niri comes in 2.0.0 ([niri before 2.0.0](decisions/0020-niri-before-2-0.md)); the QWERTY grid may end up as an alternate layout of the alphabet grid, coming in from the side as it does rather than up from the bottom; the gamepad wheel is in scope.
-- Word suggestions, kept per profile, with an off switch (2026-11-22).
-- A layout per kind of field (text, email, password, number), as Gboard does; no suggestions in password fields.
+- Decided: four layouts (QWERTY grid, alphabet grid, single row, gamepad wheel), themeable, typing into every app; Shift's one press and double-press lock; the grids' shared key size and panel; the typed text in the panel with suggestions below the keys; word suggestions per profile with an off switch; a layout per kind of field, with no suggestions in password fields ([The on-screen keyboard's makeup](decisions/0023-on-screen-keyboard-makeup.md)).
 - The word-suggestion engine is left to Claude; Claude's pick is in [status](status.md).
 
 Waiting on the lead:
@@ -272,12 +268,6 @@ Waiting on the lead:
 Provisional (the lead, 2026-11-24), tested on a TV before 1.0.0 ships:
 - A Qt QML keyboard talking input-method v2 the way Stevia does; the protocol files come from Stevia. Claude's pick: the layouts and navigation are written fresh, not taken from plasma-keyboard, whose layouts are QML packages tied to its own key items and input-method v1; navigation is in C++ so every layout is tested without a screen. Bringing in plasma-keyboard's layout data later, for other languages, is the lead's call.
 - Honour a web page's `inputmode="none"` through the bridge, since Firefox doesn't pass it on.
-
-Agreed (the lead, 2026-11-26, from UI review round 2):
-- Shift: one press shifts the next character only (digits become symbols); two presses within 0.4 seconds lock it (2026-12-01); one more press from either turns it off.
-- The alphabet and QWERTY grids use the same key size and panel; the number pad sits centred in the panel.
-- The text being typed shows in the keyboard panel; in the grid layouts word suggestions sit below the keys.
-- The gamepad wheel needs its own design time.
 
 On hold (Claude's pick, taken by the lead 2026-12-05): the single-row layout. These lines (the lead, 2026-11-25 and 11-26) are the starting point when it's reviewed:
 - It's the tvOS style.
@@ -414,7 +404,7 @@ Parental controls and profiles are a primary consideration.
 
 Does: the profile picker, run by greetd as its own `greeter` user before anyone logs in; PIN entry.
 
-Decided: boot shows the profile picker unless there is exactly one profile and its PIN is off ([Boot shows the profile picker](decisions/0004-boot-shows-profile-picker.md)).
+Decided: boot shows the profile picker unless there is exactly one profile and it has no PIN enabled ([Boot shows the profile picker](decisions/0004-boot-shows-profile-picker.md)).
 
 ### Profiles service
 
@@ -422,8 +412,7 @@ Does: creates and deletes profiles (Unix users), the groups that grant or take a
 
 Decided:
 - One Unix user per profile; one active session at a time, and a new login ends the old session ([One Unix user per profile](decisions/0002-one-unix-user-per-profile.md)).
-- PINs: users manage their own; accounts with parental controls enabled can't. Admins can set any profile's PIN to a new one. A kid profile needs the admin PIN to leave. Hearth checks every PIN itself ([Profile PINs](decisions/0018-profile-pins-self-managed.md)).
-- Agreed (the lead, 2026-12-05): every profile picks a PIN when it's created, kid profiles and the first one made at install included. The PIN is kept but off until the profile turns it on; kid profiles still enter without theirs. Turning parental controls on switches every adult profile's PIN on; it can then be changed but not switched off. Turning parental controls off leaves those PINs on, and each person can switch theirs off again. So no account can block parental controls by having no PIN.
+- PINs: every profile picks one when it's created, kept off until turned on; turning parental controls on switches every adult PIN on, and it can't be switched off while they're on. Users manage their own; profiles with parental controls on can't. Admins can set any profile's PIN to a new one. A kid profile needs the admin PIN to leave. Hearth checks every PIN itself ([Profile PINs](decisions/0021-profile-pins-made-at-creation.md)).
 - The admin PIN is one box-wide PIN for the family's parents, asked for once parental controls are first used. It can guard settings, adding apps, and creating and deleting profiles, each a switch, all on by default. A forgotten admin PIN means a factory reset.
 - Permissions come from Unix groups: a profile outside a group that grants a permission doesn't have it, and groups can also take permissions away (2026-11-22).
 - Secret store: oo7, daemon and Flatpak portal; KWallet isn't used ([Secret store: oo7](decisions/0001-keyring-oo7.md)). Each profile's keyring unlocks from a random password sealed with `systemd-creds`, made at profile creation.
@@ -433,12 +422,7 @@ Decided:
 
 ### Guest profile
 
-Agreed (the lead, 2026-11-25); needs more thought later:
-- A Unix profile the admin can turn on or off, with its own PIN to give to guests.
-- A guest can open apps, change accessibility settings and join a network, but can't forget saved networks or see saved Wi-Fi passwords.
-- Parental controls apply; the guest can be set as managed or unmanaged.
-- Leaving asks "Clear saved logins?" Yes deletes the guest's whole home folder and makes a fresh empty one (web-app logins live in Firefox profiles and app folders, not only the keyring). No keeps everything. If nobody answers (another profile logs in, sleep, power cut), the logins are cleared.
-- Settings › Profiles and parental controls has a Guest PIN setting, like Admin PIN (the lead, 2026-11-26).
+Decided: a Unix profile the admin turns on or off, with its own Guest PIN; it can open apps, change accessibility settings and join a network, but can't forget saved networks or see saved Wi-Fi passwords; parental controls apply; leaving asks "Clear saved logins?", and no answer clears them ([Guest profile](decisions/0024-guest-profile.md)). The rest needs more thought later (the lead).
 
 Claude's note: with the guest turned on there are always two profiles, so boot always shows the profile picker ([Boot shows the profile picker](decisions/0004-boot-shows-profile-picker.md)).
 
@@ -575,7 +559,7 @@ Does: install, update and remove Flatpaks from Flathub; launch them full screen.
 
 All phone features come in 2.0.0 (the lead, 2026-11-24): typing and voice typing, private listening, photos and files, casting a link, screen mirroring.
 
-- Decided: private listening is a WebRTC phone page first, then Bluetooth ([Private listening](decisions/0010-private-listening-webrtc-then-bluetooth.md)).
+- Decided: private listening is a WebRTC phone page first, then Bluetooth; an option the box can't use is shown greyed with the reason ([Private listening](decisions/0022-private-listening-shows-what-it-cant-do.md)).
 - What the other features are built on is decided when phone work starts. What's known so far: [phone](learnings/phone.md).
 
 ## 12. After 1.0.0

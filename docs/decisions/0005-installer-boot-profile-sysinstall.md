@@ -1,6 +1,6 @@
 # Decision 0005: The box installs from an "Installer" boot profile, driven by a Hearth page
 
-Related: design doc, section 2 ([OS image and updates](../design.md)); [Release files](0006-release-files-raw-image-signed-checksum.md); [Boot shows the profile picker](0004-boot-shows-profile-picker.md).
+Related: design doc: [Installer](../design.md#installer); [Release files](0006-release-files-raw-image-signed-checksum.md); [Boot shows the profile picker](0004-boot-shows-profile-picker.md).
 
 ## Context
 

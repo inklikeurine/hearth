@@ -1,6 +1,6 @@
 # Decision 0012: Hearth writes its own shell and borrows parts from Bigscreen
 
-Related: design doc, sections 2, 5.4, 6.2 and 9.
+Related: design doc: [Shell](../design.md#4-shell), [Key handling](../design.md#key-handling), [Settings app](../design.md#settings-app); [labwc for 1.0.0](0015-labwc-for-1-0.md).
 
 ## Context
 
@@ -9,14 +9,14 @@ The plan was to fork Plasma Bigscreen's interface and remove Plasma. Most of Big
 - `shell`, `lookandfeel` and `envmanager` are Plasma packages and Plasma configuration.
 - The settings pages are tied to Plasma. The design doc already planned to rebuild them.
 - `webapp-viewer` is built on Qt WebEngine, which is Chromium.
-- The input handler types fake keys through a portal that KWin provides, and the compositor may not be KWin (section 5.4).
+- The input handler types fake keys through a portal that KWin provides, and Hearth's compositor isn't KWin ([labwc for 1.0.0](0015-labwc-for-1-0.md)).
 
 ## Decision
 
 - Hearth writes its own shell (home screen, settings, overlays) in Qt 6 QML.
 - It borrows from Bigscreen, with credit:
-  - the input handler: game controllers through SDL3, TV remotes through libcec, the device watcher, and the permission rules for the virtual-keyboard device (section 6.2)
-  - the link redirector, for "cast a link" (section 7)
+  - the input handler: game controllers through SDL3, TV remotes through libcec, the device watcher, and the permission rules for the virtual-keyboard device (design doc: [Key handling](../design.md#key-handling))
+  - the link redirector, for "cast a link" (design doc: [Phone](../design.md#11-phone))
   - design ideas from the home screen
 
 ## Consequences
