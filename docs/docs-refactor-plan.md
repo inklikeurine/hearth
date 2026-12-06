@@ -16,6 +16,19 @@ The lead says the docs need a refactor. No refactor was under way. The two paste
 - Contradictions batched for the lead, not settled by Claude.
 - Then, in the lead's words: "I prefer documentation to be current-state only and not reference shit that doesn't exist, or was removed, or had a decision changed after the fact. I care about clean, simple, easy to read, concise yet informative documentation. TO BE CLEAR: I still want claudes calls and mine separated." The lead also asked whether the research notes can be folded into themed learnings docs. This plan does that, and it replaces the earlier "index + rename" pick.
 
+## The lead's answers to the conflicts (2026-12-05)
+Applied in the step named; each row then leaves this list.
+- **Unavailable options:** Claude's pick. Show them greyed, with the reason, wherever a setting or feature is missing. Tested with Hearth keeps hiding apps that don't work. Step 3 (design doc, Settings app), step 4 (a new record replaces Private listening's "detect and hide").
+- **Profile PINs:** the lead: "Pins need to be created at account creation, but that doesn't mean they're on by default", so that turning parental controls on later finds every account with a PIN to switch on, and no account can block it. Waits on two questions to the lead; then step 3 (design doc, Profiles service) and step 4 (a new record replaces Profile PINs).
+- **Noto Sans:** the variable package, `google-noto-sans-vf-fonts`, in the package list. Step 4 (Theming record's consequence line).
+- **Single-row keyboard:** Claude's pick. On hold; the 2026-11-26 lines stay, marked held, as the starting point for the lead's review. Step 3.
+- **Private listening:** Claude's pick. The record stands; "decided then" covers the other phone features. Step 3 (design doc, Phone).
+- **"Discovery":** Claude's pick. "Building milestone 1, the shell." Step 5 (AGENTS.md).
+- **Roadmap "(proposed)":** Claude's pick. The order and the grid are agreed as they stand; later milestones' tasks stay Claude's proposal until each starts. Step 4 (roadmap).
+- **Tested with Hearth:** decided, it comes after 1.0.0; the rest Claude's pick. The page says it's Claude's proposal; "the weekly restart" becomes "a restart after an update"; the "add an app" screen becomes a line on the Settings Apps page, after 1.0.0. Step 4.
+- **1.0.0 accessibility list:** Claude's pick. The design doc lists the record's set, with "longer hold times" back in, and the lead's two additions as Agreed lines. Step 3.
+- **Older "Agreed" blocks:** Claude's pick. They stay Agreed lines; two become records: the keyboard's makeup and the guest profile. Step 4.
+
 ## The new shape
 ```
 README.md            what Hearth is; links to status, design, questions
