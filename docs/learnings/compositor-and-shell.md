@@ -51,6 +51,7 @@ All 53 interfaces also include fractional scale, viewporter, presentation time, 
 - A keyboard grab sends key codes plus the keymap of whichever keyboard pressed them; libxkbcommon reads the names.
 - Fedora 45's `qt6-qtwayland-devel` lacks `qt6waylandclient_metatypes.json`, which Qt's build asks for when a QML program links the Wayland client library directly; linking it through a small library of its own avoids it.
 - The Back round trip, shell to extension to page and back, took 7–8 ms at worst.
+- On the OptiPlex's UHD 630, labwc 0.20.2 starts with the Vulkan renderer (`WLR_RENDERER=vulkan`, Mesa 26.2.8) and with OpenGL (`gles2`, driver `iris`), headless on the real GPU, and apps connect to both [T, 2026-12-05]. labwc logs the Vulkan renderer as "only experimental and not expected to be ready for daily use".
 
 ### Keeping the screensaver off over a film
 - Apps ask in one of two ways. Over Wayland (`idle-inhibit`): SDL apps and mpv do [M], and labwc honours it [C]. Over the session message bus: `org.freedesktop.ScreenSaver` at `/org/freedesktop/ScreenSaver`, `Inhibit(application_name, reason) → cookie` and `UnInhibit(cookie)`, no signals; an inhibit also ends when the app leaves the bus; older KDE apps call it at `/ScreenSaver` [C] ([idle-inhibit spec](https://specifications.freedesktop.org/idle-inhibit/latest)).
@@ -64,4 +65,4 @@ All 53 interfaces also include fractional scale, viewporter, presentation time, 
 - How the shell is built: [shell.md](../shell.md).
 
 ## Still to test
-On real hardware: labwc drawing straight to the screen with its default renderer on floor graphics; RAM idle and with one web app playing; an overlay over playing video dropping no frames; TV colour range; HDR with the Vulkan renderer. Whether Orca can read apps on labwc without key grabs.
+On real hardware: labwc drawing straight to the screen with its default renderer on floor graphics, and with the Vulkan renderer on a screen; RAM with a screen connected and with one web app playing; an overlay over playing video dropping no frames; TV colour range; HDR with the Vulkan renderer. Whether Orca can read apps on labwc without key grabs.

@@ -53,6 +53,7 @@ Bristol Ridge and Picasso aren't on the page. Raven Ridge is the first APU with 
 ### Video decode on Fedora 45
 - Fedora's FFmpeg (`ffmpeg-free`) hands H.264 to OpenH264, and Fedora ships `noopenh264`, an empty stand-in. So Fedora's Firefox lists H.264 as supported, accepts the video and fails when it starts playing ("This video can't play here.") [T] ([bifrost issue #12](https://github.com/inklikeurine/bifrost-htpc/issues/12)).
 - Fedora 45's Intel driver (`libva-intel-media-driver`) decodes VP9 and AV1 on the GPU but not H.264 or HEVC; RPM Fusion's `intel-media-driver` adds both and installs alongside it [T, `vainfo`] ([bifrost PR #14](https://github.com/inklikeurine/bifrost-htpc/pull/14)).
+- On the OptiPlex (UHD 630), Fedora 45's own `libva-intel-media-driver` 26.3.5 decodes MPEG-2, JPEG, VP8 and VP9 (profiles 0 and 2, so 10-bit too); no H.264 or HEVC, and the chip has no AV1 [T, `vainfo`, 2026-12-05]. So YouTube's VP9 can play on the GPU with Fedora alone; H.264 needs RPM Fusion's driver or the processor.
 - AMD: `mesa-va-drivers` no longer exists in Fedora 45; its drivers are in `mesa-dri-drivers`, and RPM Fusion's `mesa-va-drivers-freeworld` installs alongside [T, Fedora 45 container].
 - Swapping in RPM Fusion's full FFmpeg removes exactly eight `-free` packages and nothing depends on them; read the list from the box, since it varies (Kinoite 45 has no `libpostproc-free`) [T].
 - With RPM Fusion's FFmpeg and Intel driver, H.264 played and was hardware-decoded on one of the lead's boxes [T] ([bifrost PR #16](https://github.com/inklikeurine/bifrost-htpc/pull/16)).
@@ -90,6 +91,8 @@ Bristol Ridge and Picasso aren't on the page. Raven Ridge is the first APU with 
 ### Firmware [C]
 UEFI at the floor, legacy (CSM) mode and Dell's and AMD's switches: [OS image](os-image.md#uefi-at-the-hardware-floor).
 
+With Secure Boot on, Fedora's kernel turns lockdown on by itself: on the OptiPlex, `rtcwake` was refused hibernation ("hibernation is restricted; see man kernel_lockdown.7"); sleep to RAM still worked [T, Fedora 45, kernel 7.2.11, 2026-12-05].
+
 ### The test boxes
 
 Untagged cells come from bifrost's records [B]; [T] cells were checked on the OptiPlex itself, 2026-12-05.
@@ -99,15 +102,18 @@ Untagged cells come from bifrost's records [B]; [T] cells were checked on the Op
 | Model | Dell OptiPlex 3080 Micro (`D14U002`) | Lenovo ThinkCentre M910q Tiny (`10MUS33K00`) |
 | CPU, graphics | Core i5-10500T (10th gen, Comet Lake; 6 cores, 12 threads), UHD Graphics 630 (PCI ID `8086:9bc8`) [T]. No AV1 decode [M] | Core i5-7500T, HD Graphics 630: 7th gen, the floor generation. H.264, HEVC 10-bit, VP9 10-bit; no AV1 |
 | RAM | 8 GB (7.5 GiB usable) [T] | 8 GB (7.6 GiB usable) |
+| Firmware | UEFI, Secure Boot on, TPM 2.0; deep sleep (S3): woke from a 30-second clock timer with the network back 3 s later and a running Hearth session intact [T] | Not recorded |
 | Storage | 500 GB Seagate laptop hard disk (`ST500LM034`), not an SSD: slow installs and first app starts [T] | 238.5 GB NVMe |
 | Video out | Rear HDMI 1.4: 4K at 30 Hz at most, no HDR [M]; 4K at 60 Hz only over DisplayPort [S] | Not recorded |
-| Network | Gigabit Ethernet [T]. Empty M.2 2230 Wi-Fi slot, so likely no Bluetooth either [M]; Intel AX200 or AX210 is the safe Linux pick; antenna cables may be missing (Dell's MFF antenna kit) | Wi-Fi only |
+| Network | Gigabit Ethernet, Realtek (`r8169` driver) [T]. Empty M.2 2230 Wi-Fi slot, so likely no Bluetooth either [M]; Intel AX200 or AX210 is the safe Linux pick; antenna cables may be missing (Dell's MFF antenna kit) | Wi-Fi only |
 | TV, remote | LG TV, on the LAN only | TCL Roku TV 49S405 (Roku OS 16.0.4) [T]; WeChip W1 air mouse |
 
 The OptiPlex with no Wi-Fi card is a ready test of optional hardware never being assumed. The ThinkCentre sits at the floor in CPU and graphics; only its RAM is above it.
 
 ### RAM on a 4 GB box [M, estimates]
 System, services and DNS filter 300–400 MB; compositor 80–150 MB; shell 150–250 MB; one Firefox web app 600 MB–1.2 GB (YouTube the worst); native video playback 150–300 MB. Measure on real hardware.
+
+Measured on the OptiPlex, idle on the home screen with no screen connected (so no screen-sized buffers yet), the `--dev` session [T, PSS, 2026-12-05]: labwc 51 MB, shell 118 MB, on-screen keyboard 44 MB. The whole box, Fedora 45 minimal included, had about 1 GB in use.
 
 ### Sound to the TV [B]
 - HDMI and DisplayPort outputs share one sound card with the analog outputs, and WirePlumber ranks analog higher, so a box with a built-in speaker plays through that. A rule (`device.profile.priority.rules` putting `output:hdmi-stereo` first) puts the TV first.
@@ -137,4 +143,4 @@ System, services and DNS filter 300–400 MB; compositor 80–150 MB; shell 150�
 - Sound to the TV first: [design doc, Settings app](../design.md#settings-app).
 
 ## Still to test
-On real hardware: whether modules for hardware found at boot load before the extension is merged; whether NVIDIA's driver loads more modules later; whether cheap boxes' firmware lets the owner enrol a db key with Secure Boot off; the installer with CSM on and off on Kaby Lake and Raven Ridge boards; Firefox Flatpak hardware decode on Intel and NVIDIA; the old A/B slot's extension surviving a rollback; whether Fedora 45's systemd matches `IMAGE_VERSION` and mkosi writes it; sound staying on the TV when the screen sleeps; suspend, waking from each remote, and update timers catching up after a wake; hardware video decode on the OptiPlex and ThinkCentre, including AMD chips the sources didn't cover; what YouTube, Twitch and Dropout actually send. Open rows: [questions and tasks](../questions-and-tasks.md).
+On real hardware: whether modules for hardware found at boot load before the extension is merged; whether NVIDIA's driver loads more modules later; whether cheap boxes' firmware lets the owner enrol a db key with Secure Boot off; the installer with CSM on and off on Kaby Lake and Raven Ridge boards; Firefox Flatpak hardware decode on Intel and NVIDIA; the old A/B slot's extension surviving a rollback; whether Fedora 45's systemd matches `IMAGE_VERSION` and mkosi writes it; sound staying on the TV when the screen sleeps; waking from each remote, and update timers catching up after a wake; hardware video decode on the ThinkCentre, including AMD chips the sources didn't cover; what YouTube, Twitch and Dropout actually send. Open rows: [questions and tasks](../questions-and-tasks.md).

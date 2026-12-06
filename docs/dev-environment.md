@@ -57,14 +57,14 @@ Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-meth
 | Reach it | `ssh hearth-dev` from the lead's machine (a `~/.ssh/config` entry: `hearth-dev.local`, user `dev`, a key just for this box) |
 | Network | An Ethernet cable straight to the lead's machine, which shares its internet (NetworkManager's "shared" mode: the box gets a `10.42.0.x` address). It isn't on the home network |
 | Account | `dev`, an administrator; admin commands need no password (the lead, 2026-12-05). The password is the lead's; it isn't written here |
-| System | Fedora 45, minimal set ("Fedora Custom Operating System"), Secure Boot on, SELinux enforcing; SSH and mDNS on. Packages: everything in [tools/dev/distrobox.ini](../tools/dev/distrobox.ini) (Firefox 161 on 2026-12-05) |
+| System | Fedora 45, minimal set ("Fedora Custom Operating System"), Secure Boot on, SELinux enforcing; SSH and mDNS on. Packages: everything in [tools/dev/distrobox.ini](../tools/dev/distrobox.ini) (Firefox 161 on 2026-12-05), plus `libva-utils` (`vainfo`, lists what the GPU decodes) |
 | Reinstall | A USB stick that installs with no questions: Fedora 45's network installer with an answer file (kickstart) built in. It erases the internal drive, then switches the box off. The files that build it are on the lead's machine, outside the repo |
 | The code | Copied from the lead's clone with `rsync` (the build folder left out) to `~/hearth`, and built there with `tools/dev/check`'s CMake settings. `tools/dev/check` itself only runs inside `hearth-f45` |
 | On the screen | The box logs `dev` in on its screen (the first console) by itself, and that login starts the `--dev` session from `~/hearth`'s build, as `tools/dev/session` does on the lead's machine (`~/bin/hearth-tv`; log in `~/.local/state/hearth-tv.log`). When Hearth quits, a text console is left. Start it again: `ssh hearth-dev sudo systemctl restart getty@tty1` |
 
 Speed: a build from scratch takes about 2 minutes (10 jobs); the drive is a hard disk, so first starts are slow.
 
-The tests on the box (2026-12-05): the session suite passes (153 checks); `qml` aborts before its first test, because Qt's `offscreen` platform gets OpenGL only through an X display, and the box has none. In `hearth-f45` the same test aborts too once `DISPLAY` is unset: it passes there only because the container borrows the desktop's display. Every other test passes.
+The tests on the box (2026-12-05): the session suite passes (153 checks); `qml` aborts before its first test, because Qt's `offscreen` platform gets OpenGL only through an X display, and the box has none. In `hearth-f45` the same test aborts too once `DISPLAY` is unset: it passes there only because the container borrows the desktop's display. Run inside a headless labwc instead (`QT_QPA_PLATFORM=wayland`), it gets 44 tests in with none failing, then crashes in `test_windowOpens` (`tests/qml/tst_main.qml`), with both the OpenGL and the software renderer. Every other test passes.
 
 ## Building and checking
 
