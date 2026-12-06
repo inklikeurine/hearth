@@ -1,6 +1,6 @@
 # Development environment
 
-*Set up 2026-11-22. For now, Hearth is developed on the lead's own machine, inside a Fedora 45 container. This page says how to use it and what guards the repo.*
+*Set up 2026-11-22. Hearth is developed on the lead's own machine, inside a Fedora 45 container, and tried on real hardware on the OptiPlex. This page says how to use both and what guards the repo.*
 
 ## The box: `hearth-f45`
 
@@ -47,6 +47,23 @@ Not in the box yet: Xwayland (the layer for old X11 apps; Firefox runs natively 
 - **In a window on your desktop:** `tools/dev/session`, after a build, opens labwc as a window with a whole Hearth session inside ([shell.md](shell.md)). labwc opens as an X11 window because `DISPLAY` is set and no Wayland session is.
 
 Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-method v2, virtual-keyboard v1), in `src/keyboard/protocol/`, pinned by checksum in `src/keyboard/CMakeLists.txt` (approved by the lead, 2026-11-22).
+
+## The hardware box: the OptiPlex
+
+*Set up 2026-12-05, at the lead's request.* Until Hearth's own image exists, the OptiPlex (its hardware: [test boxes](learnings/hardware.md)) runs plain Fedora 45 with the same packages as `hearth-f45`, so the shell can be tried on a real screen and real graphics.
+
+| | |
+|---|---|
+| Reach it | `ssh hearth-dev` from the lead's machine (a `~/.ssh/config` entry: `hearth-dev.local`, user `dev`, a key just for this box) |
+| Network | An Ethernet cable straight to the lead's machine, which shares its internet (NetworkManager's "shared" mode: the box gets a `10.42.0.x` address). It isn't on the home network |
+| Account | `dev`, an administrator; admin commands need no password (the lead, 2026-12-05). The password is the lead's; it isn't written here |
+| System | Fedora 45, minimal set ("Fedora Custom Operating System"), Secure Boot on, SELinux enforcing; SSH and mDNS on. Packages: everything in [tools/dev/distrobox.ini](../tools/dev/distrobox.ini) (Firefox 161 on 2026-12-05) |
+| Reinstall | A USB stick that installs with no questions: Fedora 45's network installer with an answer file (kickstart) built in. It erases the internal drive, then switches the box off. The files that build it are on the lead's machine, outside the repo |
+| The code | Copied from the lead's clone with `rsync` (the build folder left out) to `~/hearth`, and built there with `tools/dev/check`'s CMake settings. `tools/dev/check` itself only runs inside `hearth-f45` |
+
+Speed: a build from scratch takes about 2 minutes (10 jobs); the drive is a hard disk, so first starts are slow.
+
+The tests on the box (2026-12-05): the session suite passes (153 checks); `qml` aborts before its first test, because Qt's `offscreen` platform gets OpenGL only through an X display, and the box has none. In `hearth-f45` the same test aborts too once `DISPLAY` is unset: it passes there only because the container borrows the desktop's display. Every other test passes.
 
 ## Building and checking
 

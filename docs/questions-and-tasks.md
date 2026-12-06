@@ -137,4 +137,3 @@ Plain language, under 400 words. No praise, no filler.
 | Get a USB infrared receiver (the WeChip air mouse is already in hand) | Default key-map testing | About $15 |
 | When the bridge is ready to sign: an addons.mozilla.org developer account and API keys | Unlisted signing needs them | 15 min |
 | Paste the summary prompt (above) into the threat-model chat and bring the reply back | It's the only earlier chat not yet in the repo | 10 min |
-| Look up the OptiPlex 3080 Micro's processor and memory | It's a test box; neither is written down ([hardware](learnings/hardware.md)) | 5 min |

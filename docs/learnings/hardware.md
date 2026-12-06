@@ -90,15 +90,18 @@ Bristol Ridge and Picasso aren't on the page. Raven Ridge is the first APU with 
 ### Firmware [C]
 UEFI at the floor, legacy (CSM) mode and Dell's and AMD's switches: [OS image](os-image.md#uefi-at-the-hardware-floor).
 
-### The test boxes [B, bifrost's records]
+### The test boxes
+
+Untagged cells come from bifrost's records [B]; [T] cells were checked on the OptiPlex itself, 2026-12-05.
 
 | | OptiPlex | ThinkCentre |
 |---|---|---|
 | Model | Dell OptiPlex 3080 Micro (`D14U002`) | Lenovo ThinkCentre M910q Tiny (`10MUS33K00`) |
-| CPU, graphics | Not recorded: 10th-gen Intel (Comet Lake) [M], Celeron to i5; UHD 630 (i3/i5) or UHD 610. Neither decodes AV1 | Core i5-7500T, HD Graphics 630: 7th gen, the floor generation. H.264, HEVC 10-bit, VP9 10-bit; no AV1 |
-| RAM | Not recorded | 8 GB (7.6 GiB usable) |
+| CPU, graphics | Core i5-10500T (10th gen, Comet Lake; 6 cores, 12 threads), UHD Graphics 630 (PCI ID `8086:9bc8`) [T]. No AV1 decode [M] | Core i5-7500T, HD Graphics 630: 7th gen, the floor generation. H.264, HEVC 10-bit, VP9 10-bit; no AV1 |
+| RAM | 8 GB (7.5 GiB usable) [T] | 8 GB (7.6 GiB usable) |
+| Storage | 500 GB Seagate laptop hard disk (`ST500LM034`), not an SSD: slow installs and first app starts [T] | 238.5 GB NVMe |
 | Video out | Rear HDMI 1.4: 4K at 30 Hz at most, no HDR [M]; 4K at 60 Hz only over DisplayPort [S] | Not recorded |
-| Network | Empty M.2 2230 Wi-Fi slot, so likely no Bluetooth either [M]; Intel AX200 or AX210 is the safe Linux pick; antenna cables may be missing (Dell's MFF antenna kit) | Wi-Fi only |
+| Network | Gigabit Ethernet [T]. Empty M.2 2230 Wi-Fi slot, so likely no Bluetooth either [M]; Intel AX200 or AX210 is the safe Linux pick; antenna cables may be missing (Dell's MFF antenna kit) | Wi-Fi only |
 | TV, remote | LG TV, on the LAN only | TCL Roku TV 49S405 (Roku OS 16.0.4) [T]; WeChip W1 air mouse |
 
 The OptiPlex with no Wi-Fi card is a ready test of optional hardware never being assumed. The ThinkCentre sits at the floor in CPU and graphics; only its RAM is above it.
