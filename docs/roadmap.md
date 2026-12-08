@@ -100,7 +100,6 @@ Done when: in the dev box, labwc in a window, with the air mouse: the home scree
 What's built is in [status](status.md). Left, by component:
 
 - **Session setup:** run it as a real greetd session (OS image milestone).
-- **Theme and controls:** a high-contrast check of every screen, by eye; the automatic check covers the theme's colours, not each screen.
 - **Home screen:** celebrations and particles, waiting on the lead.
 - **Overlays:** "No internet" needs the DNS filter, so it moves to the OS image milestone.
 - **Key handling:** other air mice and infrared remotes, untested.
