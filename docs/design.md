@@ -215,7 +215,7 @@ Decided:
 
 Agreed (the lead, 2026-12-01): the screensaver covers apps too. An app that asks for the screen to stay on holds it off.
 
-Waiting on the lead: apps that ask over D-Bus to keep the screen on ([questions and tasks](questions-and-tasks.md); [compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film)).
+Agreed (the lead, 2026-12-07): the shell itself answers apps that ask over D-Bus to keep the screen on (`org.freedesktop.ScreenSaver`). Claude's scope: [compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film). Before building: check whether the portal backend Hearth ships passes Flatpak apps' requests on to it.
 
 ### Key handling
 
@@ -262,8 +262,11 @@ Talks to: labwc through input-method v2 and virtual-keyboard v1; apps through te
 
 Waiting on the lead:
 - How to rank suggested words for a profile that hasn't typed anything yet.
-- Reopening the keyboard in the same box after Back closed it. Today: leave the box and come back; in a Qt form the next box also stays closed. Claude's pick: keep it, it's the easiest to undo. The other option: Select on a box with the keyboard closed reopens it, which costs that box's Enter.
-- The password note: "Password: what you type stays hidden and isn't remembered." Claude's pick: keep it.
+
+Agreed (the lead, 2026-12-07):
+- After Back closes the keyboard, it comes back by leaving the box and returning, as today. Select on the box keeps doing what the app wants.
+- What's typed shows on a line above the keys; in a password box as one dot per character.
+- No password note: the dots say enough.
 
 Provisional (the lead, 2026-11-24), tested on a TV before 1.0.0 ships:
 - A Qt QML keyboard talking input-method v2 the way Stevia does; the protocol files come from Stevia. Claude's pick: the layouts and navigation are written fresh, not taken from plasma-keyboard, whose layouts are QML packages tied to its own key items and input-method v1; navigation is in C++ so every layout is tested without a screen. Bringing in plasma-keyboard's layout data later, for other languages, is the lead's call.
