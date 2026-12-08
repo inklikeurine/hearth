@@ -107,7 +107,7 @@ What's built is in [status](status.md). Left, by component:
 - **System menu:** the API's format and limits, waiting on the lead; a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
 - **On-screen keyboard:** the typed-text line above the keys, with dots for passwords; word suggestions, kept per profile, with an off switch (ranking waits on the lead); the gamepad wheel beyond its stub (words are cut off at 150% text size).
 - **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
-- **Notifications:** the pop-up covers the bell's badge; the look is still to design.
+- **Notifications:** the look is still to design.
 - **Failure screens:** the wiki pages, and error history in Settings.
 - **Tests and docs:** each feature adds its part to `tests/session` and [shell.md](shell.md).
 

@@ -24,6 +24,8 @@ FocusScope {
     property alias profileName: status.profileName
     property bool resting: false
     required property ShellSettings settings
+    // Where the status row ends, so what shares its corner can sit below it.
+    readonly property real statusBottom: status.y + status.height
     property alias unseen: status.unseen
 
     signal appChosen(int index)

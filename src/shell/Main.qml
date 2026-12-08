@@ -562,10 +562,13 @@ Window {
         NotificationPopup {
             id: popup
 
-            anchors.margins: Theme.tokens.sizes.safeVertical
+            objectName: "notificationPopup"
+
             anchors.right: parent.right
             anchors.rightMargin: Theme.tokens.sizes.safeSide
             anchors.top: parent.top
+            // Below the status row, so the bell's count stays in sight.
+            anchors.topMargin: homeScreen.statusBottom + Theme.tokens.sizes.gap
         }
     }
 

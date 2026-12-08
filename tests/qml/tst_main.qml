@@ -17,6 +17,18 @@ TestCase {
         compare(list.edge, Qt.RightEdge);
     }
 
+    // The pop-up and the status row share the top right corner.
+    function test_popupLeavesTheBellUncovered() {
+        const window = createTemporaryObject(mainWindow, testCase);
+        const bell = findChild(window, "bell");
+        const popup = findChild(window, "notificationPopup");
+        popup.show("App", "Summary", "Body");
+        // Both windows cover the whole screen from its top left corner.
+        const bellArea = bell.mapToItem(null, 0, 0, bell.width, bell.height);
+        const popupArea = popup.mapToItem(null, 0, 0, popup.width, popup.height);
+        verify(popupArea.y >= bellArea.y + bellArea.height, "pop-up top " + popupArea.y + ", bell bottom " + (bellArea.y + bellArea.height));
+    }
+
     function test_windowOpens() {
         const window = createTemporaryObject(mainWindow, testCase);
         verify(window !== null);
