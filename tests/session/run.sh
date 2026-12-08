@@ -49,6 +49,7 @@ printf '[Desktop Entry]\nType=Application\nName=Test h-sdl\nExec=%s h-sdl %s\n' 
     "$build/tests/session/sdlapp/hearth-sdlapp" "$log" >"$work/data/applications/h-sdl.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Test i-gtk\nExec=gtk4-demo --run=entry_undo\n' \
     >"$work/data/applications/i-gtk.desktop"
+app j-keepon keepon
 
 # Instead of the real one, which would change the desktop's volume.
 mkdir -p "$work/bin"

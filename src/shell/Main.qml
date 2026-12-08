@@ -224,6 +224,13 @@ Window {
         onArrived: (app, summary, body) => popup.show(app, summary, body)
     }
 
+    // Apps asking over the session bus for the screen to stay on.
+    ScreenSaverInhibits {
+        id: keepOn
+
+        active: saverOverlay.shown
+    }
+
     // For dimming what's always on screen.
     IdleWatcher {
         id: resting
@@ -242,11 +249,11 @@ Window {
     }
 
     // Over apps, as labwc sees it. An app playing a film holds it off, if it
-    // asks for the screen to stay on.
+    // asks for the screen to stay on, through Wayland or the session bus.
     AppIdleWatcher {
         id: appIdle
 
-        running: !switcher.homeInFront && !failureOverlay.shown
+        running: !switcher.homeInFront && !failureOverlay.shown && !keepOn.inhibited
         seconds: shellSettings.screensaverMinutes * 60
 
         onIdleChanged: saverOverlay.shown = idle

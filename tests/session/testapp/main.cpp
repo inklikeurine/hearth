@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// hearth-testapp NAME LOG [fixed|fullscreen|stubborn|text|boxes]...: an app for the session test.
-// Its app ID is NAME, and it writes what happens to it to the file LOG.
+// hearth-testapp NAME LOG [fixed|fullscreen|stubborn|text|boxes|keepon]...: an app for the session
+// test. Its app ID is NAME, and it writes what happens to it to the file LOG.
 //   fixed     a window that can't be resized
 //   fullscreen  starts full screen
 //   stubborn  asks about unsaved work in a dialog instead of closing
 //   text      has a text box, focused at the start
 //   boxes     has two, and something else that's focused; Down goes to the first,
 //             Enter to the next one
+//   keepon    asks the test's bus for the screen to stay on, as a video player
+//             does, and holds on until it ends
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusReply>
 #include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -45,6 +50,17 @@ int main(int argc, char *argv[])
     }
     QGuiApplication::setDesktopFileName(arguments.at(1));
     Log log(arguments.at(2));
+    if (arguments.contains(QStringLiteral("keepon"))) {
+        QDBusConnection bus = QDBusConnection::connectToBus(
+            qEnvironmentVariable("HEARTH_TEST_BUS"), QStringLiteral("test"));
+        QDBusMessage call
+            = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"),
+                QStringLiteral("/org/freedesktop/ScreenSaver"),
+                QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("Inhibit"));
+        call << arguments.at(1) << QStringLiteral("Playing a test film");
+        const QDBusReply<uint> reply = bus.call(call);
+        log.write(QStringLiteral("kept on %1").arg(reply.isValid() ? reply.value() : 0));
+    }
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
         { QStringLiteral("log"), QVariant::fromValue(&log) },

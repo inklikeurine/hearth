@@ -10,5 +10,6 @@ qt_add_qml_module(hearth-testapp
 target_link_libraries(hearth-testapp PRIVATE
     hearth-controls
     hearth-controlsplugin
+    Qt6::DBus
     Qt6::Quick
 )

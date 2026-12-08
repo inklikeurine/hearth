@@ -12,7 +12,7 @@ The shell is the program that draws Hearth: the home screen, the menu, the overl
 | Every control, in both themes | `build/tests/gallery/hearth-gallery [high-contrast]` |
 | The session test, with pictures | `tests/session/run.sh build PICTURE_FOLDER` |
 
-In the dev box nothing the shell does reaches your desktop: it uses no message bus, so power buttons, notifications and media keys do nothing there. `src/shell/system/buses.cpp` decides that. A test can start a private session bus and name it in `HEARTH_TEST_BUS`, as the session test does for notifications; there's never a system bus.
+In the dev box nothing the shell does reaches your desktop: it uses no message bus, so power buttons, notifications and media keys do nothing there. `src/shell/system/buses.cpp` decides that. A test can start a private session bus and name it in `HEARTH_TEST_BUS`, as the session test does for notifications and requests to keep the screen on; there's never a system bus.
 
 In a dev session, `hearth-send test-screensaver-quick` makes the screensaver over apps start after two seconds instead of minutes, for the session test; `hearth-send test-screensaver-normal` undoes it. A normal session ignores both.
 
@@ -34,7 +34,7 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 | `src/shell/controls` | `Hearth.Controls` | Hearth's own controls: buttons, tiles, list rows, toggles, sliders, text boxes, dialogs, icons |
 | `src/shell/apps` | `Hearth.Apps` | The installed apps, starting them, the profile's settings file |
 | `src/shell/session` | `Hearth.Session` | Windows, app switching, keys from labwc, the menu API, labwc's settings |
-| `src/shell/system` | `Hearth.System` | Power, network state, volume, notifications, media players, idle time |
+| `src/shell/system` | `Hearth.System` | Power, network state, volume, notifications, media players, idle time, apps asking to keep the screen on |
 | `src/shell/failures` | `Hearth.Failures` | Failure screens, [error codes](error-codes.md), QR codes |
 | `src/shell/overlays` | `Hearth.Overlays` | Windows above apps (layer shell) |
 | `src/shell/panels` | `Hearth.Panels` | The status bar, the system menu, notifications, volume, the screensaver |

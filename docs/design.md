@@ -215,7 +215,7 @@ Decided:
 
 Agreed (the lead, 2026-12-01): the screensaver covers apps too. An app that asks for the screen to stay on holds it off.
 
-Agreed (the lead, 2026-12-07): the shell itself answers apps that ask over D-Bus to keep the screen on (`org.freedesktop.ScreenSaver`). Claude's scope: [compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film). Before building: check whether the portal backend Hearth ships passes Flatpak apps' requests on to it.
+Agreed (the lead, 2026-12-07): the shell itself answers apps that ask over D-Bus to keep the screen on (`org.freedesktop.ScreenSaver`). How it works: [compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film).
 
 ### Key handling
 

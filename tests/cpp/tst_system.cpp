@@ -4,6 +4,7 @@
 #include "networkstate.h"
 #include "notifications.h"
 #include "power.h"
+#include "screensaverinhibits.h"
 #include "volume.h"
 
 #include <QAbstractItemModelTester>
@@ -114,6 +115,24 @@ private:
              << -1;
         const QDBusReply<uint> reply = bus.call(call, QDBus::BlockWithGui);
         return reply.isValid() ? reply.value() : 0;
+    }
+
+    // As a video player would, over the bus, at PATH. Returns the cookie, or 0.
+    static uint keepOn(
+        QDBusConnection &bus, const QString &path = u"/org/freedesktop/ScreenSaver"_s)
+    {
+        QDBusMessage call = QDBusMessage::createMethodCall(
+            u""_s, path, u"org.freedesktop.ScreenSaver"_s, u"Inhibit"_s);
+        call << u"A player"_s << u"Playing a film"_s;
+        const QDBusReply<uint> reply = bus.call(call, QDBus::BlockWithGui);
+        return reply.isValid() ? reply.value() : 0;
+    }
+    static void letGo(QDBusConnection &bus, uint cookie)
+    {
+        QDBusMessage call = QDBusMessage::createMethodCall(u""_s, u"/org/freedesktop/ScreenSaver"_s,
+            u"org.freedesktop.ScreenSaver"_s, u"UnInhibit"_s);
+        call << cookie;
+        bus.call(call, QDBus::BlockWithGui);
     }
 
 private Q_SLOTS:
@@ -395,6 +414,79 @@ private Q_SLOTS:
             QDBus::BlockWithGui);
         QCOMPARE(about.arguments().size(), 4);
         QCOMPARE(about.arguments().at(3).toString(), u"1.2"_s);
+    }
+
+    void anAppKeepsTheScreenOnUntilItLetsGo()
+    {
+        PretendBus bus;
+        ScreenSaverInhibits inhibits;
+        QVERIFY(inhibits.attach(*bus.ours));
+        QSignalSpy changed(&inhibits, &ScreenSaverInhibits::inhibitedChanged);
+        const uint first = keepOn(*bus.theirs);
+        QVERIFY(first != 0);
+        QVERIFY(inhibits.isInhibited());
+        // Older KDE apps ask here.
+        const uint second = keepOn(*bus.theirs, u"/ScreenSaver"_s);
+        QVERIFY(second != 0 && second != first);
+        letGo(*bus.theirs, first);
+        QVERIFY(inhibits.isInhibited());
+        letGo(*bus.theirs, second);
+        QVERIFY(!inhibits.isInhibited());
+        QCOMPARE(changed.count(), 2);
+    }
+
+    void anAppCantLetGoOfAnothersHold()
+    {
+        ScreenSaverInhibits inhibits;
+        const uint cookie = inhibits.inhibit(u":1.1"_s, u"A player"_s, u"Film"_s);
+        inhibits.unInhibit(u":1.2"_s, cookie);
+        QVERIFY(inhibits.isInhibited());
+        inhibits.unInhibit(u":1.1"_s, cookie);
+        QVERIFY(!inhibits.isInhibited());
+    }
+
+    void leavingTheBusLetsGo()
+    {
+        ScreenSaverInhibits inhibits;
+        inhibits.inhibit(u":1.1"_s, u"A player"_s, u"Film"_s);
+        inhibits.inhibit(u":1.1"_s, u"A player"_s, u"Film"_s);
+        inhibits.inhibit(u":1.2"_s, u"Another"_s, u"Music video"_s);
+        inhibits.callerLeft(u":1.1"_s);
+        QVERIFY(inhibits.isInhibited());
+        inhibits.callerLeft(u":1.2"_s);
+        QVERIFY(!inhibits.isInhibited());
+    }
+
+    // The desktop portal asks for every Flatpak app from one bus name, so the
+    // limit goes by app name too.
+    void tooManyFromOneAppAreRefused()
+    {
+        PretendBus bus;
+        ScreenSaverInhibits inhibits;
+        QVERIFY(inhibits.attach(*bus.ours));
+        for (int i = 0; i < 10; ++i) {
+            QVERIFY(keepOn(*bus.theirs) != 0);
+        }
+        QCOMPARE(keepOn(*bus.theirs), 0U);
+        QVERIFY(inhibits.inhibit(u""_s, u"Another"_s, u"Film"_s) != 0);
+    }
+
+    // The desktop portal asks, for Flatpak apps.
+    void saysWhetherTheScreensaverShows()
+    {
+        PretendBus bus;
+        ScreenSaverInhibits inhibits;
+        QVERIFY(inhibits.attach(*bus.ours));
+        const auto active = [&bus] {
+            const QDBusReply<bool> reply = bus.theirs->call(
+                QDBusMessage::createMethodCall(u""_s, u"/org/freedesktop/ScreenSaver"_s,
+                    u"org.freedesktop.ScreenSaver"_s, u"GetActive"_s),
+                QDBus::BlockWithGui);
+            return reply.isValid() && reply.value();
+        };
+        QVERIFY(!active());
+        inhibits.setActive(true);
+        QVERIFY(active());
     }
 
     void findsThePlayerThatsPlaying()

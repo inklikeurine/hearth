@@ -19,6 +19,8 @@ qt_add_qml_module(hearth-system
         notifications.h
         power.cpp
         power.h
+        screensaverinhibits.cpp
+        screensaverinhibits.h
         volume.cpp
         volume.h
 )
