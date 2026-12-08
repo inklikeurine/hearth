@@ -114,6 +114,22 @@ What's built is in [status](status.md). Left, by component:
 
 Done when: a USB-installed box, in a VM and on the OptiPlex, boots into the shell, updates itself, rolls back a broken version and opens the recovery menu; CI builds the image. The shell's real-hardware checks run here: real screen, overlay over playing video, TV colour range.
 
+Tasks (Claude's proposal; the lead said go, 2026-12-07), in the [GitHub milestone](https://github.com/inklikeurine/hearth/milestone/1), in this order:
+1. [Image build](https://github.com/inklikeurine/hearth/issues/3)
+2. [Boot into Hearth](https://github.com/inklikeurine/hearth/issues/4), one built-in user
+3. [Updates](https://github.com/inklikeurine/hearth/issues/5)
+4. [Good-boot check and rollback](https://github.com/inklikeurine/hearth/issues/6)
+5. [Installer](https://github.com/inklikeurine/hearth/issues/7)
+6. [Recovery menu and diagnostics](https://github.com/inklikeurine/hearth/issues/8)
+7. [Network and permission rules](https://github.com/inklikeurine/hearth/issues/9): blocked by what listens
+8. [Settings pages](https://github.com/inklikeurine/hearth/issues/10): Updates, Network, Time and language, Reset, Developer mode
+9. [Stubs for later parts](https://github.com/inklikeurine/hearth/issues/11): Firefox, the DNS filter, one user, "No internet"
+10. [CI](https://github.com/inklikeurine/hearth/issues/12)
+11. [Publishing](https://github.com/inklikeurine/hearth/issues/13)
+12. [Failure screens and docs](https://github.com/inklikeurine/hearth/issues/14)
+
+The [Done when issue](https://github.com/inklikeurine/hearth/issues/15) is closed last.
+
 ### 3. Profiles
 
 Done when: on an installed box, a family of profiles can be made, switched and deleted; PINs and the admin PIN work; a kid profile stays inside its app, DNS and screen-time limits.
