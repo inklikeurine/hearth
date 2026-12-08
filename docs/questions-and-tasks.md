@@ -15,7 +15,7 @@
 The Hearth project on claude.ai already carries this as its description. In a chat inside that project, you can skip it.
 
 ```
-CONTEXT: I'm the solo lead of Hearth, an open-source TV interface ("10-foot UI") for cheap Linux home-theatre PCs. I build with AI help and am not a trained programmer, so explain plainly and show real examples.
+CONTEXT: I'm the solo lead of Hearth, an open-source operating system that turns a cheap PC into a smart-TV box. I build with AI help and am not a trained programmer, so explain plainly and show real examples.
 - Goal: a smart-TV replacement that runs like an appliance, as reliable as a basic fridge.
 - Hardware floor: 4 GB RAM, x86-64: Intel 7th gen or newer, AMD Raven Ridge-class APUs (2018) or newer, NVIDIA GTX 16 / RTX 20 or newer (GTX 10 is legacy until October 2028). Raspberry Pi 4 is a design goal only.
 - Optional hardware: on-board Wi-Fi, Bluetooth, USB infrared receivers, gamepads and HDMI-CEC are recommended and supported by default, but never assumed present; old laptops, desktops and mini-PCs often lack them.

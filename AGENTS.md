@@ -1,6 +1,6 @@
 # Hearth: working rules for AI-assisted work
 
-Hearth is an open-source TV interface ("10-foot UI") for cheap Linux home-theater PCs, meant to replace a smart TV and run like an appliance.
+Hearth is an open-source operating system that turns a cheap PC into a smart-TV box and runs like an appliance.
 
 - Plan, agreed lines, open questions: [docs/design.md](docs/design.md)
 - What's built and in flight, Claude's picks still standing: [docs/status.md](docs/status.md)
