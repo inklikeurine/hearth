@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds Hearth from this repo and installs it into the image. mkosi runs it with
+# the repo in $SRCDIR and copies $DESTDIR into the image afterwards.
+
+set -euo pipefail
+
+build="${BUILDDIR:-/var/tmp/hearth}"
+cmake -S "$SRCDIR" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build "$build"
+DESTDIR="$DESTDIR" cmake --install "$build"

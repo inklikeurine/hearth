@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Puts AdGuard Home, the DNS filter, into the image: the release pinned here, and
+# the build stops if its checksum differs. Fedora doesn't package it. mkosi runs
+# this with the network on, once for the image ("final") and once for the build
+# overlay ("build"), which doesn't need it.
+
+set -euo pipefail
+
+[[ "$1" == final ]] || exit 0
+
+version=v1.0.0
+checksum=19e023d98eb42eb1cdbfd6e4b6ebc937dade59e969506c62eafb3a3d6d2c1e4f
+url="https://github.com/AdguardTeam/AdGuardHome/releases/download/$version/AdGuardHome_linux_amd64.tar.gz"
+
+archive="$(mktemp)"
+trap 'rm -f "$archive"' EXIT
+curl --fail --location --silent --show-error --output "$archive" "$url"
+echo "$checksum  $archive" | sha256sum --check --quiet
+mkdir -p "$BUILDROOT/usr/lib/adguardhome"
+tar -xzf "$archive" -C "$BUILDROOT/usr/lib/adguardhome" --strip-components=1

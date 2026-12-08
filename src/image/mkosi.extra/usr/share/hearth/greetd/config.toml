@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Until the login screen (milestone 3): the one built-in user's session starts
+# at boot. If it ends, a text login takes its place.
+
+[terminal]
+vt = 1
+
+[initial_session]
+command = "hearth-session"
+user = "hearth"
+
+[default_session]
+command = "agreety --cmd hearth-session"
+user = "greetd"

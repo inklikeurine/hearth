@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds Hearth's OS image from src/image, inside the dev box, on 4 cores at the
+# lowest CPU and disk priority so the desktop stays usable. Everything goes in
+# build/image/.
+#   tools/dev/image build VERSION   build the image; VERSION as in 0.1.0
+#   tools/dev/image vm              start the last build in a virtual machine
+
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+out="$repo/build/image"
+
+mkosi_low() {
+    mkdir -p "$out/cmake"
+    taskset -c 0-3 nice -n 19 ionice -c 3 mkosi -C "$repo/src/image" \
+        --output-directory "$out/out" \
+        --cache-directory "$out/cache" \
+        --package-cache-directory "$out/packages" \
+        --workspace-directory "$out/work" \
+        --build-directory "$out/cmake" \
+        "$@"
+}
+
+case "${1:-}" in
+build)
+    [[ -n "${2:-}" ]] || { echo "usage: tools/dev/image build VERSION" >&2; exit 2; }
+    mkosi_low --image-version "$2" --force build
+    ;;
+vm)
+    mkosi_low vm
+    ;;
+*)
+    sed -n '4,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    exit 2
+    ;;
+esac

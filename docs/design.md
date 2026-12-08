@@ -346,7 +346,7 @@ Waiting on the lead:
 
 ### Image build
 
-Does: the mkosi configuration: pinned Fedora 45 snapshot, read-only `/usr`, writable `/etc`, `/var` and `/home`, every system language, the fonts, labwc, greetd, oo7, Firefox; AdGuard Home fetched and checked.
+Does: the mkosi configuration: Fedora 45 and its updates, with a list of every package in each build, read-only `/usr`, writable `/etc`, `/var` and `/home`, every system language, the fonts, labwc, greetd, oo7, Firefox; AdGuard Home fetched and checked.
 
 Decided:
 - mkosi builds the image on Fedora 45 ([OS image](learnings/os-image.md) has the reasons).

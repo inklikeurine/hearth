@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Keeps a copy of /etc in /usr: on first boot the data partition is made and
+# /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf).
+
+set -euo pipefail
+
+mkdir -p "$BUILDROOT/usr/share/factory"
+cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"

@@ -43,7 +43,7 @@ Packages added: `kf6-ki18n-devel` (translations), `libxkbcommon-devel` (key name
 - A vendor's suggested gate for new code: no new issues, 80% coverage, 3% or less duplication [S] ([SonarSource](https://www.sonarsource.com/ko/blog/how-to-optimize-sonarqube-for-reviewing-ai-generated-code/)).
 
 ### Pinning what goes into the image
-- mkosi's `Snapshot=` builds from a fixed Fedora snapshot (through `https://kojipkgs.fedoraproject.org`); the `latest-snapshot` verb prints the newest ID, so a bump is a one-line change; `ToolsTreeSnapshot=` pins the build tools [C] ([mkosi](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)).
+- mkosi's `Snapshot=` builds from a fixed snapshot, and `latest-snapshot` prints the newest ID [C] ([mkosi](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)). But mkosi 26, Fedora 45's, allows it on Fedora only for rawhide: for a release it stops with "Snapshot= is only supported for rawhide" [C, its `mkosi/distribution/fedora.py`]. Fedora's snapshots are release-day composes (Fedora 45's newest is 20261028.1 [T]), with no updates. `ToolsTreeSnapshot=` arrived in mkosi 27. So the image builds from Fedora 45 and its updates as they are that day, and each build saves a list of every package it installed (`ManifestFormat=json`).
 - Flatpak apps can be pinned to a commit (`flatpak update --commit=…`) and held back (`flatpak mask`) [M].
 
 ### Upstream projects' AI policies [C, checked 2026-11-22]

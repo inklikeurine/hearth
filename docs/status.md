@@ -25,7 +25,15 @@ Runs in the dev box: labwc in a window, with the air mouse.
 | Failure screens | The screen, the [error code list](error-codes.md), QR codes; what happened, what still works, what to do, with the code small; a bottom line with Hearth's version, the image build, each graphics chip (maker, driver, PCI ID) and the memory; shown when an app can't start, ends early or crashes | The wiki pages; error history in Settings |
 | Tests and docs | Headless session suite in `tests/session`, run by `tools/dev/check`; [shell.md](shell.md) | Each feature adds its part |
 
-### Milestones 2 to 8
+### Milestone 2: OS image and releases (started)
+Tasks: [roadmap](roadmap.md#2-os-image-and-releases).
+
+| Component | Done | Left |
+|---|---|---|
+| Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image` | Not built yet |
+| Session setup | greetd starts the session for one built-in user at boot; a text login if it ends | Not built yet |
+
+### Milestones 3 to 8
 Not started.
 
 ## Claude's picks still standing
@@ -70,6 +78,11 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 - Text only: apps' pictures, sounds, buttons and markup are left out. Up to 50 kept, newest first, in memory only.
 - An app can replace or close only its own notifications. More than ten in ten seconds from one app are refused.
 - "Transient" ones (such as "now playing") pop up and aren't kept.
+
+**OS image**
+- Fedora isn't pinned to a snapshot: mkosi 26 allows that only for rawhide. Each build saves a list of every package it installed.
+- Until the login screen, the built-in user is called `hearth`, number 1000. If its session ends, greetd shows a text login.
+- SELinux only logs, as in the test image, until enforcing is tested.
 
 **Failure screens**
 - The bottom line names graphics chips by maker, driver and PCI ID: no chip-name database, so no new package.

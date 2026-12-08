@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Which services start on Hearth. Anything not listed keeps Fedora's choice.
+enable NetworkManager.service
+# Starts the session at boot.
+enable greetd.service
+# Developer mode turns it on.
+disable sshd.service
