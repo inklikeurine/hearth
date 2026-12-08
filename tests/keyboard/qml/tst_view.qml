@@ -29,7 +29,7 @@ Item {
 
         anchors.bottom: parent.bottom
         height: implicitHeight
-        keys: Harness.keyboard.keys
+        keyboard: Harness.keyboard
         width: parent.width
     }
 
@@ -76,6 +76,11 @@ Item {
             Harness.focusBox(purpose);
             tryVerify(() => Harness.keyboard.shown);
             Harness.forget();
+        }
+
+        // A piece of the typed-text line.
+        function part(name) {
+            return allItems(view).find(item => item.objectName === name);
         }
 
         function placeOf(item) {
@@ -138,7 +143,8 @@ Item {
             for (const scale of [1.0, 1.5]) {
                 view.Theme.tokens.textScale = scale;
                 const sizes = view.Theme.tokens.sizes;
-                verify(view.implicitHeight <= root.height * 0.4 * scale, view.implicitHeight);
+                // The typed-text line included, at most half the screen at the usual text size.
+                verify(view.implicitHeight <= root.height * 0.5 * scale, view.implicitHeight);
                 for (const key of caps()) {
                     const place = placeOf(key);
                     verify(place.height >= 2 * sizes.textSmall, key.text);
@@ -201,17 +207,58 @@ Item {
             }
         }
 
-        function test_passwordBoxSaysSo() {
+        // A password box shows dots, and none of its text is anywhere on the screen.
+        function test_passwordBoxShowsDots() {
+            open("qwerty", root.purposePassword);
+            Harness.boxSays("abc", "");
+            compare(part("typedDots").count, 3);
+            verify(!part("typedBefore").visible);
+            compare(Harness.keyboard.textBefore, "");
+            mouseClick(cap("x"));
+            compare(part("typedDots").count, 4);
+            verify(!allItems(view).some(item => typeof item.text === "string" && item.text.includes("bcx")));
+            compare(part("typedLine").Accessible.name, "Password, 4 characters");
+            mouseClick(cap("Delete"));
+            compare(part("typedDots").count, 3);
+        }
+
+        // The line is always there, so the keys don't move between boxes.
+        function test_passwordBoxKeepsTheHeight() {
             const window = createTemporaryObject(keyboardWindow, root);
-            const notes = () => allItems(window.contentItem).filter(item => item.text && item.text.startsWith("Password:") && item.visible);
-            compare(notes().length, 0);
             const height = window.height;
             open("qwerty", root.purposePassword);
-            tryVerify(() => notes().length === 1);
-            tryVerify(() => window.height > height);
-            open("qwerty", root.purposeNormal);
-            tryVerify(() => notes().length === 0);
-            tryCompare(window, "height", height);
+            compare(window.height, height);
+        }
+
+        function test_typedLineShowsTheBoxsText() {
+            Harness.boxSays("hello ", "world");
+            compare(part("typedBefore").text, "hello ");
+            compare(part("typedAfter").text, "world");
+            compare(part("typedDots").count, 0);
+            compare(part("typedLine").Accessible.name, "hello world");
+            mouseClick(cap("t"));
+            compare(part("typedBefore").text, "hello t");
+            mouseClick(cap("Delete"));
+            compare(part("typedBefore").text, "hello ");
+            // The cursor sits between the two.
+            const cursor = part("typedCursor");
+            verify(placeOf(cursor).x >= placeOf(part("typedBefore")).x + part("typedBefore").contentWidth - 1);
+            verify(placeOf(cursor).x + cursor.width <= placeOf(part("typedAfter")).x + 1);
+        }
+
+        function test_typedLineWithNothingTyped() {
+            compare(part("typedBefore").text, "");
+            compare(part("typedLine").Accessible.name, "Nothing typed");
+        }
+
+        function test_typedLineKeepsTheCursorInSight() {
+            Harness.boxSays("x".repeat(400), "y".repeat(400));
+            const line = part("typedLine");
+            const cursor = part("typedCursor");
+            verify(placeOf(cursor).x >= placeOf(line).x);
+            verify(placeOf(cursor).x + cursor.width <= placeOf(line).x + line.width);
+            verify(part("typedBefore").truncated);
+            verify(part("typedAfter").truncated);
         }
 
         function test_rowKeepsTheHighlightOnScreen() {

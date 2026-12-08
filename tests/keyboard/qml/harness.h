@@ -57,6 +57,10 @@ public:
         m_link.leaveBox();
         m_link.focusBox(uint32_t(purpose));
     }
+    Q_INVOKABLE void boxSays(const QString &before, const QString &after)
+    {
+        m_link.boxSays(before, after);
+    }
     Q_INVOKABLE void leaveBox()
     {
         m_link.leaveBox();

@@ -47,6 +47,7 @@ qt_add_qml_module(hearth-keyboard-lib
         KeyCap.qml
         KeyboardView.qml
         KeyboardWindow.qml
+        TypedLine.qml
     DEPENDENCIES
         TARGET hearth-controls
         TARGET hearth-theme

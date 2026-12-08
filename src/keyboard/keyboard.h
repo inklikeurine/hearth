@@ -18,13 +18,19 @@ class ShellLink;
 // the box loses focus. Closed by the person, it stays closed until another box
 // takes focus.
 //
-// What's typed goes to the text box and nowhere else. It's never kept or logged.
+// What's typed goes to the text box and nowhere else. It's never logged, and kept
+// only in memory, for the line above the keys, while the box has focus. A password
+// box's text isn't kept at all: only how many characters it has.
 class Keyboard : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("the program makes it")
     Q_PROPERTY(bool shown READ isShown NOTIFY shownChanged)
     Q_PROPERTY(bool sensitive READ isSensitive NOTIFY boxChanged)
+    // The box's text either side of its cursor, and how many characters it holds.
+    Q_PROPERTY(QString textBefore READ textBefore NOTIFY textChanged)
+    Q_PROPERTY(QString textAfter READ textAfter NOTIFY textChanged)
+    Q_PROPERTY(int length READ length NOTIFY textChanged)
     Q_PROPERTY(KeyboardModel *keys READ keys CONSTANT)
     Q_PROPERTY(KeyboardSettings *settings READ settings CONSTANT)
 
@@ -40,6 +46,18 @@ public:
     [[nodiscard]] bool isSensitive() const
     {
         return m_box.content().isSensitive();
+    }
+    [[nodiscard]] QString textBefore() const
+    {
+        return m_box.textBefore();
+    }
+    [[nodiscard]] QString textAfter() const
+    {
+        return m_box.textAfter();
+    }
+    [[nodiscard]] int length() const
+    {
+        return m_box.length();
     }
     [[nodiscard]] KeyboardModel *keys()
     {
@@ -57,6 +75,7 @@ public:
 Q_SIGNALS:
     void shownChanged();
     void boxChanged();
+    void textChanged();
 
 private:
     void follow(TextBox::Change change);

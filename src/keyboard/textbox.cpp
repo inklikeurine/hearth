@@ -38,8 +38,14 @@ void TextBox::deactivate()
 void TextBox::surroundingText(const QByteArray &text, qsizetype cursor, qsizetype anchor)
 {
     const qsizetype end = std::clamp(cursor, qsizetype(0), text.size());
+    const QByteArrayView before = QByteArrayView(text).first(end);
+    const QByteArrayView after = QByteArrayView(text).sliced(end);
     m_pending.surrounding = true;
-    m_pending.sizesBefore = characterSizes(QByteArrayView(text).first(end));
+    m_pending.sizesBefore = characterSizes(before);
+    m_pending.countAfter = int(characterSizes(after).size());
+    // Kept only until "done", when a password box drops it.
+    m_pending.before = QString::fromUtf8(before);
+    m_pending.after = QString::fromUtf8(after);
     m_pending.selection = cursor != anchor;
 }
 
@@ -65,17 +71,24 @@ TextBox::Change TextBox::done()
         m_cursorSeen = false;
         m_content = ContentType();
         m_sizesBefore.clear();
+        m_countAfter = 0;
+        m_before.clear();
+        m_after.clear();
         m_selection = false;
     }
     if (m_active && now.surrounding) {
         m_sentText = true;
         m_sizesBefore = now.sizesBefore;
+        m_countAfter = now.countAfter;
+        m_before = now.before;
+        m_after = now.after;
         m_selection = now.selection;
     }
     if (m_active && now.content) {
         m_sentKind = true;
         m_content = now.type;
     }
+    forgetSecrets();
     // Focus moved inside a Qt window: all that changes is what the box is like.
     const bool anotherKind = m_content.kind() != kindBefore;
     if (isFocused() && (!wasFocused || now.activated || anotherKind)) {
@@ -99,15 +112,31 @@ TextBox::Change TextBox::cursor(bool present)
 void TextBox::typed(const QString &text)
 {
     m_sizesBefore += characterSizes(text.toUtf8());
+    m_before += text;
     m_selection = false;
+    forgetSecrets();
 }
 
 int TextBox::takeBefore()
 {
+    if (!m_before.isEmpty()) {
+        // A character outside the Basic Multilingual Plane is two UTF-16 units.
+        const bool pair = m_before.size() > 1 && m_before.back().isLowSurrogate()
+            && m_before.at(m_before.size() - 2).isHighSurrogate();
+        m_before.chop(pair ? 2 : 1);
+    }
     if (m_sizesBefore.isEmpty()) {
         return 1;
     }
     const int size = m_sizesBefore.back();
     m_sizesBefore.removeLast();
     return size;
+}
+
+void TextBox::forgetSecrets()
+{
+    if (m_content.isSensitive()) {
+        m_before.clear();
+        m_after.clear();
+    }
 }

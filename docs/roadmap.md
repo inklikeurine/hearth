@@ -105,7 +105,7 @@ What's built is in [status](status.md). Left, by component:
 - **Overlays:** the screensaver hears apps that ask over D-Bus (`org.freedesktop.ScreenSaver`, or the desktop portal's Inhibit), agreed, not built ([compositor and shell](learnings/compositor-and-shell.md#keeping-the-screensaver-off-over-a-film)). "No internet" needs the DNS filter, so it moves to the OS image milestone.
 - **Key handling:** other air mice and infrared remotes, untested.
 - **System menu:** the API's format and limits, waiting on the lead; a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
-- **On-screen keyboard:** the typed-text line above the keys, with dots for passwords; word suggestions, kept per profile, with an off switch (ranking waits on the lead); the gamepad wheel beyond its stub (words are cut off at 150% text size).
+- **On-screen keyboard:** word suggestions, kept per profile, with an off switch (ranking waits on the lead); the gamepad wheel beyond its stub (words are cut off at 150% text size).
 - **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
 - **Notifications:** the look is still to design.
 - **Failure screens:** the wiki pages, and error history in Settings.

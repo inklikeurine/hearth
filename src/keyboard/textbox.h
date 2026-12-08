@@ -23,8 +23,10 @@
 // its text is enough, and its kind is enough only when the compositor says
 // nothing about cursors.
 //
-// The box's text is never kept, only how many bytes each character before the
-// cursor takes, so Backspace can ask for exactly one of them.
+// The box's text is kept in memory while it has focus, for the line above the
+// keys, and dropped when focus goes. A password box's text is never kept: only
+// how many characters it has. For each character before the cursor, how many
+// bytes it takes is kept too, so Backspace can ask for exactly one of them.
 class TextBox {
 public:
     enum class Change {
@@ -64,6 +66,22 @@ public:
         return m_selection;
     }
 
+    // The text either side of the cursor: empty in a password box, and empty
+    // until the app or the keyboard says otherwise.
+    [[nodiscard]] QString textBefore() const
+    {
+        return m_before;
+    }
+    [[nodiscard]] QString textAfter() const
+    {
+        return m_after;
+    }
+    // How many characters the box holds, as far as is known.
+    [[nodiscard]] int length() const
+    {
+        return int(m_sizesBefore.size()) + m_countAfter;
+    }
+
     // The keyboard typed this, or deleted one character: the app's own word on
     // it can come later than the next key.
     void typed(const QString &text);
@@ -82,7 +100,13 @@ private:
     bool m_cursorSeen = false;
     ContentType m_content;
     QList<quint8> m_sizesBefore;
+    int m_countAfter = 0;
+    QString m_before;
+    QString m_after;
     bool m_selection = false;
+
+    // Drops the text itself if the box is a password box.
+    void forgetSecrets();
 
     struct Pending {
         bool activated = false;
@@ -91,6 +115,9 @@ private:
         bool content = false;
         ContentType type;
         QList<quint8> sizesBefore;
+        int countAfter = 0;
+        QString before;
+        QString after;
         bool selection = false;
     } m_pending;
 };

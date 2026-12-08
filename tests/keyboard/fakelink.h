@@ -46,6 +46,14 @@ public:
         Q_EMIT done();
         Q_EMIT cursorChanged(true);
     }
+    // The app sends its text, with the cursor between the two parts.
+    void boxSays(const QString &before, const QString &after)
+    {
+        const QByteArray text = (before + after).toUtf8();
+        const qsizetype cursor = before.toUtf8().size();
+        Q_EMIT surroundingText(text, cursor, cursor);
+        Q_EMIT done();
+    }
     void leaveBox()
     {
         Q_EMIT deactivated();

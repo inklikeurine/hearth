@@ -213,6 +213,80 @@ private Q_SLOTS:
         QCOMPARE(box.takeBefore(), 1);
     }
 
+    void showsTheAppsTextAndWhatsTyped()
+    {
+        TextBox box;
+        focusBox(box);
+        // The cursor counts bytes: "é" takes two.
+        box.surroundingText(u"héllo world"_s.toUtf8(), 6, 6);
+        QCOMPARE(box.done(), Change::None);
+        QCOMPARE(box.textBefore(), u"héllo"_s);
+        QCOMPARE(box.textAfter(), u" world"_s);
+        QCOMPARE(box.length(), 11);
+        box.typed(u"!😀"_s);
+        QCOMPARE(box.textBefore(), u"héllo!😀"_s);
+        QCOMPARE(box.length(), 13);
+        QCOMPARE(box.takeBefore(), 4);
+        QCOMPARE(box.textBefore(), u"héllo!"_s);
+        QCOMPARE(box.takeBefore(), 1);
+        QCOMPARE(box.textBefore(), u"héllo"_s);
+        QCOMPARE(box.length(), 11);
+    }
+
+    void startsEmptyWhenTheAppSaysNothing()
+    {
+        TextBox box;
+        focusBox(box);
+        QCOMPARE(box.textBefore(), QString());
+        box.typed(u"ab"_s);
+        QCOMPARE(box.textBefore(), u"ab"_s);
+        QCOMPARE(box.textAfter(), QString());
+        QCOMPARE(box.length(), 2);
+    }
+
+    void forgetsTheTextWhenTheBoxGoes()
+    {
+        TextBox box;
+        focusBox(box);
+        box.surroundingText("abc", 1, 1);
+        QCOMPARE(box.done(), Change::None);
+        box.deactivate();
+        QCOMPARE(box.done(), Change::Unfocused);
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.textAfter(), QString());
+        QCOMPARE(box.length(), 0);
+        focusBox(box);
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.length(), 0);
+    }
+
+    void keepsOnlyAPasswordsLength()
+    {
+        TextBox box;
+        focusBox(box, password);
+        box.surroundingText("secret", 3, 3);
+        QCOMPARE(box.done(), Change::None);
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.textAfter(), QString());
+        QCOMPARE(box.length(), 6);
+        box.typed(u"x"_s);
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.length(), 7);
+        QCOMPARE(box.takeBefore(), 1);
+        QCOMPARE(box.length(), 6);
+    }
+
+    void aPasswordSaidInTheSameBreathKeepsNoText()
+    {
+        TextBox box;
+        box.activate();
+        box.surroundingText("secret", 6, 6);
+        box.contentType(0, password);
+        QCOMPARE(box.done(), Change::Focused);
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.length(), 6);
+    }
+
     void keepsToTheAppsWord()
     {
         TextBox box;

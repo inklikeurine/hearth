@@ -69,8 +69,7 @@ Window {
         id: view
 
         height: parent.height
-        keys: window.keyboard.keys
-        note: window.keyboard.sensitive ? KI18n.i18n("Password: what you type stays hidden and isn't remembered.") : ""
+        keyboard: window.keyboard
         width: parent.width
     }
 

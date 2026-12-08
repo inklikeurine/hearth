@@ -24,7 +24,10 @@ Keyboard::Keyboard(
         });
     connect(link, &CompositorLink::contentType, this,
         [this](uint32_t hints, uint32_t purpose) { m_box.contentType(hints, purpose); });
-    connect(link, &CompositorLink::done, this, [this] { follow(m_box.done()); });
+    connect(link, &CompositorLink::done, this, [this] {
+        follow(m_box.done());
+        Q_EMIT textChanged();
+    });
     connect(link, &CompositorLink::cursorChanged, this,
         [this](bool present) { follow(m_box.cursor(present)); });
     connect(link, &CompositorLink::keyPressed, this, &Keyboard::press);
@@ -36,6 +39,7 @@ Keyboard::Keyboard(
     connect(&m_rules, &KeyRules::typedThrough, this, [this](const QString &text) {
         if (m_box.isFocused()) {
             m_box.typed(text);
+            Q_EMIT textChanged();
         }
     });
     connect(&m_rules, &KeyRules::backspace, this, &Keyboard::backspace);
@@ -129,6 +133,7 @@ void Keyboard::type(const QString &text)
     if (m_box.isFocused()) {
         m_link->type(text);
         m_box.typed(text);
+        Q_EMIT textChanged();
     }
 }
 
@@ -141,6 +146,8 @@ void Keyboard::backspace()
         // Terminals can't delete what they've shown. This is what their own
         // Backspace sends to the program in them.
         m_link->type(u"\x7f"_s);
+        m_box.takeBefore();
+        Q_EMIT textChanged();
         return;
     }
     if (m_box.hasSelection()) {
@@ -149,6 +156,7 @@ void Keyboard::backspace()
         type(u" "_s);
     }
     m_link->deleteBefore(m_box.takeBefore());
+    Q_EMIT textChanged();
 }
 
 void Keyboard::press(const GrabbedKey &key)

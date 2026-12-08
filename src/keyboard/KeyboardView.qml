@@ -6,7 +6,7 @@ import Hearth.Controls
 import Hearth.Keyboard
 import Hearth.Theme
 
-// The keys, in a strip as wide as the screen.
+// The keys, in a strip as wide as the screen, under a line with what the box holds.
 Item {
     id: view
 
@@ -16,9 +16,8 @@ Item {
     readonly property real cellWidth: (width - 2 * Theme.tokens.sizes.safeSide + spacing) / keys.visibleWidth
     // The keys' own width. A row of keys can be wider than the screen.
     readonly property real keysWidth: keys.size.width * cellWidth - spacing
-    required property KeyboardModel keys
-    // A line of text over the keys, or nothing.
-    property string note: ""
+    required property Keyboard keyboard
+    readonly property KeyboardModel keys: keyboard.keys
     // Room for the ring around the highlighted key.
     readonly property real spacing: Math.max(Theme.tokens.sizes.gap / 2, 2 * Theme.tokens.sizes.focusRing)
 
@@ -43,7 +42,7 @@ Item {
         }
     }
 
-    implicitHeight: noteArea.height + Theme.tokens.sizes.gap + keys.size.height * cellHeight - spacing + Theme.tokens.sizes.safeVertical
+    implicitHeight: allKeys.y + keys.size.height * cellHeight - spacing + Theme.tokens.sizes.safeVertical
 
     Connections {
         function onModelAboutToBeReset() {
@@ -65,25 +64,16 @@ Item {
         }
     }
 
-    Item {
-        id: noteArea
+    TypedLine {
+        id: typedLine
 
         anchors.left: parent.left
         anchors.leftMargin: Theme.tokens.sizes.safeSide
         anchors.right: parent.right
         anchors.rightMargin: Theme.tokens.sizes.safeSide
-        height: visible ? noteLabel.implicitHeight + Theme.tokens.sizes.gap : 0
-        visible: view.note !== ""
-
-        Label {
-            id: noteLabel
-
-            anchors.bottom: parent.bottom
-            color: Theme.tokens.colors.textDim
-            font.pixelSize: Theme.tokens.sizes.textSmall
-            text: view.note
-            width: parent.width
-        }
+        height: implicitHeight
+        keyboard: view.keyboard
+        y: Theme.tokens.sizes.gap
     }
 
     Item {
@@ -100,7 +90,7 @@ Item {
             const centred = view.width / 2 - view.keys.currentX * view.cellWidth;
             return Math.min(Math.max(centred, left), Theme.tokens.sizes.safeSide);
         }
-        y: noteArea.height + Theme.tokens.sizes.gap
+        y: typedLine.y + typedLine.height + Theme.tokens.sizes.gap
 
         Behavior on x {
             enabled: !view.Theme.tokens.reducedMotion && !view.changingKeys

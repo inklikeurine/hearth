@@ -74,21 +74,6 @@ RULES FOR YOUR ANSWER
 
 New prompts go here, written for a fresh chat with the context block above.
 
-### Keyboard: its own copy of the text field (2026-11-26)
-
-```
-Hearth's on-screen keyboard talks to labwc through input-method-unstable-v2; apps use text-input-unstable-v3. The keyboard panel can cover the app's own text field, and the lead wants the text being typed shown inside the keyboard panel.
-
-Research, with primary sources (protocol XML, toolkit source, official platform docs), tagging each claim [C] [S] [M]:
-1. Which messages in text-input v3 and input-method v2 carry the field's current text (surrounding text), the cursor's screen position (cursor rectangle) and the field type (password, number, email)? Link the XML.
-2. Do Firefox on Wayland (GTK3 input method), GTK4, Qt 6 and SDL3 (Moonlight) send surrounding text, cursor rectangle and content type? Link source lines; say what's missing.
-3. Does labwc (or wlroots) pass surrounding text and cursor rectangle from text-input v3 to the input-method v2 client? Link source.
-4. Do tvOS, Android TV (Gboard for TV) and Fire TV keyboards show their own copy of the field? Official docs only.
-5. Options for Hearth (always copy / copy only when covered / move the keyboard away from the field / none) and what each needs from 1-3. Passwords: dots, or nothing?
-
-Out of scope: layouts, word suggestions, X11. Save a summary: facts confirmed, unconfirmed, open questions, conflicts with labwc, local-only, no Chromium/Electron. Under 500 words.
-```
-
 ### Settings: the system interfaces behind the box-wide pages (2026-12-02)
 
 ```

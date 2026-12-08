@@ -24,6 +24,19 @@ The Wayland protocols an on-screen keyboard uses, which apps speak them, keyboar
 
 v3 is the one all four speak. Firefox doesn't pass a page's `inputmode="none"` on through text-input v3 [T]. Qt apps switch text input on with no text box focused [T].
 
+### Which apps send the box's text
+text-input v3's `set_surrounding_text` carries the box's text with the cursor and selection, counted in UTF-8 bytes; labwc 0.20.2 passes it to the keyboard as input-method v2's `surrounding_text` [C] ([text-input v3](https://wayland.app/protocols/text-input-unstable-v3), [input-method v2](https://wayland.app/protocols/input-method-unstable-v2)). Watched in the session test with `WAYLAND_DEBUG` [T]:
+
+| App | Sends its text |
+|---|---|
+| GTK4 | On every change |
+| Firefox | Always |
+| Hearth's own Qt boxes | On every key |
+| Qt test app | Only when the box takes focus |
+| SDL3 | Never |
+
+So the line above the keys shows exactly what an app sends, and adds what the on-screen keyboard types at once, before the app's word arrives. In SDL apps it shows only what the on-screen keyboard typed since the box took focus: letters from a real keyboard don't show.
+
 ### Keyboards to borrow from [C]
 
 | Keyboard | Licence | What it offers | Limits |
