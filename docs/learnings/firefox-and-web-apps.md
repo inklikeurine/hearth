@@ -82,7 +82,7 @@ Prefs are in [all.js](https://raw.githubusercontent.com/mozilla-firefox/firefox/
 
 The biggest savings come from running fewer processes; with one site open, site isolation costs little, and turning it off weakens protection against Spectre-type attacks. No published measurement of one YouTube tab's RAM was found.
 
-Claude's proposal for the lighter-Firefox review (parked to near 1.0.0): measure one YouTube web app on a 4 GB box before and after, starting from site isolation on, spare-process prelaunch off and one process per site (`dom.ipc.processCount.webIsolated = 1`). Also to weigh: unneeded features off (Pocket, sync, studies, PDF viewer, spell check), faster start and close, how long a closed web app stays warm, and whether each web app needs uBlock Origin when AdGuard Home already blocks ad domains for the whole box.
+Claude's proposal for the lighter-Firefox review (parked to near 1.0.0): measure one YouTube web app with 4 GB (the OptiPlex limited with `mem=4G`) before and after, starting from site isolation on, spare-process prelaunch off and one process per site (`dom.ipc.processCount.webIsolated = 1`). Also to weigh: unneeded features off (Pocket, sync, studies, PDF viewer, spell check), faster start and close, how long a closed web app stays warm, and whether each web app needs uBlock Origin when AdGuard Home already blocks ad domains for the whole box.
 
 ### Language [C unless marked]
 - `intl.locale.requested` sets Firefox's interface language, only from installed language packs; `""` follows the system ([locale docs](https://firefox-source-docs.mozilla.org/intl/locale.html)). `intl.accept_languages` (the `Accept-Language` header) follows the interface language unless set.

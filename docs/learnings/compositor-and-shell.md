@@ -65,4 +65,4 @@ All 53 interfaces also include fractional scale, viewporter, presentation time, 
 - How the shell is built: [shell.md](../shell.md).
 
 ## Still to test
-On real hardware: labwc drawing straight to the screen with its default renderer on floor graphics, and with the Vulkan renderer on a screen; RAM with a screen connected and with one web app playing; an overlay over playing video dropping no frames; TV colour range; HDR with the Vulkan renderer. Whether Orca can read apps on labwc without key grabs.
+On real hardware: labwc drawing straight to the screen with its default renderer on floor graphics, and with the Vulkan renderer on a screen; RAM with a screen connected and with one web app playing, on the OptiPlex normally and limited to 4 GB (`mem=4G`); an overlay over playing video dropping no frames; TV colour range. Not now (the lead, 2026-12-07): HDR with the Vulkan renderer. Whether Orca can read apps on labwc without key grabs.

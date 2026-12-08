@@ -110,4 +110,4 @@ The lead dislikes:
 - Accessibility: [Heavy accessibility in 2.0.0](../decisions/0019-heavy-accessibility-in-2-0.md).
 
 ## Still to test
-On a real TV from a sofa: text sizes, safe margins, colour range on each graphics maker, UI white in HDR. Open choices: [questions and tasks](../questions-and-tasks.md) (TV colour range, app tile art, volume overlay).
+On a real TV from a sofa: text sizes, safe margins, colour range on each graphics maker. Not now (the lead, 2026-12-07): UI white in HDR. Open choices: [questions and tasks](../questions-and-tasks.md) (TV colour range, app tile art, volume overlay).

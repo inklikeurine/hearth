@@ -109,7 +109,7 @@ Out of scope: KDE's Qt wrappers, the Display, Sound and Updates pages, anything 
 
 ## Spikes to add
 
-The software spikes ran in a VM on 2026-11-24 ([OS image](learnings/os-image.md)). Left for a VM: signed updates, SELinux enforcing, rebuilding the codec add-on after an update. Left for real hardware: labwc's Vulkan renderer and HDR, video decode, TV colour range, sound, sleep and wake, RAM on a 4 GB box, overlays over video, driver add-ons.
+The software spikes ran in a VM on 2026-11-24 ([OS image](learnings/os-image.md)). Left for a VM: signed updates, SELinux enforcing, rebuilding the codec add-on after an update. Left for real hardware: labwc's Vulkan renderer on a screen, video decode on the ThinkCentre, TV colour range, sound, RAM, measured on the OptiPlex both normally and limited to 4 GB with the kernel setting `mem=4G`, which makes it behave like a 4 GB box (the lead, 2026-12-07), overlays over video, driver add-ons. Not now (the lead, 2026-12-07): HDR, and waking from the remote.
 
 For 2.0.0: the niri spike, in the [roadmap](roadmap.md)'s 2.0.0 milestone ([niri before 2.0.0](decisions/0020-niri-before-2-0.md)).
 
@@ -133,7 +133,7 @@ Plain language, under 400 words. No praise, no filler.
 |---|---|---|
 | Settle the conflicts and answer the open questions above, a few at a time: agree / disagree / discuss | Turns proposals into decisions and unblocks the roadmap grid | Ongoing |
 | Create the roadmap's milestones and labels on GitHub, once the roadmap is agreed (Claude has no tool for either in this session) | Then Claude files each milestone's tasks as issues | 15 min |
-| Get a real potato test box: an old 4 GB laptop or mini-PC with 7th-gen Intel or a Raven Ridge AMD APU. | The floor needs a test machine; the OptiPlex is above it | Cheap or free |
+| Get a real potato test box: an old laptop or mini-PC with 7th-gen Intel or a Raven Ridge AMD APU. | Processor and graphics speed at the floor: the OptiPlex's are newer. Memory doesn't need it: the OptiPlex limited to 4 GB (`mem=4G`) stands in (the lead, 2026-12-07) | Cheap or free |
 | Get a USB infrared receiver (the WeChip air mouse is already in hand) | Default key-map testing | About $15 |
 | When the bridge is ready to sign: an addons.mozilla.org developer account and API keys | Unlisted signing needs them | 15 min |
 | Paste the summary prompt (above) into the threat-model chat and bring the reply back | It's the only earlier chat not yet in the repo | 10 min |

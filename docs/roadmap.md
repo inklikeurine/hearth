@@ -135,7 +135,7 @@ Flag for the lead: this is where web-app integration starts to matter, and the l
 
 ### 7. Alpha
 
-Done when: a week in a real living room with no keyboard, no SSH and no lost viewing; the RAM budget holds on a 4 GB box; every error code leads to a help page; testers have a guide and a way to report problems.
+Done when: a week in a real living room with no keyboard, no SSH and no lost viewing; the RAM budget holds with 4 GB (the OptiPlex limited with `mem=4G` counts); every error code leads to a help page; testers have a guide and a way to report problems.
 
 ### 8. 1.0.0
 

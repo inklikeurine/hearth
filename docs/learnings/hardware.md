@@ -111,7 +111,7 @@ Untagged cells come from bifrost's records [B]; [T] cells were checked on the Op
 The OptiPlex with no Wi-Fi card is a ready test of optional hardware never being assumed. The ThinkCentre sits at the floor in CPU and graphics; only its RAM is above it.
 
 ### RAM on a 4 GB box [M, estimates]
-System, services and DNS filter 300–400 MB; compositor 80–150 MB; shell 150–250 MB; one Firefox web app 600 MB–1.2 GB (YouTube the worst); native video playback 150–300 MB. Measure on real hardware.
+System, services and DNS filter 300–400 MB; compositor 80–150 MB; shell 150–250 MB; one Firefox web app 600 MB–1.2 GB (YouTube the worst); native video playback 150–300 MB. Measured on the OptiPlex: normally, and limited to 4 GB with the kernel setting `mem=4G`, which also shows what the system and Firefox do when memory runs short (the lead, 2026-12-07).
 
 Measured on the OptiPlex, idle on the home screen with no screen connected (so no screen-sized buffers yet), the `--dev` session [T, PSS, 2026-12-05]: labwc 51 MB, shell 118 MB, on-screen keyboard 44 MB. The whole box, Fedora 45 minimal included, had about 1 GB in use.
 
@@ -143,4 +143,4 @@ Measured on the OptiPlex, idle on the home screen with no screen connected (so n
 - Sound to the TV first: [design doc, Settings app](../design.md#settings-app).
 
 ## Still to test
-On real hardware: whether modules for hardware found at boot load before the extension is merged; whether NVIDIA's driver loads more modules later; whether cheap boxes' firmware lets the owner enrol a db key with Secure Boot off; the installer with CSM on and off on Kaby Lake and Raven Ridge boards; Firefox Flatpak hardware decode on Intel and NVIDIA; the old A/B slot's extension surviving a rollback; whether Fedora 45's systemd matches `IMAGE_VERSION` and mkosi writes it; sound staying on the TV when the screen sleeps; waking from each remote, and update timers catching up after a wake; hardware video decode on the ThinkCentre, including AMD chips the sources didn't cover; what YouTube, Twitch and Dropout actually send. Open rows: [questions and tasks](../questions-and-tasks.md).
+On real hardware: whether modules for hardware found at boot load before the extension is merged; whether NVIDIA's driver loads more modules later; whether cheap boxes' firmware lets the owner enrol a db key with Secure Boot off; the installer with CSM on and off on Kaby Lake and Raven Ridge boards; Firefox Flatpak hardware decode on Intel and NVIDIA; the old A/B slot's extension surviving a rollback; whether Fedora 45's systemd matches `IMAGE_VERSION` and mkosi writes it; sound staying on the TV when the screen sleeps; update timers catching up after a wake; not now (the lead, 2026-12-07): waking from each remote; hardware video decode on the ThinkCentre, including AMD chips the sources didn't cover; what YouTube, Twitch and Dropout actually send. Open rows: [questions and tasks](../questions-and-tasks.md).
