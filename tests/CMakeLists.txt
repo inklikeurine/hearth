@@ -78,7 +78,8 @@ target_link_libraries(tst_qml PRIVATE
     Qt6::Quick
     Qt6::QuickTest
 )
-add_test(NAME qml COMMAND tst_qml)
+# In a labwc with no screen (see the script for why).
+add_test(NAME qml COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/qml/in-labwc.sh $<TARGET_FILE:tst_qml>)
 
 # No screen needed, and never the developer's own settings or apps.
 set(test_environment
@@ -89,7 +90,8 @@ set(test_environment
 )
 set_tests_properties(version theme apps launcher switcher keys commands failures system menuapi buttons heldkeys PROPERTIES ENVIRONMENT "${test_environment}")
 # OpenGL (Mesa's software renderer when there's no GPU), not Qt's own software
-# renderer, which can't draw shader effects such as the panels' blur.
+# renderer, which can't draw shader effects such as the panels' blur. The script
+# switches the platform from offscreen to Wayland.
 set_tests_properties(qml PROPERTIES ENVIRONMENT
     "${test_environment};QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl")
 

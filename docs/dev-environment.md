@@ -64,7 +64,7 @@ Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-meth
 
 Speed: a build from scratch takes about 2 minutes (10 jobs); the drive is a hard disk, so first starts are slow.
 
-The tests on the box (2026-12-05): the session suite passes (153 checks); `qml` aborts before its first test, because Qt's `offscreen` platform gets OpenGL only through an X display, and the box has none. In `hearth-f45` the same test aborts too once `DISPLAY` is unset: it passes there only because the container borrows the desktop's display. Run inside a headless labwc instead (`QT_QPA_PLATFORM=wayland`), it gets 44 tests in with none failing, then crashes in `test_windowOpens` (`tests/qml/tst_main.qml`), with both the OpenGL and the software renderer. Every other test passes.
+The tests on the box: all 21 pass (2026-12-07).
 
 ## Building and checking
 
@@ -76,7 +76,7 @@ The doc check, `tools/dev/check-docs`, checks that every link between repo files
 
 `tools/dev/check --quick` is for while you work: clang-tidy reads only the C++ files changed since the last commit, plus those that include a changed header. A change that breaks an unchanged file through a header elsewhere shows up only in the full check.
 
-Both use 6 of the 12 cores at low priority, so the desktop stays usable, and build with ccache and mold. Times on 2026-11-25, nothing changed: full check about 2 min 45 s (6 min before: clang-tidy went from 275 s on one core to about 50 s on six), quick check about 90 s, nearly all of it tests. The QML tests draw with OpenGL (Mesa's software renderer, so no graphics card is needed), because Qt's own software renderer can't draw the panels' blur. The session test keeps Qt's software renderer, so its pictures show panels solid. A build from scratch takes about 15 s once ccache holds the files; the first build after a change to the compiler settings takes about 2 minutes.
+Both use 6 of the 12 cores at low priority, so the desktop stays usable, and build with ccache and mold. Times on 2026-11-25, nothing changed: full check about 2 min 45 s (6 min before: clang-tidy went from 275 s on one core to about 50 s on six), quick check about 90 s, nearly all of it tests. The QML tests draw with OpenGL (Mesa's software renderer, so no graphics card is needed), because Qt's own software renderer can't draw the panels' blur. They run inside a labwc with no screen (`tests/qml/in-labwc.sh`): Qt's `offscreen` platform gets OpenGL only through an X display, so without a desktop to borrow they couldn't draw. The session test keeps Qt's software renderer, so its pictures show panels solid. A build from scratch takes about 15 s once ccache holds the files; the first build after a change to the compiler settings takes about 2 minutes.
 
 `build/tests/gallery/hearth-gallery` (in the box) shows every control in a window; add `high-contrast` for that theme. `build/src/shell/hearth-shell` is the shell itself: the home screen in a window, reading its settings from the box's `~/.config/hearth/shell.ini`.
 

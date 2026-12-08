@@ -50,6 +50,7 @@ class ToplevelManager : public QWaylandClientExtensionTemplate<ToplevelManager>,
 
 public:
     ToplevelManager();
+    ~ToplevelManager() override;
 
     [[nodiscard]] const QList<Toplevel *> &toplevels() const
     {

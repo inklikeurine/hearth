@@ -70,6 +70,16 @@ ToplevelManager::ToplevelManager()
     initialize();
 }
 
+ToplevelManager::~ToplevelManager()
+{
+    // Otherwise labwc goes on announcing new windows to this deleted object,
+    // and the next one crashes the program.
+    if (isInitialized()) {
+        stop();
+        wl_proxy_destroy(reinterpret_cast<wl_proxy *>(object()));
+    }
+}
+
 Toplevel *ToplevelManager::find(int id) const
 {
     const auto found = std::find_if(m_toplevels.begin(), m_toplevels.end(),
