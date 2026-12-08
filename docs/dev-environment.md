@@ -93,7 +93,7 @@ The lead's calls (2026-11-25) for development builds of the OS image:
 - Development VMs start with `mkosi vm`, which shares `build/` into the VM (`RuntimeTrees=`), so shell changes run without rebuilding the image.
 - Image builds and VMs stay at 4 cores and the lowest CPU and disk priority, so the desktop stays usable.
 
-`tools/dev/image build VERSION`, inside the dev box, builds the image from `src/image` into `build/image/out`, compiling Hearth inside the build. `tools/dev/image vm` starts it with `mkosi vm`, which needs qemu in the dev box; the box doesn't have it yet. Not built yet: the recipe has only been read by mkosi (`mkosi summary`).
+`tools/dev/image build VERSION`, inside the dev box, builds the image from `src/image` into `build/image/out`, compiling Hearth inside the build. `tools/dev/image vm` starts the last build with `mkosi vm`. Not built yet: the recipe has only been read by mkosi (`mkosi summary`).
 
 ## Repo guards
 
