@@ -385,7 +385,7 @@ Decided: recovery mode, yes.
 
 ### Network and permission rules
 
-Waiting on the lead (what listens, Claude's proposal): The firewall that keeps home-network services on the home network, polkit rules for privileged actions, mDNS on, home network only; SSH off, keys only; the DNS filter on this box only (sharing it with the home network is opt-in); Bluetooth discoverable only while the pairing page is open.
+Agreed (the lead, 2026-12-07), from Claude's proposal: a firewall that keeps home-network services on the home network; polkit rules for privileged actions; mDNS on, home network only; SSH off unless Developer mode turns it on, keys only; the DNS filter for this box only (sharing it with the home network is opt-in); Bluetooth discoverable only while the pairing page is open.
 
 ### CI
 

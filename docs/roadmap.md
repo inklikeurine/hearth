@@ -63,7 +63,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | OS image | Boot and updates | | | done, with the Updates page | | | | | | | | — |
 | OS image | Installer | | | done | | | | | | | | — |
 | OS image | Recovery and diagnostics | | | done | | | | | | | | — |
-| OS image | Network and permission rules | | | done | + group rules | | | | | | | What listens |
+| OS image | Network and permission rules | | | done | + group rules | | | | | | | — |
 | OS image | CI | | | done | | | | | | | | — |
 | OS image | Publishing | | | done (unsigned) | | | | | | + signing | | — |
 | Profiles | Login screen | | | stub (one user, logged in automatically) | done | | | | | | | — |
@@ -121,7 +121,7 @@ Tasks (Claude's proposal; the lead said go, 2026-12-07), in the [GitHub mileston
 4. [Good-boot check and rollback](https://github.com/inklikeurine/hearth/issues/6)
 5. [Installer](https://github.com/inklikeurine/hearth/issues/7)
 6. [Recovery menu and diagnostics](https://github.com/inklikeurine/hearth/issues/8)
-7. [Network and permission rules](https://github.com/inklikeurine/hearth/issues/9): blocked by what listens
+7. [Network and permission rules](https://github.com/inklikeurine/hearth/issues/9)
 8. [Settings pages](https://github.com/inklikeurine/hearth/issues/10): Updates, Network, Time and language, Reset, Developer mode
 9. [Stubs for later parts](https://github.com/inklikeurine/hearth/issues/11): Firefox, the DNS filter, one user, "No internet"
 10. [CI](https://github.com/inklikeurine/hearth/issues/12)
