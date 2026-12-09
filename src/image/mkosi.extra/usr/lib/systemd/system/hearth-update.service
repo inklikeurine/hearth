@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Unit]
+# Not while installing from the stick.
+ConditionKernelCommandLine=!hearth.installer
 Description=Install Hearth's newest version into the other slot
 Documentation=file:/usr/lib/hearth/update
 Wants=network-online.target

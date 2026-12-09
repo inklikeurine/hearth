@@ -3,7 +3,7 @@
 #
 # Keeps a copy of /etc in /usr: on first boot the data partition is made and
 # /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf). Fills in
-# where updates come from.
+# where updates come from, and names the system Hearth.
 
 set -euo pipefail
 
@@ -12,3 +12,6 @@ cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
 
 # Where updates come from.
 sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.transfer
+
+# The boot menu and the installer show this name.
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Hearth"/' "$BUILDROOT/usr/lib/os-release"

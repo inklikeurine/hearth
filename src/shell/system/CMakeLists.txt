@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-find_package(Qt6 6.11 REQUIRED COMPONENTS DBus)
+find_package(Qt6 6.11 REQUIRED COMPONENTS DBus Network)
 
 qt_add_library(hearth-system STATIC)
 qt_add_qml_module(hearth-system
@@ -11,6 +11,8 @@ qt_add_qml_module(hearth-system
         buses.h
         idlewatcher.cpp
         idlewatcher.h
+        installer.cpp
+        installer.h
         mediaplayers.cpp
         mediaplayers.h
         networkstate.cpp
@@ -28,4 +30,4 @@ qt_add_qml_module(hearth-system
 )
 target_compile_definitions(hearth-system PRIVATE HEARTH_VERSION="${PROJECT_VERSION}")
 target_include_directories(hearth-system PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(hearth-system PUBLIC Qt6::DBus Qt6::Quick)
+target_link_libraries(hearth-system PUBLIC Qt6::DBus Qt6::Network Qt6::Quick)

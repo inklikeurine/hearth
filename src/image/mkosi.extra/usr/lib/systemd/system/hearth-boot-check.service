@@ -3,6 +3,8 @@
 # version on trial restarts, and after three tries systemd-boot goes back to the
 # version before it.
 [Unit]
+# Not while installing from the stick.
+ConditionKernelCommandLine=!hearth.installer
 Description=Wait for Hearth's home screen before marking the boot good
 Documentation=file:/usr/lib/hearth/update
 Before=boot-complete.target

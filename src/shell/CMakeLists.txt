@@ -7,6 +7,7 @@ qt_add_qml_module(hearth-shell-lib
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Hearth/Shell
     QML_FILES
         HomeScreen.qml
+        Installer.qml
         Main.qml
         SessionFailure.qml
     DEPENDENCIES

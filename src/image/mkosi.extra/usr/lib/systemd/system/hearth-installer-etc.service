@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Running from memory, /etc starts empty: the image's copy goes in first, and
+# only here the rule that lets the install page use the installer.
+[Unit]
+Description=Set up /etc for the installer
+DefaultDependencies=no
+ConditionKernelCommandLine=hearth.installer
+Before=sysinit.target systemd-sysusers.service systemd-tmpfiles-setup.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cp -a --update=none /usr/share/factory/etc/. /etc/
+ExecStart=/usr/bin/install -D -m 0644 /usr/share/hearth/installer/50-hearth-installer.rules /etc/polkit-1/rules.d/50-hearth-installer.rules
+
+[Install]
+WantedBy=sysinit.target

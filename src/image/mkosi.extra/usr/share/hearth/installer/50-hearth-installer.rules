@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copied into /etc only when the box runs the installer: the install page,
+// as the built-in user, may list drives and install without a password.
+polkit.addRule(function (action, subject) {
+    if ((action.id == "io.systemd.sysinstall.ListCandidateDevices" ||
+         action.id == "io.systemd.sysinstall.Run") && subject.user == "hearth") {
+        return polkit.Result.YES;
+    }
+});

@@ -8,4 +8,6 @@ disable sshd.service
 # Updates and the good-boot check.
 enable hearth-update.timer
 enable hearth-boot-check.service
-enable hearth-rollback-check.service
+enable hearth-after-boot.service
+# Only acts when booted to install.
+enable hearth-installer-etc.service

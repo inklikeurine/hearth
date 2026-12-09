@@ -36,6 +36,10 @@ constexpr std::array failures {
     Failure { "HEARTH-APP-003", kli18n("%1 stopped working and had to close."),
         kli18n("Hearth and your other apps still work."),
         kli18n("Open it again. If it keeps happening, restart the box.") },
+    Failure { "HEARTH-INSTALL-001", kli18n("Hearth couldn't be installed."),
+        kli18n("The USB stick still works, so you can try again."),
+        kli18n(
+            "Try again. If it keeps happening, try another drive, or write the USB stick again.") },
     Failure { "HEARTH-POWER-001", kli18n("The box couldn't do that."),
         kli18n("It's still on, and everything else works."),
         kli18n("Try again. If it still can't, unplug it, wait ten seconds and plug it back in.") },

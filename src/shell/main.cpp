@@ -38,6 +38,16 @@ int main(int argc, char *argv[])
         return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
     }
 
+    // Started from the USB stick to install: the install page, not the home screen.
+    if (QFile cmdline(QStringLiteral("/proc/cmdline")); cmdline.open(QIODevice::ReadOnly)
+        && QString::fromUtf8(cmdline.readAll())
+            .split(u' ', Qt::SkipEmptyParts)
+            .contains(QStringLiteral("hearth.installer"))) {
+        QGuiApplication::setDesktopFileName(QStringLiteral("hearth-installer"));
+        engine.loadFromModule("Hearth.Shell", "Installer");
+        return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
+    }
+
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     // hearth-session starts it with --session; without, it's a window on a desktop.
     engine.setInitialProperties({ { QStringLiteral("inSession"),

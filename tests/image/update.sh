@@ -79,6 +79,26 @@ touch "$work/root/boot/EFI/Linux/hearth_0.1.0+0-3.efi" "$work/root/boot/EFI/Linu
 helper after-boot
 check "an older version, or one with tries left, isn't a rollback" missing var/lib/hearth/bad-versions
 
+echo "== tidy-install"
+box 0.1.0 ""
+mkdir -p "$work/root/boot/hearth" "$work/root/boot/loader/entries"
+touch "$work/root/boot/hearth/hearth_0.1.0.efi"
+printf 'uki /hearth/hearth_0.1.0.efi\n' >"$work/root/boot/loader/entries/hearth-commit_1.0.1.0.conf"
+printf '#timeout 3\ndefault hearth-*\n' >"$work/root/boot/loader/loader.conf"
+helper tidy-install
+check "the installer's boot file moves where updates look" test -f "$work/root/boot/EFI/Linux/hearth_0.1.0.efi"
+check "  its own entry goes" missing boot/hearth
+check "  and so does its entry file" missing boot/loader/entries/hearth-commit_1.0.1.0.conf
+check "  and its default, which updates never match" has boot/loader/loader.conf "#timeout 3"
+helper tidy-install
+check "  a second time changes nothing" test -f "$work/root/boot/EFI/Linux/hearth_0.1.0.efi"
+
+box 0.1.0 ""
+mkdir -p "$work/root/boot/loader"
+printf 'default hearth_*@1\n' >"$work/root/boot/loader/loader.conf"
+helper tidy-install
+check "the stick's own default stays" has boot/loader/loader.conf "default hearth_*@1"
+
 echo "== wait-home"
 box 0.2.0 ""
 mkdir -p "$work/root/run/hearth"

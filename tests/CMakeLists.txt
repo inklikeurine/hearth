@@ -43,6 +43,10 @@ qt_add_executable(tst_system cpp/tst_system.cpp)
 target_link_libraries(tst_system PRIVATE hearth-system Qt6::Test)
 add_test(NAME system COMMAND tst_system)
 
+qt_add_executable(tst_installer cpp/tst_installer.cpp)
+target_link_libraries(tst_installer PRIVATE hearth-system Qt6::Test)
+add_test(NAME installer COMMAND tst_installer)
+
 qt_add_executable(tst_updates cpp/tst_updates.cpp)
 target_link_libraries(tst_updates PRIVATE hearth-system Qt6::Test)
 add_test(NAME updates COMMAND tst_updates)

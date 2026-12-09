@@ -7,9 +7,12 @@
 #                       restarts at a quiet moment (hearth-update.timer)
 #   update after-boot   note a version that failed its three tries and was
 #                       rolled back, so it's never installed again and the shell
-#                       can say so (hearth-rollback-check.service)
+#                       can say so (hearth-after-boot.service)
 #   update wait-home    hold the boot's good mark until the shell shows the home
 #                       screen (hearth-boot-check.service)
+#   update tidy-install move the boot file systemd-sysinstall left in its own
+#                       folder to where updates look, and drop the default it
+#                       wrote, which updates never match (hearth-after-boot.service)
 # HEARTH_ROOT puts every file it reads or writes under another folder, for tests.
 
 set -euo pipefail
@@ -71,6 +74,23 @@ after_boot() {
     done
 }
 
+tidy_install() {
+    local boot file
+    boot="$root${HEARTH_BOOT:-$(bootctl --print-boot-path)}"
+    if [[ -d "$boot/hearth" ]]; then
+        mkdir -p "$boot/EFI/Linux"
+        for file in "$boot"/hearth/hearth_*.efi; do
+            [[ -e "$file" ]] && mv "$file" "$boot/EFI/Linux/"
+        done
+        rm -rf "$boot/hearth"
+        rm -f "$boot"/loader/entries/hearth-*.conf
+        echo "hearth-update: the installer's boot file moved to EFI/Linux"
+    fi
+    if [[ -f "$boot/loader/loader.conf" ]] && grep -qx 'default hearth-\*' "$boot/loader/loader.conf"; then
+        sed -i '/^default hearth-\*$/d' "$boot/loader/loader.conf"
+    fi
+}
+
 wait_home() {
     local seconds="${HEARTH_WAIT:-180}"
     for ((i = 0; i < seconds; i++)); do
@@ -88,8 +108,9 @@ case "${1:-}" in
 install) install ;;
 after-boot) after_boot ;;
 wait-home) wait_home ;;
+tidy-install) tidy_install ;;
 *)
-    sed -n '4,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac
