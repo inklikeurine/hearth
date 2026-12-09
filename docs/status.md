@@ -22,7 +22,7 @@ Runs in the dev box: labwc in a window, with the air mouse.
 | On-screen keyboard | `hearth-keyboard`: input-method v2, virtual-keyboard v1, a layer-shell strip; QWERTY grid, alphabet grid, single row; a layout per kind of field; a real keyboard's keys pass through; held arrows repeat; key names through libxkbcommon; Shift (two presses within 0.4 s lock it); a line above the keys with the box's text and cursor, or a dot per character in a password box; follows the theme, text size, reduced motion and reduce transparency; blurs where the compositor offers it; restarted if it crashes. Types into the test app, a Hearth text box, Firefox, foot, GTK4 and SDL3, in the session test | The line's look is still to design. In SDL apps the line shows only what the on-screen keyboard typed: SDL never sends its text. Gamepad wheel is a stub (words cut off at 150% text size). Word suggestions: not built; ranking waits on the lead. Its Settings page offers QWERTY, A to Z and one row; the wheel isn't offered until it's designed |
 | Settings | The frame; Appearance, Accessibility (with Reduce transparency), Remotes and Keyboard pages | Appearance: the font setting and day/night themes, which need a second everyday theme. Mono audio and balance: with the Sound page, hardware milestone |
 | Notifications | The service, the bell's list, short pop-ups below the status row; a real app's `notify-send` reaches them in the session test | The look is still to design |
-| Failure screens | The screen, the [error code list](error-codes.md), QR codes; what happened, what still works, what to do, with the code small; a bottom line with Hearth's version, the image build, each graphics chip (maker, driver, PCI ID) and the memory; shown when an app can't start, ends early or crashes | The wiki pages; error history in Settings |
+| Failure screens | The screen, the [error code list](error-codes.md), QR codes; what happened, what still works, what to do, with the code small; a bottom line with Hearth's version, the image build, each graphics chip (maker, driver, PCI ID) and the memory; shown when an app can't start, ends early or crashes, and when the shell crashes three times in a row | The wiki pages; error history in Settings |
 | Tests and docs | Headless session suite in `tests/session`, run by `tools/dev/check`; [shell.md](shell.md) | Each feature adds its part |
 
 ### Milestone 2: OS image and releases (started)
@@ -31,7 +31,7 @@ Tasks: [roadmap](roadmap.md#2-os-image-and-releases).
 | Component | Done | Left |
 |---|---|---|
 | Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image`. Version 0.1.0 built on the OptiPlex (about 7 minutes) and booted in a VM | Signing, updates and the rest of milestone 2 |
-| Session setup | greetd starts the session for one built-in user at boot; a text login if it ends. In the VM the home screen shows about 13 seconds after power-on | |
+| Session setup | greetd starts the session for one built-in user at boot; a text login if it ends (only if labwc itself can't run: a shell that keeps crashing gets a failure screen). In the VM the home screen shows about 13 seconds after power-on | |
 
 ### Milestones 3 to 8
 Not started.
@@ -42,7 +42,7 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 
 **Session setup**
 - The shell makes apps full screen, not a labwc window rule: labwc's rule can only toggle, so it undid full screen for apps that start that way. An app's own dialogs stay windows.
-- A crashed shell starts again, up to three times in a row; the app that was open stays open.
+- A crashed shell starts again, up to three times in a row; the app that was open stays open. After the third, a failure screen with OK (start the shell again) and "Restart the box", instead of the session ending. Its wording is Claude's placeholder.
 
 **Overlays**
 - The status bar moves a few pixels each minute and dims after a minute with no press. The screensaver is a black screen with a dim clock that moves every 30 seconds; any press ends it and does nothing else.

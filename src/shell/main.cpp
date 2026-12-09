@@ -28,6 +28,16 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     KLocalization::setupLocalizedContext(&engine);
+
+    // hearth-shell --failure CODE: only a failure screen, for when the shell
+    // itself keeps crashing. It ends when OK is chosen.
+    if (argc == 3 && qstrcmp(argv[1], "--failure") == 0) {
+        QGuiApplication::setDesktopFileName(QStringLiteral("hearth-failure"));
+        engine.setInitialProperties({ { QStringLiteral("code"), QString::fromLatin1(argv[2]) } });
+        engine.loadFromModule("Hearth.Shell", "SessionFailure");
+        return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
+    }
+
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     // hearth-session starts it with --session; without, it's a window on a desktop.
     engine.setInitialProperties({ { QStringLiteral("inSession"),

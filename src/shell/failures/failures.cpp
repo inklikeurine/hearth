@@ -39,6 +39,9 @@ constexpr std::array failures {
     Failure { "HEARTH-POWER-001", kli18n("The box couldn't do that."),
         kli18n("It's still on, and everything else works."),
         kli18n("Try again. If it still can't, unplug it, wait ten seconds and plug it back in.") },
+    Failure { "HEARTH-SESSION-001", kli18n("Hearth stopped working three times in a row."),
+        kli18n("Your apps, profiles and settings are safe."),
+        kli18n("Choose OK to start Hearth again. If it keeps happening, restart the box.") },
     // Last: what an unknown code shows, so a failure is never a blank screen.
     Failure { "HEARTH-SHELL-000", kli18n("Something went wrong."),
         kli18n("Hearth is still running."),

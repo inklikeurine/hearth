@@ -8,6 +8,7 @@ qt_add_qml_module(hearth-shell-lib
     QML_FILES
         HomeScreen.qml
         Main.qml
+        SessionFailure.qml
     DEPENDENCIES
         TARGET hearth-apps
         TARGET hearth-controls

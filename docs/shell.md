@@ -20,7 +20,7 @@ In a dev session, `hearth-send test-screensaver-quick` makes the screensaver ove
 
 1. greetd runs `hearth-session` for a profile ([src/session](../src/session)).
 2. That writes the profile's labwc settings (`hearth-shell --write-labwc`), then starts labwc.
-3. Inside labwc it starts the on-screen keyboard and the shell, and starts the shell again if it crashes (three times at most).
+3. Inside labwc it starts the on-screen keyboard and the shell, and starts the shell again if it crashes. After three crashes in a row it shows a failure screen on its own (`hearth-shell --failure HEARTH-SESSION-001`), and OK starts the shell again.
 4. labwc catches Back, Home, Menu, Esc, Backspace and the volume keys from every device and runs `hearth-send`, which passes them to the shell over a socket only this user can open.
 5. The shell's `KeyRouter` decides what the key means now; `AppSwitcher` keeps one app in front, through labwc's window-switching protocol.
 

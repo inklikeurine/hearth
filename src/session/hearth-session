@@ -80,7 +80,11 @@ run_inside() {
         keep_running hearth-keyboard &
         keyboard=$!
     fi
-    keep_running hearth-shell --session
+    # After three crashes in a row, a failure screen instead of a session that
+    # ends; OK starts the shell again. If even that can't start, the session ends.
+    until keep_running hearth-shell --session; do
+        hearth-shell --failure HEARTH-SESSION-001 || break
+    done
 }
 
 if [[ "${1:-}" == --inside ]]; then
