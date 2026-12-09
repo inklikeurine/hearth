@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Note a Hearth version that failed to boot
+Documentation=file:/usr/lib/hearth/update
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/hearth/update after-boot
+
+[Install]
+WantedBy=multi-user.target

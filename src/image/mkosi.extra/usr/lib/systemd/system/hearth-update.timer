@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Look for a new Hearth version
+
+[Timer]
+OnBootSec=15min
+# Every six hours; a check missed while the box was asleep or off runs when it
+# wakes.
+OnCalendar=00/6:00
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

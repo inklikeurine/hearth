@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The /usr slot an update installs into: the one not running.
+# @UPDATE_URL@ is set by mkosi.finalize. Signature checks stay off until signing
+# starts after alpha (Release files decision).
+
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=url-file
+Path=@UPDATE_URL@
+MatchPattern=hearth_@v.usr.@u.raw
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=hearth_@v
+MatchPartitionType=usr
+PartitionFlags=0
+ReadOnly=1
+InstancesMax=2

@@ -30,8 +30,10 @@ Tasks: [roadmap](roadmap.md#2-os-image-and-releases).
 
 | Component | Done | Left |
 |---|---|---|
-| Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image`. Version 0.1.0 built on the OptiPlex (about 7 minutes) and booted in a VM | Signing, updates and the rest of milestone 2 |
+| Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image`. Version 0.1.0 built on the OptiPlex (about 7 minutes) and booted in a VM | Signing |
 | Session setup | greetd starts the session for one built-in user at boot; a text login if it ends (only if labwc itself can't run: a shell that keeps crashing gets a failure screen). In the VM the home screen shows about 13 seconds after power-on | |
+| Updates | sysupdate's transfer files for `/usr`, its verity data and the boot file (`Mode=0644`); `/usr/lib/hearth/update` in front of sysupdate, every six hours, catching up after sleep or power-off; the shell restarts at a quiet moment, never during viewing, and posts a notification after three hours of waiting; the running version from `/usr/lib/os-release` | Where releases are published (until then a test VM's host); signature checks, after alpha |
+| Good-boot check and rollback | systemd-boot gives a new version three tries; `hearth-boot-check.service` holds the good mark until the shell's first picture; a version that ran out of tries is remembered and never installed again, and the shell says so (`HEARTH-UPDATE-001`) | |
 
 ### Milestones 3 to 8
 Not started.
@@ -83,6 +85,10 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 - Fedora isn't pinned to a snapshot: mkosi 26 allows that only for rawhide. Each build saves a list of every package it installed.
 - Until the login screen, the built-in user is called `hearth`, number 1000. If its session ends, greetd shows a text login.
 - SELinux only logs, as in the test image, until enforcing is tested.
+- Updates are checked every six hours, at a random point within half an hour, and 15 minutes after boot.
+- "Quiet" for an update's restart adds one thing to the agreed meaning of viewing: nobody has pressed anything for ten minutes. Without it the box could restart while someone browses the home screen. Sound counts as playing while a sound card's playback device is running (`/proc/asound`), so no new package is needed.
+- A boot on trial gets three minutes to show the home screen. A boot that isn't on trial (a fresh install, or one already marked good) never restarts for a missing home screen: there's nothing to go back to, so it would restart forever.
+- Until releases are published, test images look for updates at `http://10.0.2.2:8765/`, which is the machine running the VM (`tools/dev/image serve`).
 
 **Failure screens**
 - The bottom line names graphics chips by maker, driver and PCI ID: no chip-name database, so no new package.
@@ -92,4 +98,3 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 Listed so they aren't lost. Nothing is done with them until the lead says.
 - **Skills proposal:** on branch `docs/skills-proposal`, not merged; its revision hasn't started.
 - **Two old design branches**, `design/fresh-shell-menu-a11y` and `design/research-fold-and-repo-safety` (also on GitHub): they hold only decision records that newer ones replaced.
-- **The keyboard branch** is merged into `main`. Its worktree, in a scratch folder that no longer exists, is listed by git as prunable.

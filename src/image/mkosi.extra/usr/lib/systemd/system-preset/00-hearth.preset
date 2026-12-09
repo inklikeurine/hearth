@@ -5,3 +5,7 @@ enable NetworkManager.service
 enable greetd.service
 # Developer mode turns it on.
 disable sshd.service
+# Updates and the good-boot check.
+enable hearth-update.timer
+enable hearth-boot-check.service
+enable hearth-rollback-check.service

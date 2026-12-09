@@ -53,6 +53,8 @@ public:
     // An app can only close its own.
     void close(const QString &sender, uint id);
 
+    // One from Hearth itself.
+    Q_INVOKABLE void post(const QString &summary, const QString &body);
     Q_INVOKABLE void dismiss(int row);
     Q_INVOKABLE void clear();
     Q_INVOKABLE void markSeen();

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A boot counts as good only once the home screen shows. If it doesn't, a
+# version on trial restarts, and after three tries systemd-boot goes back to the
+# version before it.
+[Unit]
+Description=Wait for Hearth's home screen before marking the boot good
+Documentation=file:/usr/lib/hearth/update
+Before=boot-complete.target
+FailureAction=reboot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/hearth/update wait-home
+TimeoutStartSec=5min
+
+[Install]
+RequiredBy=boot-complete.target

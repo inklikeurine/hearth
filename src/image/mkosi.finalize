@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Keeps a copy of /etc in /usr: on first boot the data partition is made and
-# /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf).
+# /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf). Fills in
+# where updates come from.
 
 set -euo pipefail
 
 mkdir -p "$BUILDROOT/usr/share/factory"
 cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
+
+# Where updates come from.
+sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.transfer

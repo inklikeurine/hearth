@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Hearth's side of updates, in front of systemd-sysupdate. Runs as root.
+#   update install      install the newest version into the other slot, unless
+#                       it once failed to boot; then tell the shell, which
+#                       restarts at a quiet moment (hearth-update.timer)
+#   update after-boot   note a version that failed its three tries and was
+#                       rolled back, so it's never installed again and the shell
+#                       can say so (hearth-rollback-check.service)
+#   update wait-home    hold the boot's good mark until the shell shows the home
+#                       screen (hearth-boot-check.service)
+# HEARTH_ROOT puts every file it reads or writes under another folder, for tests.
+
+set -euo pipefail
+
+root="${HEARTH_ROOT:-}"
+sysupdate="${HEARTH_SYSUPDATE:-/usr/lib/systemd/systemd-sysupdate}"
+run="$root/run/hearth"
+state="$root/var/lib/hearth"
+bad="$state/bad-versions"
+# The EFI variable systemd-boot sets when it's counting this boot's tries.
+counting="$root/sys/firmware/efi/efivars/LoaderBootCountPath-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"
+
+running() {
+    sed -n 's/^IMAGE_VERSION=["'\'']\{0,1\}\([^"'\'']*\).*/\1/p' "$root/usr/lib/os-release"
+}
+
+# Whether version $1 sorts after $2.
+newer() {
+    [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" == "$1" ]]
+}
+
+is_bad() {
+    [[ -f "$bad" ]] && grep -qxF -- "$1" "$bad"
+}
+
+install() {
+    local version
+    version="$("$sysupdate" check-new 2>/dev/null | tail -n 1)" || true
+    if [[ -z "$version" ]]; then
+        echo "hearth-update: nothing new"
+        return 0
+    fi
+    if is_bad "$version"; then
+        echo "hearth-update: $version failed to boot before; waiting for a newer one"
+        return 0
+    fi
+    "$sysupdate" update "$version"
+    mkdir -p "$run"
+    echo "$version" >"$run/update-ready"
+    echo "hearth-update: $version installed; restarting at a quiet moment"
+}
+
+after_boot() {
+    local boot file version now
+    now="$(running)"
+    boot="${HEARTH_BOOT:-$(bootctl --print-boot-path)}"
+    # A boot file whose tries ran out: hearth_VERSION+0-DONE.efi
+    for file in "$root$boot"/EFI/Linux/hearth_*+0-*.efi; do
+        [[ -e "$file" ]] || continue
+        version="$(basename "$file")"
+        version="${version#hearth_}"
+        version="${version%%+*}"
+        newer "$version" "$now" || continue
+        is_bad "$version" && continue
+        mkdir -p "$state"
+        echo "$version" >>"$bad"
+        echo "$version" >"$state/rolled-back"
+        echo "hearth-update: $version failed to boot; back on $now"
+    done
+}
+
+wait_home() {
+    local seconds="${HEARTH_WAIT:-180}"
+    for ((i = 0; i < seconds; i++)); do
+        [[ -e "$run/home-shown" ]] && return 0
+        sleep 1
+    done
+    echo "hearth-update: no home screen after $seconds seconds"
+    # Only a boot that's counting tries has an older version to go back to:
+    # failing anywhere else would restart the box forever.
+    [[ -e "$counting" ]] && return 1
+    echo "hearth-update: this version isn't on trial; nothing to go back to"
+}
+
+case "${1:-}" in
+install) install ;;
+after-boot) after_boot ;;
+wait-home) wait_home ;;
+*)
+    sed -n '4,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    exit 2
+    ;;
+esac

@@ -5,8 +5,14 @@
 # lowest CPU and disk priority so the desktop stays usable. Everything goes in
 # build/image/, except mkosi's scratch folder: mkosi refuses one inside the
 # sources, so it goes in ~/.cache/hearth/image-work.
-#   tools/dev/image build VERSION   build the image; VERSION as in 0.1.0
-#   tools/dev/image vm              start the last build in a virtual machine
+#   tools/dev/image build VERSION [--broken]
+#                       build the image; VERSION as in 0.1.0. Its update files
+#                       are kept in build/image/releases. --broken: a version
+#                       that never reaches the home screen, to test rollback
+#   tools/dev/image vm  start the last build in a virtual machine
+#   tools/dev/image serve
+#                       offer the kept versions as updates to test VMs, at
+#                       http://10.0.2.2:8765/ as the VM sees this machine
 
 set -euo pipefail
 
@@ -27,14 +33,27 @@ mkosi_low() {
 
 case "${1:-}" in
 build)
-    [[ -n "${2:-}" ]] || { echo "usage: tools/dev/image build VERSION" >&2; exit 2; }
-    mkosi_low --image-version "$2" --force build
+    [[ -n "${2:-}" ]] || { echo "usage: tools/dev/image build VERSION [--broken]" >&2; exit 2; }
+    broken=()
+    [[ "${3:-}" == --broken ]] && broken=(--kernel-command-line=systemd.mask=greetd.service)
+    # mkosi leaves older builds' split files, whose names differ.
+    rm -rf "$out/out"
+    mkosi_low --image-version "$2" "${broken[@]}" --force build
+    mkdir -p "$out/releases"
+    rm -f "$out/releases/hearth_$2".*
+    cp --sparse=always "$out/out/hearth_$2.efi" "$out/out/hearth_$2".usr.*.raw \
+        "$out/out/hearth_$2".usr-verity.*.raw "$out/releases/"
+    ;;
+serve)
+    cd "$out/releases"
+    sha256sum hearth_* >SHA256SUMS
+    exec python3 -m http.server 8765 --bind 127.0.0.1
     ;;
 vm)
     mkosi_low vm
     ;;
 *)
-    sed -n '4,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

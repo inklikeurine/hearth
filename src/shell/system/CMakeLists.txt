@@ -21,6 +21,8 @@ qt_add_qml_module(hearth-system
         power.h
         screensaverinhibits.cpp
         screensaverinhibits.h
+        updates.cpp
+        updates.h
         volume.cpp
         volume.h
 )

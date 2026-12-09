@@ -19,6 +19,7 @@ Window {
     // What the failure screen is showing, and the app "Try again" opens.
     property failureText failure
     property string failedApp
+    property bool homeReported: false
     // Inside a Hearth session, rather than in a window on a desktop.
     property bool inSession: false
     // The menu is drawn in this window over Hearth's own screens, so Qt can blur
@@ -100,6 +101,17 @@ Window {
     Component.onCompleted: {
         if (window.inSession) {
             server.listen();
+        }
+        if (updates.rolledBack.length > 0) {
+            window.fail("HEARTH-UPDATE-001", "", updates.rolledBack);
+            updates.markRollbackSeen();
+        }
+    }
+    // The first picture on screen: the boot counts as good.
+    onFrameSwapped: {
+        if (window.inSession && !window.homeReported) {
+            window.homeReported = true;
+            updates.reportHome();
         }
     }
 
@@ -222,6 +234,24 @@ Window {
         id: notificationService
 
         onArrived: (app, summary, body) => popup.show(app, summary, body)
+    }
+
+    // A new version waits for a restart. Quiet means nobody has pressed anything
+    // for ten minutes, no app holds the screen on, and no sound is playing.
+    AppIdleWatcher {
+        id: quietWatch
+
+        running: window.inSession
+        seconds: 600
+    }
+
+    Updates {
+        id: updates
+
+        inputIdle: quietWatch.idle
+
+        onRestartNow: power.restart()
+        onWaitingLong: notificationService.post(KI18n.i18n("An update is ready"), KI18n.i18n("The box restarts to finish it when nobody's watching. To finish it now, restart it from the power menu."))
     }
 
     // Apps asking over the session bus for the screen to stay on.

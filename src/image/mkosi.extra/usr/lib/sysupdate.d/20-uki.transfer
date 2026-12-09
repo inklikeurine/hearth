@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The boot file. A new one gets three tries (+3-0 in its name); systemd-boot
+# goes back to the old one when they run out. Mode must let the boot loader
+# rename it: 0444 marks it read-only and rollback silently never happens.
+
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=url-file
+Path=@UPDATE_URL@
+MatchPattern=hearth_@v.efi
+
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+PathRelativeTo=boot
+MatchPattern=hearth_@v+@l-@d.efi hearth_@v+@l.efi hearth_@v.efi
+Mode=0644
+TriesLeft=3
+TriesDone=0
+InstancesMax=2

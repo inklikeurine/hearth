@@ -146,6 +146,11 @@ void Notifications::remove(qsizetype row, uint reason)
     Q_EMIT closed(id, reason);
 }
 
+void Notifications::post(const QString &summary, const QString &body)
+{
+    add(QString(), u"Hearth"_s, 0, summary, body, false);
+}
+
 void Notifications::dismiss(int row)
 {
     if (row >= 0 && row < count()) {

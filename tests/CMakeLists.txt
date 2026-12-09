@@ -43,6 +43,10 @@ qt_add_executable(tst_system cpp/tst_system.cpp)
 target_link_libraries(tst_system PRIVATE hearth-system Qt6::Test)
 add_test(NAME system COMMAND tst_system)
 
+qt_add_executable(tst_updates cpp/tst_updates.cpp)
+target_link_libraries(tst_updates PRIVATE hearth-system Qt6::Test)
+add_test(NAME updates COMMAND tst_updates)
+
 qt_add_executable(tst_menuapi cpp/tst_menuapi.cpp)
 target_link_libraries(tst_menuapi PRIVATE hearth-session-lib Qt6::Test)
 add_test(NAME menuapi COMMAND tst_menuapi)
@@ -97,3 +101,5 @@ set_tests_properties(qml PROPERTIES ENVIRONMENT
 
 add_subdirectory(keyboard)
 add_subdirectory(session)
+
+add_test(NAME image-update COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/update.sh)

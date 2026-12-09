@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The verity data for the /usr slot an update installs into: the one not running.
+# @UPDATE_URL@ is set by mkosi.finalize. Signature checks stay off until signing
+# starts after alpha (Release files decision).
+
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=url-file
+Path=@UPDATE_URL@
+MatchPattern=hearth_@v.usr-verity.@u.raw
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=hearth_@v_verity
+MatchPartitionType=usr-verity
+PartitionFlags=0
+ReadOnly=1
+InstancesMax=2
