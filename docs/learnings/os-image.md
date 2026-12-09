@@ -11,6 +11,9 @@ What a mkosi-built Fedora 45 image does in a VM, how systemd's update and instal
 - `/etc` is copied from the image once, on first boot; later images can't change it.
 - `/var/spool/mail` and `/var/lib/greetd` don't exist in the image; `tmpfiles.d` makes them.
 - SELinux ran in log-only mode.
+- Hearth's own recipe (`src/image`), version 0.1.0, 2026-12-08: built in about 7 minutes on the OptiPlex, 6.1 GB disk (2.1 GB used). In a VM, greetd started Hearth's session for the built-in user and the home screen showed.
+- The built disk has no free space. First boot needs about 9 GB more for the second `/usr` slot and the data partition; without it `systemd-repart` fails and the boot waits for a root partition that never appears. Test VMs get `RuntimeSize=20G`; a real install puts the image on a bigger disk.
+- mkosi refuses a workspace folder inside the build sources (`BuildSources=`), so it can't live under `build/`.
 - mkosi: `ExtraTrees=` copies a folder into the image after packages are installed; build scripts have no network unless `WithNetwork=` is set; `Incremental=yes` reuses the installed tree while the package list stays the same [C] ([mkosi manual](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)).
 
 ### Updates and rollback

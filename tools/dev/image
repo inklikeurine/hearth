@@ -3,7 +3,8 @@
 #
 # Builds Hearth's OS image from src/image, inside the dev box, on 4 cores at the
 # lowest CPU and disk priority so the desktop stays usable. Everything goes in
-# build/image/.
+# build/image/, except mkosi's scratch folder: mkosi refuses one inside the
+# sources, so it goes in ~/.cache/hearth/image-work.
 #   tools/dev/image build VERSION   build the image; VERSION as in 0.1.0
 #   tools/dev/image vm              start the last build in a virtual machine
 
@@ -11,14 +12,15 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 out="$repo/build/image"
+work="${XDG_CACHE_HOME:-$HOME/.cache}/hearth/image-work"
 
 mkosi_low() {
-    mkdir -p "$out/cmake"
+    mkdir -p "$out/cmake" "$work"
     taskset -c 0-3 nice -n 19 ionice -c 3 mkosi -C "$repo/src/image" \
         --output-directory "$out/out" \
         --cache-directory "$out/cache" \
         --package-cache-directory "$out/packages" \
-        --workspace-directory "$out/work" \
+        --workspace-directory "$work" \
         --build-directory "$out/cmake" \
         "$@"
 }
@@ -32,7 +34,7 @@ vm)
     mkosi_low vm
     ;;
 *)
-    sed -n '4,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

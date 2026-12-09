@@ -30,8 +30,8 @@ Tasks: [roadmap](roadmap.md#2-os-image-and-releases).
 
 | Component | Done | Left |
 |---|---|---|
-| Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image` | Not built yet |
-| Session setup | greetd starts the session for one built-in user at boot; a text login if it ends | Not built yet |
+| Image build | The recipe in `src/image`, written from the test image: two `/usr` slots, the data partition made on first boot, Hearth compiled in, AdGuard Home pinned by checksum; `tools/dev/image`. Version 0.1.0 built on the OptiPlex (about 7 minutes) and booted in a VM | Signing, updates and the rest of milestone 2 |
+| Session setup | greetd starts the session for one built-in user at boot; a text login if it ends. In the VM the home screen shows about 13 seconds after power-on | |
 
 ### Milestones 3 to 8
 Not started.
