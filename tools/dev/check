@@ -171,5 +171,13 @@ step "clang-format" format_cpp
 shell_step
 docs_step
 guard_step
-step "gitleaks" gitleaks dir --no-banner --redact --log-level warn src tests tools
+# One folder per run: given several, gitleaks 8.30 ignores them and scans the
+# current folder, build/ and its disk images included.
+gitleaks_dirs() {
+    local dir
+    for dir in src tests tools; do
+        gitleaks dir --no-banner --redact --log-level warn "$dir" || return 1
+    done
+}
+step "gitleaks" gitleaks_dirs
 exit "$failed"

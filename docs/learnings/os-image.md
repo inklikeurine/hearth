@@ -41,6 +41,11 @@ What a mkosi-built Fedora 45 image does in a VM, how systemd's update and instal
 - It installed to a blank disk in 75 seconds with 118 progress messages, and the disk booted by itself [T].
 - It writes `default hearth-*` in the boot loader's settings, which matches its own entry (`hearth-commit_1.2`) but not an update named `hearth_3.efi`: updates installed and were never booted. Removing the line fixed it [T].
 - It keeps the kernel in `/boot/hearth/`, so the updater calls the installed version "incomplete" [T].
+- It writes only the boot partition and the first `/usr` slot; the installed box's first boot adds the second slot and the data partition [T]. Hearth's install took about 40 seconds in a VM, 2026-12-09 [T].
+- Each profile of a multi-profile boot file gets its own systemd-boot entry, `<file>@<profile ID>`, such as `hearth_0.1.0.efi@installer`; `bootctl` writes `…@1.conf` for the second profile when it installs type 1 entries [T].
+- Running from memory (`root=tmpfs`), `/etc` starts empty [T]. `systemd.mask=` doesn't reach the initrd: masking `systemd-repart` there takes `rd.systemd.mask=` [T].
+- A service ordered before `systemd-sysusers` can't also wait for `local-fs.target`: that's a loop, and systemd breaks it by dropping a job, a different one from boot to boot [T]. Dropping `boot.automount` left the boot partition unmounted: the installer failed with "Unable to find UKI on ESP/XBOOTLDR partitions", and on an installed box `systemd-bless-boot` couldn't mark an update good. Dropping `systemd-sysusers` left no users, so greetd crashed. The ordering counts on every boot, even when the service's condition skips it [T].
+- With QEMU's `bootindex` on the stick, OVMF boots the stick again after an install, ahead of the entry `bootctl` registered [T].
 - ParticleOS installs the same way (an "Installer" boot profile) and promises no backwards compatibility [C] ([ParticleOS](https://github.com/systemd/particleos)). GNOME OS uses an ISO, a live session and an installer on `systemd-repart`, with Secure Boot off [C] ([GNOME OS](https://os.gnome.org/docs/install.html)).
 
 ### UEFI at the hardware floor
@@ -109,4 +114,4 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 - How apps would be tested and rated, after 1.0.0: [Tested with Hearth](../tested-with-hearth.md) (Claude's proposal).
 
 ## Still to test
-In a VM: signed updates, SELinux enforcing, the update timer catching up after sleep, the recovery menu, rebuilding the codec add-on after an update, the Installer boot profile with Hearth's page. On real hardware: labwc's Vulkan renderer drawing to a screen (it refused to start in the VM and started headless on the OptiPlex, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).
+In a VM: signed updates, SELinux enforcing, the update timer catching up after sleep, the recovery menu, rebuilding the codec add-on after an update. On real hardware: labwc's Vulkan renderer drawing to a screen (it refused to start in the VM and started headless on the OptiPlex, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).

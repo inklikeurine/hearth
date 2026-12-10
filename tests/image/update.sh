@@ -95,9 +95,9 @@ check "  a second time changes nothing" test -f "$work/root/boot/EFI/Linux/heart
 
 box 0.1.0 ""
 mkdir -p "$work/root/boot/loader"
-printf 'default hearth_*@1\n' >"$work/root/boot/loader/loader.conf"
+printf 'default hearth_*@installer\n' >"$work/root/boot/loader/loader.conf"
 helper tidy-install
-check "the stick's own default stays" has boot/loader/loader.conf "default hearth_*@1"
+check "the stick's own default stays" has boot/loader/loader.conf "default hearth_*@installer"
 
 echo "== wait-home"
 box 0.2.0 ""

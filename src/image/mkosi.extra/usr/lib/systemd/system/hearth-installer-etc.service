@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Running from memory, /etc starts empty: the image's copy goes in first, and
-# only here the rule that lets the install page use the installer.
+# only here the rule that lets the install page use the installer. No
+# After=local-fs.target: the root and /usr are mounted before this boot stage,
+# and waiting for it would loop back round through systemd-sysusers; systemd
+# then drops a job to break the loop, such as boot.automount. The ordering
+# counts on every boot, even when the condition skips this.
 [Unit]
 Description=Set up /etc for the installer
 DefaultDependencies=no
 ConditionKernelCommandLine=hearth.installer
 Before=sysinit.target systemd-sysusers.service systemd-tmpfiles-setup.service
-After=local-fs.target
 
 [Service]
 Type=oneshot

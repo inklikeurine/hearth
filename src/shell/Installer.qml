@@ -8,7 +8,7 @@ import Hearth.System
 import Hearth.Theme
 
 // What the USB stick shows instead of the home screen (hearth-shell, booted with
-// hearth.installer): pick a drive, say yes to erasing it, wait, restart. Arrows
+// hearth.installer): pick a drive, say yes to erasing it, wait, turn off. Arrows
 // and OK do everything; Back has nothing to go back to before the shell runs.
 Window {
     id: window
@@ -47,7 +47,7 @@ Window {
         }
         onInstalled: {
             window.step = "done";
-            restart.forceActiveFocus();
+            turnOffButton.forceActiveFocus();
         }
         onListed: {
             if (drivesList.stops().length > 0) {
@@ -195,25 +195,26 @@ Window {
             }
         }
 
-        // Restart.
+        // Turn off. Not restart: some firmware boots the stick again, and taking
+        // it out while Hearth runs from it stops the page.
         Column {
             spacing: Theme.tokens.sizes.gap
             visible: window.step === "done"
             width: parent.width
 
             Label {
-                text: KI18n.i18n("Remove the USB stick, then choose Restart.")
+                text: KI18n.i18n("Choose Turn off. When the box is off, take the USB stick out and turn the box on.")
                 width: parent.width
                 wrapMode: Text.Wrap
             }
 
             Button {
-                id: restart
+                id: turnOffButton
 
                 primary: true
-                text: KI18n.i18n("Restart")
+                text: KI18n.i18n("Turn off")
 
-                onClicked: power.restart()
+                onClicked: power.turnOff()
             }
         }
     }
