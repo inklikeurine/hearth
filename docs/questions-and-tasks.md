@@ -46,15 +46,14 @@ RULES FOR YOUR ANSWER
 | Word suggestions: how to rank words for a profile that hasn't typed anything yet | Blocks building suggestions | Design doc, On-screen keyboard |
 | An app that won't close. Claude's placeholder, built: five seconds after Hearth asks it to close, a question offers "Go back to it" (the default, and what Back does) and "Close it anyway", which loses unsaved work. Hearth never ends it by itself | Unsaved work in apps | Design doc, Failure screens |
 | `hearth-web-bridge`: plain, unminified JavaScript with no build step; passes Hearth's actions and page reports only, never page content or user data; force-installed through `policies.json` in the image (Claude's proposal) | Sets how the extension is written and shipped | Design doc, `hearth-web-bridge` |
-| Hosted code reviewers, if any, and which checks run locally | Milestone 0's last task | Design doc, Repo and code checks; [how we build](learnings/how-we-build.md) |
+| Hosted code reviewers, if any, and which checks run locally. Being researched (the lead, 2026-12-10): the two prompts under Research tasks | Milestone 0's last task; branch protection follows it, and the repo is public now, so GitHub offers protection | Design doc, Repo and code checks; [how we build](learnings/how-we-build.md) |
 | Hardware add-ons: where the compiler comes from, in every image or fetched only on boxes that need it | Image size against setup time and network use | Design doc, Hardware add-ons |
 | TV colour range: Auto, Full or Limited by default | The first-boot wizard and Display page | Design doc, Settings app; [TV design](learnings/tv-design.md) |
 | The release-signing key: who holds it, its backup, and how alpha boxes move to signed updates (reinstall, or alpha builds with update checking off). Claude's proposal for custody: a protected GitHub environment that needs approval before a workflow can sign | The first signed image fixes the trust root; a lost or leaked key means every box reinstalls | [OS image](learnings/os-image.md) |
 | Raspberry Pi Imager: left out of the USB install guide? Claude's reading of the lead's list, not confirmed | The guide's app list, written at 1.0.0 | [OS image](learnings/os-image.md) |
 | Firefox Safe Browsing: the lead said "Off." (2026-11-19). It's only in the network allowlist draft, which is flagged for redoing. Confirm, so it goes into the design doc's Firefox setup | Firefox's checks send to Google | [Network and privacy](learnings/network-and-privacy.md) |
 | Wi-Fi login pages (captive portals): hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for that by fetching a small test page from a third party, over plain HTTP. On, off, or off with a switch? Claude's pick: off by default, with a switch | A named connection under Local only | [Network and privacy](learnings/network-and-privacy.md) |
-| When to redo the network allowlist at platform level: what the base system connects to, and how Hearth shows and limits what installed apps connect to. The first draft drifted into per-app audits and is flagged | Feeds the Privacy and network activity page and the egress test | [Network and privacy](learnings/network-and-privacy.md) |
-| An egress test in CI: boot the image in a VM, record every lookup and connection, fail the build on anything not on the allowlist. Which milestone? | Catches a new package or dependency that starts phoning out | [Network and privacy](learnings/network-and-privacy.md#recording-a-boxs-traffic-untested-sketch) |
+| Redoing the network allowlist at platform level, before alpha (the egress test needs it; the lead put the test before alpha, 2026-12-10): what the base system connects to, and how Hearth shows and limits what installed apps connect to. The first draft drifted into per-app audits and is flagged | Feeds the Privacy and network activity page and the egress test | [Network and privacy](learnings/network-and-privacy.md) |
 | Private listening's proof of concept: an afternoon test with any Linux PC and an Android phone. It measures the delay on real Wi-Fi, decides MediaMTX or go2rtc, and shows whether Firefox follows the delay. When? | Private listening's server choice waits on it (2.0.0) | [Phone](learnings/phone.md) |
 | AdGuard Home: also check AdGuard's signature on the program, not only the archive's checksum (part of Claude's option, which the lead didn't speak to). No AdGuard page confirming the key's fingerprint has been found | One more check on a program pulled from outside Fedora | [OS image](learnings/os-image.md) |
 | Theming leftovers, all Claude's proposals: named steps instead of sliders (the design doc's Settings table says "sliders"); about eight curated accents instead of a colour picker; a 15-second "Keep this theme?" after applying an imported theme; hold Back 5 seconds anywhere for a built-in safe theme; theme-pack import rules (re-encode images and sounds, SVGs to PNGs, no URLs, USB only in 1.0.0); publishing dark/light, accent, contrast and reduced motion through the desktop portal so Flatpak apps can follow | The Appearance page and theme packs | [Theming](learnings/theming.md) |
@@ -74,23 +73,42 @@ RULES FOR YOUR ANSWER
 
 New prompts go here, written for a fresh chat with the context block above.
 
-### Settings: the system interfaces behind the box-wide pages (2026-12-02)
+### Hosted reviewers (2026-12-10)
 
 ```
-Hearth's Settings pages run inside the shell, as the logged-in profile's own Unix user (not root). Box-wide changes go to the system's own services over D-Bus, and polkit decides whether that user may make them. Fedora 45, systemd 262, polkit 127.
+Hearth is a public GPL repo on a free GitHub account: Qt 6 QML and C++, shell scripts, mkosi image files. One solo lead who is not a programmer; AI writes the code. Local checks already run on every change: clang-tidy, qmllint, shellcheck, gitleaks, headless tests through ctest, and mutation testing of the tests.
 
-Research, with primary sources only (the project's own docs, man pages, D-Bus interface XML, polkit .policy files in the source), tagging each claim [C] [S] [M]. Fill this table, one row each for: NetworkManager (connect to Wi-Fi, forget a network, read a saved password), systemd-hostnamed (set the box name), BlueZ (pair a device, make the adapter discoverable), systemd-timedated (set the time zone), systemd-localed (set the system language), systemd's manager (start, stop and enable sshd.service), Flatpak (install an app system-wide).
+Research, with primary sources only (each service's own docs, pricing page, terms and privacy policy), tagging each claim [C] [S] [M]. Fill this table, one row each for: GitHub Copilot code review, CodeRabbit, SonarQube Cloud, Qodo Merge, GitHub CodeQL code scanning, Semgrep (hosted and CLI in Actions).
 
-| Service | D-Bus name and interface | Method or property for the action | polkit action ID | Who the default policy allows without a password (active local session? admin only?) | Link |
+| Service | Free for a public repo? (exact limits) | Reads QML? C++? shell? | GitHub permissions it asks for (write or read-and-comment only) | Keeps the code, or trains on it? | Can it run on every pull request, and on direct pushes to main? | Link |
 
-Then say, for each row, whether a polkit .rules file that checks the user's Unix group can allow it without a password (yes / no / NOT FOUND).
+Then name the one row that best fills what the local checks above don't catch, and say why in two sentences.
 
-Out of scope: KDE's Qt wrappers, the Display, Sound and Updates pages, anything about Plasma. Write NOT FOUND rather than guess. Save as "Settings system interfaces". Under 450 words.
+Out of scope: paid plans, self-hosting a server, anything that needs Chromium or Electron locally. Write NOT FOUND rather than guess. Save as "Hosted reviewers". Under 450 words.
 ```
 
-## Spikes to add
+### Review plan for a solo lead (2026-12-10)
 
-The software spikes ran in a VM on 2026-11-24 ([OS image](learnings/os-image.md)). Left for a VM: signed updates, SELinux enforcing, rebuilding the codec add-on after an update. Left for real hardware: labwc's Vulkan renderer on a screen, video decode on the ThinkCentre, TV colour range, sound, RAM, measured on the OptiPlex both normally and limited to 4 GB with the kernel setting `mem=4G`, which makes it behave like a 4 GB box (the lead, 2026-12-07), overlays over video, driver add-ons. Not now (the lead, 2026-12-07): HDR, and waking from the remote.
+```
+Hearth's lead is a hobbyist, not a programmer, who directs AI agents that write all the code. The lead can't read code changes the way an engineer would. Already in place: local checks on every change (clang-tidy, qmllint, shellcheck, gitleaks), headless tests through ctest, a test written to fail before each fix, mutation testing of the tests, git hooks that block force pushes and skipped hooks, and written results on each GitHub issue.
+
+Research, with primary sources only (published guidance from GitHub, OpenSSF, Anthropic, Google, OWASP or peer-reviewed papers), tagging each claim [C] [S] [M]. Fill this table with up to 8 practices for reviewing code an AI wrote when no human can read it closely:
+
+| Practice | What it catches that the list above doesn't | Cost for one person (time per change) | Evidence it works | Link |
+
+Examples to check, not to assume: a second AI reviewing with no access to the first one's reasoning; property-based tests; reproducible builds; requiring a plain-language summary of every change; limiting each change's size.
+
+Out of scope: team practices that need a second human. Write NOT FOUND rather than guess. Save as "Review plan for a solo lead". Under 450 words.
+```
+
+## Checks still to run
+
+Most open checks are answered by building the part that needs them, with that part's tests; each learnings doc's "Still to test" names them. The rest run in three passes (Claude's sorting, recorded at the lead's request, 2026-12-10; the passes' contents are the lead's choices where marked):
+- **Milestone 2, the OptiPlex on a TV:** the real-stick install, then boot, update, roll back and recovery; the shell on a real screen; the menu over playing video. Sound to the TV and a first RAM reading come with it.
+- **Before alpha:** RAM and speed with web apps running, on the ThinkCentre (the floor box, the lead, 2026-12-10) and on the OptiPlex limited to 4 GB (`mem=4G`, the lead, 2026-12-07); SELinux enforcing in a VM, with the denial log read after each VM test until then (the lead, 2026-12-10); the egress test in CI (the lead, 2026-12-10).
+- **1.0.0, on a TV from a sofa:** text sizes, safe margins, colour range on each graphics maker.
+
+TV colour range is tested with the Display page in milestone 4 (the lead, 2026-12-10). Driver add-ons wait for a box that needs one. Not now (the lead, 2026-12-07): HDR, and waking from the remote.
 
 For 2.0.0: the niri spike, in the [roadmap](roadmap.md)'s 2.0.0 milestone ([niri before 2.0.0](decisions/0020-niri-before-2-0.md)).
 
@@ -114,7 +132,6 @@ Plain language, under 400 words. No praise, no filler.
 |---|---|---|
 | Settle the conflicts and answer the open questions above, a few at a time: agree / disagree / discuss | Turns proposals into decisions and unblocks the roadmap grid | Ongoing |
 | Create the roadmap's milestones and labels on GitHub, once the roadmap is agreed (Claude has no tool for either in this session) | Then Claude files each milestone's tasks as issues | 15 min |
-| Get a real potato test box: an old laptop or mini-PC with 7th-gen Intel or a Raven Ridge AMD APU. | Processor and graphics speed at the floor: the OptiPlex's are newer. Memory doesn't need it: the OptiPlex limited to 4 GB (`mem=4G`) stands in (the lead, 2026-12-07) | Cheap or free |
 | Get a USB infrared receiver (the WeChip air mouse is already in hand) | Default key-map testing | About $15 |
 | When the bridge is ready to sign: an addons.mozilla.org developer account and API keys | Unlisted signing needs them | 15 min |
 | Paste the summary prompt (above) into the threat-model chat and bring the reply back | It's the only earlier chat not yet in the repo | 10 min |

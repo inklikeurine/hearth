@@ -71,4 +71,4 @@ How a profile's session starts and ends, why a PIN isn't a Unix password, how us
 - The profiles service, admin PIN, guest profile and DNS filter: [design doc, Profiles](../design.md#7-profiles).
 
 ## Still to test
-On real hardware: oo7 after a cleared TPM, and on a box with no TPM; a reboot after an update keeping every keyring. Whether apps' logins hang when a keyring stays locked.
+In a VM, with a software TPM that can be cleared or left out: oo7 after a cleared TPM, and on a box with no TPM; a reboot after an update keeping every keyring. Whether apps' logins hang when a keyring stays locked.

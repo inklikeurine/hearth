@@ -121,4 +121,4 @@ DNS logs alone miss connections to raw IP addresses (AdGuard's `1.1.1.1` bootstr
 - An AdGuard settings screen in Hearth "would be nice" (the lead, 2026-11-19); not scheduled.
 
 ## Still to test
-Everything tagged [M] needs a real boot with traffic recorded: Fedora 45's time service, its resolved fallback setting, whether the connectivity package is installed, fwupd's Fedora default, Flathub's hosts, Firefox's startup traffic in kiosk mode, OCSP's default, uBlock's managed `autoUpdate`. Open rows: [questions and tasks](../questions-and-tasks.md).
+Everything tagged [M] needs a real boot with traffic recorded, which the egress test does before alpha: Fedora 45's time service, its resolved fallback setting, whether the connectivity package is installed, fwupd's Fedora default, Flathub's hosts, Firefox's startup traffic in kiosk mode, OCSP's default, uBlock's managed `autoUpdate`. Open rows: [questions and tasks](../questions-and-tasks.md).

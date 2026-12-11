@@ -345,7 +345,7 @@ Does: product code layout, build system, test framework, code checkers, code rev
 - Repo layout, build system, test framework, code checkers and five packages, as proposed and tested ([how we build](learnings/how-we-build.md)) (the lead, 2026-11-24).
 
 Waiting on the lead:
-- Which hosted reviewers, if any, and which checks run locally ([how we build](learnings/how-we-build.md)).
+- Which hosted reviewers, if any, and which checks run locally ([how we build](learnings/how-we-build.md)). Researching now (the lead, 2026-12-10): prompts in [questions and tasks](questions-and-tasks.md).
 
 ### Image build
 

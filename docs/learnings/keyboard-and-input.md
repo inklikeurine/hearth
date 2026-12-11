@@ -100,4 +100,4 @@ Source: tag v6.12.1 of the GitHub mirror. Links go to that tag.
 - Gamepads and CEC later, in their own program: [design doc, Gamepads and HDMI-CEC](../design.md#gamepads-and-hdmi-cec).
 
 ## Still to test
-Held-key repeat on a real infrared remote; other air mice; whether tvOS's row moves or scrolls. Open choices: [questions and tasks](../questions-and-tasks.md).
+Held-key repeat on a real infrared remote, once the receiver is bought. Other air mice come with testers. Open choices: [questions and tasks](../questions-and-tasks.md).
