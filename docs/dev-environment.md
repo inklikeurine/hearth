@@ -32,6 +32,7 @@ A [distrobox](https://distrobox.it/) is a container that feels like a second Lin
 | Milestone 1 tests (installed by the lead, 2026-11-25) | wayland-protocols-devel (the idle and blur protocols' definitions), dbus-daemon (a private message bus for notification tests), gtk4-devel-tools (gtk4-widget-factory, a GTK4 app with text boxes), SDL3-devel (for a small SDL text-box app of our own) | wayland-protocols 1.50, dbus 1.16.4, GTK 4.24.2, SDL 3.4.20 |
 | Compositor blur (installed by the lead, 2026-11-26) | kf6-kwindowsystem-devel: KDE's KWindowSystem asks the compositor for blur behind the menu and keyboard (`ext-background-effect-v1`) | KWindowSystem 6.32.0 |
 | Hearth's fonts | atkinson-hyperlegible-next-fonts, google-noto-sans-vf-fonts | 2.100, 20260601 |
+| Firewall test (installed by Claude, 2026-12-10, for the network rules) | nftables: `tests/image/firewall.sh` loads the image's firewall in a private network namespace and sends it real packets, with no admin rights | nftables 1.1.6 |
 | Basics the container image lacks | Mesa graphics drivers, Fedora's core sans fonts | |
 
 Not in the box yet: Xwayland (the layer for old X11 apps; Firefox runs natively on Wayland).

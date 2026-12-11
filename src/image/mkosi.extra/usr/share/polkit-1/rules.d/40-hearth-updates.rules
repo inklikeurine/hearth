@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Updates come only through Hearth's updater (/usr/lib/hearth/update), which
+// runs as root and skips versions that failed to start. systemd's update
+// service would let anyone at the box install the newest version without it.
+polkit.addRule(function (action, subject) {
+    if (action.id.indexOf("org.freedesktop.sysupdate1.") === 0) {
+        return polkit.Result.NO;
+    }
+});

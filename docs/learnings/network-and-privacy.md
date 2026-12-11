@@ -56,16 +56,36 @@ Hotel, café and shared Wi-Fi often block the internet until you accept terms on
 
 Enforcement proposed with it: each Hearth service runs under systemd rules listing the addresses it may reach; an egress test in CI fails the build on any connection not on a reviewed allowlist; the allowlist is a repo file only the lead approves. The first allowlist is generated from Hearth's dependencies (agreed, 2026-11-19).
 
-### What listens (Claude's proposal)
-| What | Default | Reach | Limits |
-|---|---|---|---|
-| Phone pairing (KDE Connect, ports 1714–1764) | On after pairing | Home network only | Refuse old-protocol devices ([phone](phone.md)) |
-| mDNS (`hearth.local`, casting discovery) | On | Home network only | |
-| SSH | Off | Home network only | Developer mode; keys only |
-| DNS filter | On | This box only | Sharing it with the home network is opt-in |
-| Bluetooth | On if present | The room | Discoverable only while the pairing page is open |
-| Firefox | When used | The internet | The biggest risk: one profile per app, its sandbox, fast updates |
-| USB | — | The room | Out of scope beyond Secure Boot and the read-only system |
+### What listens
+Proposed by Claude; the lead agreed the defaults and reach on 2026-12-07 ([design doc](../design.md#network-and-permission-rules)). The last column says what the image has now.
+
+| What | Default | Reach | Limits | In the image |
+|---|---|---|---|---|
+| Phone pairing (KDE Connect, ports 1714–1764) | On after pairing | Home network only | Refuse old-protocol devices ([phone](phone.md)) | Not yet (2.0.0); the firewall keeps its ports shut |
+| mDNS (`hearth.local`, casting discovery) | On | Home network only | | Avahi, port 5353 [T] |
+| SSH | Off | Home network only | Developer mode; keys only | Off; when started, port 22 and keys only [T] |
+| DNS filter | On | This box only | Sharing it with the home network is opt-in | Not running yet; port 53 stays shut [T] |
+| Bluetooth | On if present | The room | Discoverable only while the pairing page is open | No Bluetooth package yet: the pairing page comes with the Bluetooth settings |
+| Firefox | When used | The internet | The biggest risk: one profile per app, its sandbox, fast updates | |
+| USB | — | The room | Out of scope beyond Secure Boot and the read-only system | |
+
+### The firewall [T]
+- `/usr/lib/hearth/firewall.nft`, loaded by `hearth-firewall.service` before any network comes up. Nothing from the network gets in unless it answers something the box sent, or it comes from the home network to a port that's open right now. IPv6's router and neighbour messages and DHCP's answers get in too.
+- The home network means private and link-local addresses: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`. Two limits: a hotel or café network uses private addresses too, so its other guests count as home; and a home device reaching the box from a public IPv6 address doesn't count, so it has to use IPv4, a link-local address or `hearth.local`.
+- Ports open only while their service runs: each service's unit has a drop-in that adds its port on start and takes it away on stop (SSH 22 over TCP, mDNS 5353 over UDP). A port that isn't open gets no answer at all, not even a refusal.
+- SSH's drop-in turns off password, keyboard-interactive and Kerberos logins on sshd's command line, which wins over anything in `/etc/ssh`. A password attempt is told only `publickey` remains.
+- The box is called `hearth` until someone names it: `DEFAULT_HOSTNAME=` in `/usr/lib/os-release`, which systemd uses when `/etc/hostname` is missing. Avahi publishes it as `hearth.local`; a second box on the same network gets a number added by Avahi [M].
+- Tested two ways. `tests/image/firewall.sh` loads the ruleset in a private network namespace (no admin rights needed) with a virtual cable to a second namespace that has a home address and a public one, and sends real TCP and UDP over IPv4 and IPv6. In a VM, 2026-12-10: only sshd (started for the test) and Avahi listened on the network; from a home address on a second cable both answered, from a public address neither did; stopping sshd emptied its port.
+- Avahi needs a few seconds to start answering on a network that has just appeared, and answers from the network card's first address.
+
+### What the built-in user may do [T]
+In a VM, 2026-12-10, `pkcheck` for each of the 159 polkit actions against the shell's process (user `hearth`, active local session, no extra groups). Allowed without a password:
+- Power: power off, restart, suspend, hibernate, holding off sleep and shutdown, restarting into the boot menu or firmware setup (logind).
+- Network: switch networking and Wi-Fi on and off, connect, scan, share, and change connections that belong to the user (NetworkManager). Connections for the whole box (`settings.modify.system`) need a Hearth rule; the Network settings page brings it.
+- Flatpak: update apps and runtimes, install runtimes, change remotes. Installing an app needs a Hearth rule, which the admin PIN may guard.
+- Running sandboxes and mounting images through systemd's helpers, which exist for unprivileged use; registering containers (machined).
+- Systemd's update service: checking for and installing the newest version. Hearth refuses this to everyone but root (`40-hearth-updates.rules`), since it would skip Hearth's updater and its list of versions that failed. With the rule in place, `pkcheck` refuses every `org.freedesktop.sysupdate1` action.
+- Not allowed: starting or stopping system services, setting the time zone, language or box name. Settings pages that need them bring their own rules, decided by Unix group ([design doc](../design.md#settings-app)).
 
 ### Supply chain
 - A box that installs the newest release from a GitHub repo automatically installs a bad release on every box within a week if that account is taken over or a bad change slips in. Mozilla's signing doesn't stop it: unlisted signing is automatic, not human-reviewed [C] ([Firefox and web apps](firefox-and-web-apps.md)).

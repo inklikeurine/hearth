@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Which services start on Hearth. Anything not listed keeps Fedora's choice.
 enable NetworkManager.service
+# Before any network: /usr/lib/hearth/firewall.nft.
+enable hearth-firewall.service
+# hearth.local, on the home network only.
+enable avahi-daemon.service
 # Starts the session at boot.
 enable greetd.service
 # Developer mode turns it on.

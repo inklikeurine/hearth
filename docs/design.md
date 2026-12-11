@@ -461,6 +461,8 @@ Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its
 
 Does: counts each kid profile's time, warns ahead (user selectable time), ends the session; the admin PIN extends it.
 
+Waiting on the lead: build on malcontent's screen-time service or write our own ([parental controls](learnings/parental-controls.md)).
+
 ### Parental-control screens
 
 Does: allowed apps, screen time and bedtime, website limits (Firefox's policy, per profile), what the admin PIN guards, the activity summary (on the box only, opened with the admin PIN), PIN screens.
@@ -519,7 +521,7 @@ Pages, with what each talks to. Interface names are from memory [M] unless marke
 
 | Page | What's on it | Whose | Talks to | Privileged? |
 |---|---|---|---|---|
-| Network | Ethernet, Wi-Fi if present, password entry, box name. A guest can join a network but can't forget one or see saved passwords (Guest profile) | Box | NetworkManager over D-Bus, through KDE's NetworkManagerQt (Fedora 45: `kf6-networkmanager-qt` 6.32 [C, the dev box's package cache]); the box name through systemd's hostnamed [M] | Yes: NetworkManager's own polkit actions [M] |
+| Network | Ethernet, Wi-Fi if present, password entry, box name. A guest can join a network but can't forget one or see saved passwords (Guest profile) | Box | NetworkManager over D-Bus, through KDE's NetworkManagerQt (Fedora 45: `kf6-networkmanager-qt` 6.32 [C, the dev box's package cache]); the box name through systemd's hostnamed [M] | Yes: NetworkManager's own polkit actions, plus a Hearth rule for connections the whole box uses, which the built-in user can't change without one [T] ([what the built-in user may do](learnings/network-and-privacy.md#what-the-built-in-user-may-do-t)) |
 | Bluetooth | Remotes, controllers, headphones; discoverable only while the page is open. Greyed out, with the reason, on boxes without Bluetooth | Box | BlueZ over D-Bus, through KDE's BluezQt (Fedora 45: `kf6-bluez-qt` 6.32 [C, the dev box's package cache]) | BlueZ's own rules; not checked |
 | Display | Resolution, refresh rate, screen fit, TV colour range, HDR where possible. Options a box can't use are greyed out with a one-line reason (the lead, 2026-11-26). A new mode undoes itself unless kept (UI guide) | Box | labwc's output-management protocol, which labwc 0.20.2 offers [C] ([compositor and shell](learnings/compositor-and-shell.md)). Changes made that way last only for the session, so Hearth keeps the choice and applies it at each session start (Claude's proposal). Colour range: a helper of our own, since the protocol has no colour-range setting | Colour range only (its helper) |
 | Sound | Outputs with the TV's own name; volume limit, mono, balance | Outputs: box. Volume limit, mono, balance: profile | PipeWire's session manager, WirePlumber, which runs in each profile's session [M]; the shell already sets volume through its `wpctl` tool [C]. No D-Bus. The rule that puts the TV first is box-wide, in the image | No |

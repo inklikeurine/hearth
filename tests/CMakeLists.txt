@@ -112,3 +112,4 @@ add_subdirectory(session)
 
 add_test(NAME image-update COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/update.sh)
 add_test(NAME image-recovery COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/recovery.sh)
+add_test(NAME image-firewall COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/firewall.sh)

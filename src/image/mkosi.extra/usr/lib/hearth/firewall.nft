@@ -1,0 +1,55 @@
+#!/usr/sbin/nft -f
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Hearth's firewall. Nothing from the network reaches the box unless it answers
+# something the box sent, or it comes from the home network to a port in
+# home_tcp or home_udp. Those sets start empty: each service that may answer
+# the home network adds its port while it runs and takes it away when it stops
+# (its unit's drop-in in /usr/lib/systemd/system). Loaded by
+# hearth-firewall.service.
+
+# Replaces Hearth's table if it's already loaded.
+table inet hearth
+delete table inet hearth
+
+table inet hearth {
+    # The home network: private and link-local addresses. Home devices that
+    # use a public IPv6 address aren't in it.
+    set home4 {
+        type ipv4_addr
+        flags interval
+        elements = { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 }
+    }
+    set home6 {
+        type ipv6_addr
+        flags interval
+        elements = { fc00::/7, fe80::/10 }
+    }
+
+    set home_tcp {
+        type inet_service
+    }
+    set home_udp {
+        type inet_service
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        ct state established,related accept
+        ct state invalid drop
+        iif lo accept
+
+        # IPv6 needs these to find the router and its neighbours.
+        icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, mld-listener-query } accept
+
+        # Addresses from the router: DHCP's answers.
+        udp sport 67 udp dport 68 accept
+        ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+
+        ip saddr @home4 tcp dport @home_tcp accept
+        ip saddr @home4 udp dport @home_udp accept
+        ip6 saddr @home6 tcp dport @home_tcp accept
+        ip6 saddr @home6 udp dport @home_udp accept
+    }
+}

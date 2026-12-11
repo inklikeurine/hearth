@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Loads Hearth's firewall (/usr/lib/hearth/firewall.nft) before any network
+# comes up.
+
+[Unit]
+Description=Hearth's firewall
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /usr/lib/hearth/firewall.nft
+
+[Install]
+WantedBy=sysinit.target

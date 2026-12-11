@@ -15,3 +15,5 @@ sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.t
 
 # The boot menu and the installer show this name.
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Hearth"/' "$BUILDROOT/usr/lib/os-release"
+# The box's name on the network (hearth.local) until someone names it.
+echo 'DEFAULT_HOSTNAME=hearth' >>"$BUILDROOT/usr/lib/os-release"
