@@ -48,6 +48,16 @@ Not in the box yet: Xwayland (the layer for old X11 apps; Firefox runs natively 
 
 Borrowed files: two Wayland protocol definitions from Stevia v0.57.0 (input-method v2, virtual-keyboard v1), in `src/keyboard/protocol/`, pinned by checksum in `src/keyboard/CMakeLists.txt` (approved by the lead, 2026-11-22).
 
+### Reading Wayland messages
+
+When the on-screen keyboard, app switching, an overlay or the screensaver misbehaves, the question is usually what the shell, labwc and the app said to each other. Those are Wayland messages, and there are two ways to read them.
+
+- **Built in, nothing to install:** start any Wayland program with `WAYLAND_DEBUG=1` and it prints every message it sends and receives to its error output (`client` or `server` instead of `1` picks one side) [C] ([wayland-debug readme](https://github.com/wmww/wayland-debug/blob/fa01b14bb667dea1434c8c1b7fa4adf0f0320b8a/readme.md#pipefile-modes)). Example: `WAYLAND_DEBUG=1 foot 2> foot-wayland.log`.
+- **Easier to read: [wayland-debug](https://github.com/wmww/wayland-debug)**, a Python command-line tool (MIT licence; last change 2026-10-23) that turns that output into a list you can filter, and can pause a program when a chosen message arrives [C] ([readme](https://github.com/wmww/wayland-debug/blob/fa01b14bb667dea1434c8c1b7fa4adf0f0320b8a/readme.md)). **Not installed anywhere yet**, and installing it needs the lead's OK. Fedora 45 has no package (checked in `hearth-f45`, 2026-12-10) [C]. Upstream offers a snap or a copy of the code, run as `./main.py`.
+  - Read a saved log, showing only the app's text-box messages: `wayland-debug -l foot-wayland.log -f 'zwp_text_input_v3'`. The keyboard's own side is in `hearth-keyboard`'s log: filter on `zwp_input_method_v2, zwp_virtual_keyboard_v1`. For app switching, filter the shell's log on `zwlr_foreign_toplevel_handle_v1`.
+  - Read live: `WAYLAND_DEBUG=1 program 2>&1 | wayland-debug -p`.
+  - Limits: reading a log can't tell connections apart when one program opens more than one. Its run mode (`-r`) works around that with a patched libwayland, and its pause mode needs a debug build of libwayland. The snap carries both; a copy of the code has to build one (`resources/get-libwayland.sh`) [C].
+
 ## The hardware box: the OptiPlex
 
 *Set up 2026-12-05, at the lead's request.* Until Hearth's own image exists, the OptiPlex (its hardware: [test boxes](learnings/hardware.md)) runs plain Fedora 45 with the same packages as `hearth-f45`, so the shell can be tried on a real screen and real graphics.
