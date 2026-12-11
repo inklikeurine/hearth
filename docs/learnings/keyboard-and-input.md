@@ -1,6 +1,6 @@
 # Keyboard and input
 
-The Wayland protocols an on-screen keyboard uses, which apps speak them, keyboards to borrow from, how TV platforms lay out their keyboards, and what remotes send. Tags: [C] primary source read, [T] tested, [S] secondary source, [M] memory. Read 2026-11-20 to 11-26.
+The Wayland protocols an on-screen keyboard uses, which apps speak them, keyboards to borrow from, how TV platforms lay out their keyboards, and what remotes send. Tags: [C] primary source read, [T] tested, [S] secondary source, [M] memory. Read 2026-11-20 to 11-26; Qt Virtual Keyboard 2026-12-10.
 
 ## What we know
 
@@ -43,7 +43,7 @@ So the line above the keys shows exactly what an app sends, and adds what the on
 |---|---|---|---|
 | [plasma-keyboard](https://github.com/KDE/plasma-keyboard) (KDE, Qt 6 QML, v6.8.3) | Mostly GPL-2.0-only OR GPL-3.0-only; 56 files Qt's GPL-3.0-only | Layouts for dozens of languages, D-pad navigation (`keyboardNavigationEnabled`, which Bigscreen turns on), word candidates, composers for complex scripts | Speaks input-method v1, so KWin only; layouts are QML packages tied to its own key items |
 | [Stevia](https://gitlab.gnome.org/World/Phosh/stevia) (Phosh, GTK, v0.59.0) | GPL-3.0-or-later | Drives input-method v2, virtual-keyboard and layer-shell on wlroots; completion (presage) and correction (hunspell) | Touch-first; needs phoc's private protocol, so it doesn't run on labwc. Fedora 45 ships 0.57.0 on GTK3 |
-| [Qt Virtual Keyboard](https://github.com/qt/qtvirtualkeyboard) (v6.12.0) | GPL-3.0-only or commercial | QML layouts and styles, arrow-key navigation, prediction plug-ins | Runs inside one Qt app |
+| [Qt Virtual Keyboard](https://github.com/qt/qtvirtualkeyboard) (v6.12.1; Fedora 45: 6.11.2) | GPL-3.0-only or commercial | QML layouts and styles, arrow-key navigation, prediction plug-ins | Runs inside one Qt app; [read closely below](#qt-virtual-keyboard-read-closely) |
 | [wvkbd](https://github.com/jjsullivan5196/wvkbd) (C, v0.21) | GPL-3.0 | Smallest example of the same protocols | Pointer and touch only |
 | [Squeekboard](https://gitlab.gnome.org/World/Phosh/squeekboard) | GPL-3.0 [S] | Same protocols plus text-input v3 | Unmaintained |
 | [Maliit](https://github.com/maliit/keyboard) (Qt 5, 2022) | LGPL | QML keyboard | No navigation code found |
@@ -51,6 +51,19 @@ So the line above the keys shows exactly what an app sends, and adds what the on
 | [gamepad-osk](https://github.com/0x90shell/gamepad-osk) (Go, SDL3) | MIT | A controller-driven keyboard | Small, new [S] |
 
 No maintained open-source gamepad wheel (Steam's old Daisywheel) was found. GPL-2.0-only code doesn't mix with GPL-3.0 code.
+
+### Qt Virtual Keyboard, read closely
+Source: tag v6.12.1 of the GitHub mirror. Links go to that tag.
+- **How text reaches an app.** It's a Qt input-method plug-in, loaded with `QT_IM_MODULE=qtvirtualkeyboard`. It types into the focused box in its own process, and has no Wayland code at all [C] ([platforminputcontext.cpp](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/virtualkeyboard/platforminputcontext.cpp)). Typing into other apps would take a hidden stand-in box in `hearth-keyboard` and a translation into input-method v2 calls.
+- **The catch.** It hides itself when its program has no focused box [C]. Hearth's layer-shell strip never takes focus (taking it would make the app switch text input off), so the stand-in would have to be forced in through Qt's platform-plugin layer, which isn't stable public API [M]. Backspace and Enter go to the focus window, or to the program's first window with `QT_VIRTUALKEYBOARD_FORCE_EVENTS_WITHOUT_FOCUS` set [C] ([qvirtualkeyboardinputcontext.cpp](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/virtualkeyboard/qvirtualkeyboardinputcontext.cpp)).
+- **Arrow keys.** Built in, and switchable while running since Qt 6.11 (`VirtualKeyboardSettings.arrowKeyNavigationEnabled`) [C]. It reads only the arrows and Return, and moves a point across the keys, picking the key under it [C] ([Keyboard.qml](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/components/Keyboard.qml), `navigateToNextKey`).
+- **Layouts.** Rows of keys in QML, with extra folders through `QT_VIRTUALKEYBOARD_LAYOUT_PATH`; rows don't scroll; nothing like a gamepad wheel [C]. A layout per kind of field comes from the box's Qt hints (`dialpad`, `digits`, `numbers`, `symbols`) [C]. 45 language folders plus Chinese, Japanese, Korean and Thai input methods; the files use its own key items, so they can't be lifted as they are [C].
+- **Shift.** One press shifts the next letter, two presses within the double-click time lock it, one more turns it off [C] ([shifthandler.cpp](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/virtualkeyboard/shifthandler.cpp)). Digits don't turn into symbols on Shift unless a layout does it [C].
+- **Suggestion list and typed line.** The list sits above the keys, set in `Keyboard.qml`; a style can't move it [C]. Its public model (`QVirtualKeyboardSelectionListModel`) lets a program draw its own list [C]. "Full screen mode" shows the box's text in the panel, and nothing for a password box [C].
+- **Styles.** One QML file of components (key, Enter, Shift, suggestion row, highlight) [C] ([KeyboardStyle.qml](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/styles/KeyboardStyle.qml)).
+- **The hunspell plug-in.** Completes and corrects the word being typed, which it holds as unfinished preedit text until Space or a pick [C] ([hunspellinputmethod.cpp](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/plugins/hunspell/module/hunspellinputmethod.cpp)). A word hunspell doesn't know goes into a user list of up to 100 words, ranked first and saved at once in `~/.config/qtvirtualkeyboard/hunspell/userdictionary-<language>.txt`. It learns nothing in sensitive or hidden boxes and suggests nothing in hidden or no-prediction boxes [C] ([hunspellinputmethod_p.cpp](https://github.com/qt/qtvirtualkeyboard/blob/v6.12.1/src/plugins/hunspell/module/hunspellinputmethod_p.cpp)). It doesn't rank by how often a word is typed [C]. Fedora 45's package links the system hunspell [T, `dnf repoquery` in the dev box].
+- **Licence.** The code is `LicenseRef-Qt-Commercial OR GPL-3.0-only`. It mixes with Hearth's GPL-3.0-or-later, and the program as shipped would be GPL-3.0-only [C].
+- **What it would have replaced.** The layouts, the key grid's arrow movement, the key screens and Shift: about 900 of `hearth-keyboard`'s 3,000 lines. The Wayland link, text-box tracking, key rules, typed line and wheel would have stayed Hearth's own. Everything needed is reachable from outside (settings, layout and style folders, public models), so neither a fork nor a patched package would have been needed.
 
 ### TV keyboard layouts
 - No maker states its key arrangement in text; Google, Roku, Apple, Microsoft, Sony and Valve all NOT FOUND [C] ([Android](https://developer.android.com/training/tv/get-started/onscreen-keyboard), [Roku](https://developer.roku.com/dev/docs/dynamic-keyboard-base), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards)).
@@ -83,6 +96,7 @@ No maintained open-source gamepad wheel (Steam's old Daisywheel) was found. GPL-
 ## What we chose
 - Key handling and held keys: [design doc, Key handling](../design.md#key-handling).
 - The keyboard's makeup, layouts and field kinds: [design doc, On-screen keyboard](../design.md#on-screen-keyboard).
+- Hearth's own engine, borrowing from Qt Virtual Keyboard rather than built on it: [design doc, On-screen keyboard](../design.md#on-screen-keyboard).
 - Gamepads and CEC later, in their own program: [design doc, Gamepads and HDMI-CEC](../design.md#gamepads-and-hdmi-cec).
 
 ## Still to test

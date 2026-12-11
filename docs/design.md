@@ -268,6 +268,9 @@ Agreed (the lead, 2026-12-07):
 - What's typed shows on a line above the keys; in a password box as one dot per character.
 - No password note: the dots say enough.
 
+Agreed (the lead, 2026-12-10):
+- Keep Hearth's own keyboard engine rather than building it on Qt Virtual Keyboard. Borrow from Qt Virtual Keyboard instead: its hunspell plug-in's approach for word suggestions, and its layouts as the reference for other languages ([keyboard and input](learnings/keyboard-and-input.md#qt-virtual-keyboard-read-closely)).
+
 Provisional (the lead, 2026-11-24), tested on a TV before 1.0.0 ships:
 - A Qt QML keyboard talking input-method v2 the way Stevia does; the protocol files come from Stevia. Claude's pick: the layouts and navigation are written fresh, not taken from plasma-keyboard, whose layouts are QML packages tied to its own key items and input-method v1; navigation is in C++ so every layout is tested without a screen. Bringing in plasma-keyboard's layout data later, for other languages, is the lead's call.
 - Honour a web page's `inputmode="none"` through the bridge, since Firefox doesn't pass it on.
