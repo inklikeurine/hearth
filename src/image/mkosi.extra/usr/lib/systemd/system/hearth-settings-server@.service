@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The Updates page's own update server: the instance is its address, escaped
+# as systemd-escape does. Started by the page, allowed by
+# /usr/share/polkit-1/rules.d/50-hearth-settings.rules.
+
+[Unit]
+Description=Hearth settings: updates from %I
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/hearth/settings update-server %I

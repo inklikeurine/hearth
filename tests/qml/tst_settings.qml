@@ -5,6 +5,7 @@ import QtTest
 import Hearth.Apps
 import Hearth.Controls
 import Hearth.Settings
+import Hearth.System
 import Hearth.Theme
 
 Item {
@@ -21,10 +22,20 @@ Item {
         id: contrast
     }
 
+    Power {
+        id: power
+    }
+
+    Recovery {
+        id: recovery
+    }
+
     SettingsScreen {
         id: screen
 
         anchors.fill: parent
+        power: power
+        recovery: recovery
         settings: shellSettings
     }
 
@@ -110,6 +121,33 @@ Item {
                     tag: "Keyboard",
                     page: 3,
                     names: ["layout"]
+                },
+                // Away from a Hearth box: no Wi-Fi, no time zones to pick a
+                // place in, nothing to go back to.
+                {
+                    tag: "Network",
+                    page: 4,
+                    names: ["boxName"]
+                },
+                {
+                    tag: "Time and language",
+                    page: 5,
+                    names: ["area", "language", "region"]
+                },
+                {
+                    tag: "Updates",
+                    page: 6,
+                    names: ["check", "pause", "server"]
+                },
+                {
+                    tag: "Developer mode",
+                    page: 7,
+                    names: ["ssh", "findKeys", "moreLogs"]
+                },
+                {
+                    tag: "Reset",
+                    page: 8,
+                    names: ["resetSettings", "factoryReset"]
                 }
             ];
         }
@@ -120,6 +158,37 @@ Item {
                 verify(control(name).activeFocus, name + " isn't focused");
                 keyClick(Qt.Key_Down);
             }
+        }
+
+        function test_resetAsksFirstAndBackKeeps() {
+            screen.openPage(8);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            // Keeping is what's focused, so a stray OK erases nothing.
+            verify(control("keep").activeFocus);
+            verify(control("confirm").visible);
+            verify(!control("factoryReset").visible);
+            screen.goBack();
+            compare(screen.open, 8);
+            verify(control("factoryReset").visible);
+            verify(!control("confirm").visible);
+        }
+
+        function test_networkSaysHowToConnect() {
+            screen.openPage(4);
+            compare((control("status") as Label).text, "Not connected. Plug in a cable.");
+        }
+
+        // The page opens on a row, not a text box, so the keyboard stays away.
+        function test_boxNameIsTypedOnlyWhenAsked() {
+            screen.openPage(4);
+            verify(control("boxName").activeFocus);
+            verify(!control("name").visible);
+            keyClick(Qt.Key_Return);
+            verify(control("name").activeFocus);
+            screen.goBack();
+            compare(screen.open, 4);
+            verify(control("boxName").activeFocus);
         }
 
         function test_themeIsTriedBeforeItsUsed() {

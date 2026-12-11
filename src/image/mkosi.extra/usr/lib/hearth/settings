@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The box-wide Settings pages' side of the system. Runs as root, one change at a
+# time (hearth-settings@CHANGE.service, hearth-settings-server@.service).
+# Updates:
+#   settings updates-pause-week   no updates for 7 days, then as usual
+#   settings updates-pause-month  no updates for 30 days, then as usual
+#   settings updates-off          no updates until they're turned back on
+#   settings updates-on           updates as usual
+#   settings update-server URL    get updates from URL (http or https)
+#   settings update-server-default  get updates from Hearth's own server
+#   settings go-back              go back to the version before this one and
+#                                 skip this one from now on, from the next start
+# Reset:
+#   settings factory-reset        erase the data partition at the next start
+# Developer mode:
+#   settings ssh-on, ssh-off      SSH, now and at every start (keys only)
+#   settings ssh-keys-find        look for SSH public keys on a USB stick
+#   settings ssh-keys-add         let in the keys ssh-keys-find found
+#   settings ssh-keys-cancel      forget them instead
+#   settings ssh-keys-remove      let in no keys
+#   settings more-logs-on, more-logs-off  the compositor's debug messages in the
+#                                 session's log, from the next session
+# What the pages read is in /var/lib/hearth and /run/hearth, readable by all.
+# HEARTH_ROOT puts every file it reads or writes under another folder, for tests.
+
+set -euo pipefail
+
+root="${HEARTH_ROOT:-}"
+systemctl="${HEARTH_SYSTEMCTL:-systemctl}"
+lsblk="${HEARTH_LSBLK:-lsblk}"
+recovery="${HEARTH_RECOVERY:-/usr/lib/hearth/recovery}"
+run="$root/run/hearth"
+state="$root/var/lib/hearth"
+keys="$root/root/.ssh/authorized_keys"
+
+# Written so a power cut straight after doesn't lose it.
+save() {
+    mkdir -p "$(dirname "$1")"
+    printf '%s\n' "$2" >"$1.new"
+    sync "$1.new"
+    mv "$1.new" "$1"
+    sync "$(dirname "$1")"
+}
+
+pause_for() {
+    save "$state/update-pause" "until $(($(date +%s) + $1 * 86400))"
+    echo "hearth-settings: no updates for $1 days"
+}
+
+update_server() {
+    # Letters, digits and what a URL needs; nothing a transfer file or a shell
+    # could read as more than an address.
+    if [[ ! "$1" =~ ^https?://[A-Za-z0-9._~:/@%+-]+$ ]]; then
+        echo "hearth-settings: not an update server's address: $1" >&2
+        return 1
+    fi
+    save "$state/update-server" "$1"
+    echo "hearth-settings: updates from $1"
+}
+
+# Same as diagnostics in the recovery menu (/usr/lib/hearth/recovery).
+find_stick() {
+    "$lsblk" -rnpo NAME,TRAN,FSTYPE | awk '$2 == "usb" && $3 ~ /^(vfat|exfat|ntfs|ntfs3|ext[234]|btrfs)$/ { print $1; exit }'
+}
+
+# Public keys in the stick's top folder: *.pub files and authorized_keys. Each
+# one ssh-keygen accepts goes in /run/hearth/ssh-keys-found, its fingerprint in
+# /run/hearth/ssh-keys-found.txt for the page, and "none" or "no-stick" there
+# when there's nothing to add.
+ssh_keys_find() {
+    local stick target file line found="$run/ssh-keys-found" mounted=""
+    mkdir -p "$run"
+    rm -f "$found" "$found.txt"
+    if [[ -n "${HEARTH_USB:-}" ]]; then
+        target="$HEARTH_USB"
+    else
+        stick="$(find_stick)"
+        if [[ -z "$stick" ]]; then
+            echo "no-stick" >"$found.txt"
+            echo "hearth-settings: no USB stick to read keys from" >&2
+            return 1
+        fi
+        target="$root/run/hearth-usb"
+        mkdir -p "$target"
+        mount -o ro "$stick" "$target"
+        mounted=1
+    fi
+    : >"$found"
+    for file in "$target"/*.pub "$target"/authorized_keys; do
+        [[ -f "$file" ]] || continue
+        while IFS= read -r line; do
+            [[ "$line" =~ ^(ssh|ecdsa|sk)- ]] || continue
+            if ssh-keygen -l -f /dev/stdin <<<"$line" >/dev/null 2>&1 && ! grep -qxF -- "$line" "$found"; then
+                printf '%s\n' "$line" >>"$found"
+            fi
+        done <"$file"
+    done
+    if [[ -n "$mounted" ]]; then
+        umount "$target"
+    fi
+    if [[ ! -s "$found" ]]; then
+        rm -f "$found"
+        echo "none" >"$found.txt"
+        echo "hearth-settings: no SSH public keys on the stick" >&2
+        return 1
+    fi
+    ssh-keygen -l -f "$found" >"$found.txt"
+    echo "hearth-settings: $(wc -l <"$found") SSH keys found on the stick"
+}
+
+# The fingerprints of the keys let in, for the page.
+list_keys() {
+    if [[ -s "$keys" ]]; then
+        mkdir -p "$state"
+        ssh-keygen -l -f "$keys" >"$state/ssh-keys.txt"
+    else
+        rm -f "$state/ssh-keys.txt"
+    fi
+}
+
+ssh_keys_add() {
+    local line found="$run/ssh-keys-found"
+    if [[ ! -s "$found" ]]; then
+        echo "hearth-settings: no keys found to add" >&2
+        return 1
+    fi
+    mkdir -p "$(dirname "$keys")"
+    chmod 0700 "$(dirname "$keys")"
+    touch "$keys"
+    chmod 0600 "$keys"
+    while IFS= read -r line; do
+        grep -qxF -- "$line" "$keys" || printf '%s\n' "$line" >>"$keys"
+    done <"$found"
+    sync "$keys"
+    rm -f "$found" "$found.txt"
+    list_keys
+    echo "hearth-settings: SSH keys added"
+}
+
+case "${1:-}" in
+updates-pause-week) pause_for 7 ;;
+updates-pause-month) pause_for 30 ;;
+updates-off)
+    save "$state/update-pause" "off"
+    echo "hearth-settings: no updates until they're turned back on"
+    ;;
+updates-on)
+    rm -f "$state/update-pause"
+    echo "hearth-settings: updates as usual"
+    ;;
+update-server) update_server "${2:-}" ;;
+update-server-default)
+    rm -f "$state/update-server"
+    echo "hearth-settings: updates from Hearth's own server"
+    ;;
+go-back) HEARTH_FROM_SETTINGS=1 "$recovery" previous ;;
+factory-reset)
+    "$systemctl" start systemd-factory-reset-request.service
+    echo "hearth-settings: the data partition is erased at the next start"
+    ;;
+ssh-on)
+    "$systemctl" enable --now sshd.service
+    save "$state/developer-ssh" "on"
+    echo "hearth-settings: SSH on"
+    ;;
+ssh-off)
+    "$systemctl" disable --now sshd.service
+    rm -f "$state/developer-ssh"
+    echo "hearth-settings: SSH off"
+    ;;
+ssh-keys-find) ssh_keys_find ;;
+ssh-keys-add) ssh_keys_add ;;
+ssh-keys-cancel)
+    rm -f "$run/ssh-keys-found" "$run/ssh-keys-found.txt"
+    echo "hearth-settings: found SSH keys not added"
+    ;;
+ssh-keys-remove)
+    rm -f "$keys"
+    list_keys
+    echo "hearth-settings: no SSH keys let in"
+    ;;
+more-logs-on)
+    save "$state/more-logs" "on"
+    echo "hearth-settings: more logs from the next session"
+    ;;
+more-logs-off)
+    rm -f "$state/more-logs"
+    echo "hearth-settings: usual logs from the next session"
+    ;;
+*)
+    sed -n '4,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    exit 2
+    ;;
+esac

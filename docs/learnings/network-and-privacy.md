@@ -81,11 +81,11 @@ Proposed by Claude; the lead agreed the defaults and reach on 2026-12-07 ([desig
 ### What the built-in user may do [T]
 In a VM, 2026-12-10, `pkcheck` for each of the 159 polkit actions against the shell's process (user `hearth`, active local session, no extra groups). Allowed without a password:
 - Power: power off, restart, suspend, hibernate, holding off sleep and shutdown, restarting into the boot menu or firmware setup (logind).
-- Network: switch networking and Wi-Fi on and off, connect, scan, share, and change connections that belong to the user (NetworkManager). Connections for the whole box (`settings.modify.system`) need a Hearth rule; the Network settings page brings it.
+- Network: switch networking and Wi-Fi on and off, connect, scan, share, and change connections that belong to the user (NetworkManager). Connections for the whole box (`settings.modify.system`) need a Hearth rule: `50-hearth-settings.rules` gives them to the `hearth-admin` group.
 - Flatpak: update apps and runtimes, install runtimes, change remotes. Installing an app needs a Hearth rule, which the admin PIN may guard.
 - Running sandboxes and mounting images through systemd's helpers, which exist for unprivileged use; registering containers (machined).
 - Systemd's update service: checking for and installing the newest version. Hearth refuses this to everyone but root (`40-hearth-updates.rules`), since it would skip Hearth's updater and its list of versions that failed. With the rule in place, `pkcheck` refuses every `org.freedesktop.sysupdate1` action.
-- Not allowed: starting or stopping system services, setting the time zone, language or box name. Settings pages that need them bring their own rules, decided by Unix group ([design doc](../design.md#settings-app)).
+- Not allowed: starting or stopping system services, setting the time zone, language or box name. Hearth's settings rule (`50-hearth-settings.rules`) gives the `hearth-admin` group, which the built-in user is in, the time zone, language and box name, and starting Hearth's own settings services (`hearth-settings@CHANGE.service`) and its updater, nothing else ([design doc](../design.md#settings-app)).
 
 ### Supply chain
 - A box that installs the newest release from a GitHub repo automatically installs a bad release on every box within a week if that account is taken over or a bad change slips in. Mozilla's signing doesn't stop it: unlisted signing is automatic, not human-reviewed [C] ([Firefox and web apps](firefox-and-web-apps.md)).

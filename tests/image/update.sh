@@ -25,7 +25,8 @@ check() {  # description, command...
     fi
 }
 
-# A fresh box on VERSION, whose update server offers NEW (empty: nothing).
+# A fresh box on VERSION, whose update server offers NEW (empty: nothing;
+# "unreachable": the server can't be reached).
 box() {
     rm -rf "$work/root"
     mkdir -p "$work/root/usr/lib" "$work/root/boot/EFI/Linux" "$work/root/sys/firmware/efi/efivars"
@@ -33,6 +34,8 @@ box() {
     cat >"$work/sysupdate" <<END
 #!/bin/sh
 echo "\$*" >>"$work/root/sysupdate.log"
+case "\$1" in --definitions=*) shift ;; esac
+[ "$2" = unreachable ] && { echo "Transfer failed: Could not connect to server" >&2; exit 1; }
 [ "\$1" = check-new ] && [ -n "$2" ] && echo "$2"
 exit 0
 END
@@ -45,6 +48,7 @@ helper() {
 has() { [[ -f "$work/root/$1" ]] && [[ "$(cat "$work/root/$1")" == "$2" ]]; }
 missing() { [[ ! -e "$work/root/$1" ]]; }
 installed() { grep -qx "update $1" "$work/root/sysupdate.log"; }
+fails() { ! "$@"; }
 
 echo "== install"
 box 0.1.0 0.2.0
@@ -62,6 +66,45 @@ mkdir -p "$work/root/var/lib/hearth"
 echo 0.3.0 >"$work/root/var/lib/hearth/bad-versions"
 helper install
 check "a version that failed to boot isn't installed again" test "$(grep -c '^update' "$work/root/sysupdate.log")" = 0
+
+echo "== paused, off, or from another server (the Updates page)"
+box 0.1.0 0.2.0
+mkdir -p "$work/root/var/lib/hearth"
+echo "until $(($(date +%s) + 3600))" >"$work/root/var/lib/hearth/update-pause"
+helper install
+check "paused: nothing is checked or installed" missing sysupdate.log
+echo "until $(($(date +%s) - 60))" >"$work/root/var/lib/hearth/update-pause"
+helper install
+check "a pause that's over: updates as usual" installed 0.2.0
+check "  and the pause is forgotten" missing var/lib/hearth/update-pause
+box 0.1.0 0.2.0
+mkdir -p "$work/root/var/lib/hearth"
+echo off >"$work/root/var/lib/hearth/update-pause"
+helper install
+check "off: nothing is checked or installed" missing sysupdate.log
+check "  until turned back on" has var/lib/hearth/update-pause off
+box 0.1.0 0.2.0
+helper install
+check "each check is noted for the page" test -s "$work/root/var/lib/hearth/last-check"
+box 0.1.0 unreachable
+check "an unreachable server: the check fails" fails helper install
+check "  and isn't noted as a check" missing var/lib/hearth/last-check
+box 0.1.0 0.2.0
+mkdir -p "$work/root/var/lib/hearth"
+mkdir -p "$work/root/usr/lib/sysupdate.d"
+for file in "$repo"/src/image/mkosi.extra/usr/lib/sysupdate.d/*.transfer; do
+    sed 's|@UPDATE_URL@|http://hearth.example/|' "$file" >"$work/root/usr/lib/sysupdate.d/$(basename "$file")"
+done
+echo "http://10.1.2.3:8765/" >"$work/root/var/lib/hearth/update-server"
+helper install
+check "another server: sysupdate gets its own transfer files" grep -q -- "--definitions=$work/root/run/hearth/sysupdate.d check-new" "$work/root/sysupdate.log"
+check "  pointing there" test "$(grep -h '^Path=http' "$work/root/run/hearth/sysupdate.d"/*.transfer | sort -u)" = "Path=http://10.1.2.3:8765/"
+check "  and nothing else changed" diff <(grep -hv '^Path=http' "$work/root/usr/lib/sysupdate.d"/*.transfer) \
+    <(grep -hv '^Path=http' "$work/root/run/hearth/sysupdate.d"/*.transfer)
+rm "$work/root/var/lib/hearth/update-server"
+: >"$work/root/sysupdate.log"
+helper install
+check "Hearth's own server again: no transfer files of its own" grep -qx "check-new" "$work/root/sysupdate.log"
 
 echo "== after-boot"
 box 0.2.0 ""

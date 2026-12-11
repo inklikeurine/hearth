@@ -41,8 +41,12 @@ start_session() {
         echo "hearth-session: using labwc's settings as shipped" >&2
         config="$data/labwc"
     fi
+    # Developer mode's "More logs" (/usr/lib/hearth/settings): labwc's debug
+    # messages in the session's log.
+    local more=()
+    [[ -e /var/lib/hearth/more-logs ]] && more=(--debug)
     # labwc splits -S itself; printf keeps a path with spaces in one piece.
-    exec labwc -C "$config" -S "$(printf '%q' "$here/hearth-session") --inside"
+    exec labwc "${more[@]}" -C "$config" -S "$(printf '%q' "$here/hearth-session") --inside"
 }
 
 # Runs a program again when it crashes, but not forever. The count starts over

@@ -4,6 +4,7 @@ import QtQuick
 import org.kde.ki18n
 import Hearth.Apps
 import Hearth.Controls
+import Hearth.System
 import Hearth.Theme
 
 // The list of settings pages, and the one that's open.
@@ -26,11 +27,33 @@ FocusScope {
         {
             name: KI18n.i18n("Keyboard"),
             file: "KeyboardPage"
+        },
+        {
+            name: KI18n.i18n("Network"),
+            file: "NetworkPage"
+        },
+        {
+            name: KI18n.i18n("Time and language"),
+            file: "TimePage"
+        },
+        {
+            name: KI18n.i18n("Updates"),
+            file: "UpdatesPage"
+        },
+        {
+            name: KI18n.i18n("Developer mode"),
+            file: "DeveloperPage"
+        },
+        {
+            name: KI18n.i18n("Reset"),
+            file: "ResetPage"
         }
     ]
     // The page that's open, by its place in the list; -1 is the list itself.
     property int open: -1
     required property ShellSettings settings
+    required property Power power
+    required property Recovery recovery
 
     signal closed
 
@@ -128,7 +151,7 @@ FocusScope {
             active: screen.open >= 0
             anchors.fill: parent
             focus: screen.open >= 0
-            sourceComponent: [appearance, accessibility, remotes, keyboard][screen.open] ?? null
+            sourceComponent: [appearance, accessibility, remotes, keyboard, networkPage, time, updates, developer, reset][screen.open] ?? null
         }
     }
 
@@ -164,6 +187,60 @@ FocusScope {
 
         KeyboardPage {
             focus: true
+            settings: screen.settings
+        }
+    }
+
+    Component {
+        id: networkPage
+
+        NetworkPage {
+            focus: true
+            // The box-wide pages read the box afresh each time they open.
+            network: NetworkSettings {}
+            settings: screen.settings
+        }
+    }
+
+    Component {
+        id: time
+
+        TimePage {
+            focus: true
+            settings: screen.settings
+            time: TimeAndLanguage {}
+        }
+    }
+
+    Component {
+        id: updates
+
+        UpdatesPage {
+            box: BoxSettings {}
+            focus: true
+            power: screen.power
+            settings: screen.settings
+        }
+    }
+
+    Component {
+        id: developer
+
+        DeveloperPage {
+            box: BoxSettings {}
+            focus: true
+            settings: screen.settings
+        }
+    }
+
+    Component {
+        id: reset
+
+        ResetPage {
+            box: BoxSettings {}
+            focus: true
+            power: screen.power
+            recovery: screen.recovery
             settings: screen.settings
         }
     }

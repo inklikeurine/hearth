@@ -7,6 +7,8 @@ qt_add_qml_module(hearth-system
     URI Hearth.System
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Hearth/System
     SOURCES
+        boxsettings.cpp
+        boxsettings.h
         buses.cpp
         buses.h
         idlewatcher.cpp
@@ -15,6 +17,8 @@ qt_add_qml_module(hearth-system
         installer.h
         mediaplayers.cpp
         mediaplayers.h
+        networksettings.cpp
+        networksettings.h
         networkstate.cpp
         networkstate.h
         notifications.cpp
@@ -25,6 +29,8 @@ qt_add_qml_module(hearth-system
         recovery.h
         screensaverinhibits.cpp
         screensaverinhibits.h
+        timeandlanguage.cpp
+        timeandlanguage.h
         updates.cpp
         updates.h
         volume.cpp

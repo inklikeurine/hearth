@@ -108,6 +108,10 @@ echo 0.2.0 >"$work/root/var/lib/hearth/bad-versions"
 touch "$work/root/boot/EFI/Linux/hearth_0.2.0+0-3.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0.efi"
 helper at-boot
 check "nor one that failed to boot" has run/hearth/previous-version ""
+box 0.2.0
+touch "$work/root/boot/EFI/Linux/hearth_0.1.0.efi" "$work/root/boot/EFI/Linux/hearth_0.2.0.efi"
+helper at-boot
+check "on every start, for the Updates page too" has run/hearth/previous-version 0.1.0
 
 echo "== at-boot: safe mode"
 box 0.2.0
@@ -123,6 +127,10 @@ check "previous: refused outside the menu" refused previous
 check "safe-mode: refused outside the menu" refused safe-mode
 check "factory-reset: refused outside the menu" refused factory-reset
 check "diagnostics: refused outside the menu" refused diagnostics
+touch "$work/root/boot/EFI/Linux/hearth_0.1.0.efi" "$work/root/boot/EFI/Linux/hearth_0.2.0.efi"
+check "previous: allowed for Settings' helper" env HEARTH_FROM_SETTINGS=1 \
+    HEARTH_ROOT="$work/root" HEARTH_BOOT=/boot HEARTH_SYSTEMCTL="$work/systemctl" "$helper" previous
+check "  which goes back as the menu does" test -e "$work/root/boot/EFI/Linux/hearth_0.2.0+0.efi"
 
 box 0.2.0 hearth.recovery
 touch "$work/root/boot/EFI/Linux/hearth_0.1.0.efi" "$work/root/boot/EFI/Linux/hearth_0.2.0+1-2.efi"

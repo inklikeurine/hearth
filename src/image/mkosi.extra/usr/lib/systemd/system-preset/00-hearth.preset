@@ -5,6 +5,7 @@ enable NetworkManager.service
 enable hearth-firewall.service
 # hearth.local, on the home network only.
 enable avahi-daemon.service
+enable hearth-box-name.path
 # Starts the session at boot.
 enable greetd.service
 # Developer mode turns it on.

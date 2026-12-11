@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Avahi reads the box's name only when it starts, so a new name from Settings,
+# or from hostnamectl, restarts it.
+[Unit]
+Description=Watch for a new name for the box
+
+[Path]
+PathChanged=/etc/hostname
+
+[Install]
+WantedBy=paths.target

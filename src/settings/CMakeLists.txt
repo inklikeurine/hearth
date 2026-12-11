@@ -7,14 +7,20 @@ qt_add_qml_module(hearth-settings
     QML_FILES
         AccessibilityPage.qml
         AppearancePage.qml
+        DeveloperPage.qml
         KeyboardPage.qml
+        NetworkPage.qml
         RemotesPage.qml
+        ResetPage.qml
         SettingsPage.qml
         SettingsScreen.qml
+        TimePage.qml
+        UpdatesPage.qml
     DEPENDENCIES
         TARGET hearth-apps
         TARGET hearth-controls
         TARGET hearth-session-lib
+        TARGET hearth-system
         TARGET hearth-theme
 )
 target_link_libraries(hearth-settings PUBLIC
@@ -24,6 +30,8 @@ target_link_libraries(hearth-settings PUBLIC
     hearth-controlsplugin
     hearth-session-lib
     hearth-session-libplugin
+    hearth-system
+    hearth-systemplugin
     hearth-theme
     hearth-themeplugin
     Qt6::Quick
