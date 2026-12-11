@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Before the session starts: the recovery menu, safe mode, or as usual. Each
+# start that isn't on trial is counted here, as early as the data partition
+# allows, so turning the box off during startup counts too.
+[Unit]
+# Not while installing from the stick.
+ConditionKernelCommandLine=!hearth.installer
+Description=Choose between Hearth's recovery menu, safe mode and a usual start
+Documentation=file:/usr/lib/hearth/recovery
+After=local-fs.target
+Before=greetd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/hearth/recovery at-boot
+
+[Install]
+WantedBy=multi-user.target

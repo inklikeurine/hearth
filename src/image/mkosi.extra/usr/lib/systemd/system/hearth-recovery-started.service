@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Start counting failed starts from 0
+Documentation=file:/usr/lib/hearth/recovery
+After=hearth-recovery-boot.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/hearth/recovery started

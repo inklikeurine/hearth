@@ -51,6 +51,10 @@ qt_add_executable(tst_updates cpp/tst_updates.cpp)
 target_link_libraries(tst_updates PRIVATE hearth-system Qt6::Test)
 add_test(NAME updates COMMAND tst_updates)
 
+qt_add_executable(tst_recovery cpp/tst_recovery.cpp)
+target_link_libraries(tst_recovery PRIVATE hearth-system Qt6::Test)
+add_test(NAME recovery COMMAND tst_recovery)
+
 qt_add_executable(tst_menuapi cpp/tst_menuapi.cpp)
 target_link_libraries(tst_menuapi PRIVATE hearth-session-lib Qt6::Test)
 add_test(NAME menuapi COMMAND tst_menuapi)
@@ -107,3 +111,4 @@ add_subdirectory(keyboard)
 add_subdirectory(session)
 
 add_test(NAME image-update COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/update.sh)
+add_test(NAME image-recovery COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/recovery.sh)

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The shell leaves these once its first screen shows.
+[Unit]
+ConditionKernelCommandLine=!hearth.installer
+Description=Watch for Hearth's first screen
+
+[Path]
+PathExists=/run/hearth/home-shown
+PathExists=/run/hearth/recovery-shown
+
+[Install]
+WantedBy=paths.target

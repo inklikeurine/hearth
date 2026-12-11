@@ -34,12 +34,12 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 | `src/shell/controls` | `Hearth.Controls` | Hearth's own controls: buttons, tiles, list rows, toggles, sliders, text boxes, dialogs, icons |
 | `src/shell/apps` | `Hearth.Apps` | The installed apps, starting them, the profile's settings file |
 | `src/shell/session` | `Hearth.Session` | Windows, app switching, keys from labwc, the menu API, labwc's settings |
-| `src/shell/system` | `Hearth.System` | Power, network state, volume, notifications, media players, idle time, apps asking to keep the screen on, updates (restart at a quiet moment, the good-boot report, rollback news), the installer's client |
+| `src/shell/system` | `Hearth.System` | Power, network state, volume, notifications, media players, idle time, apps asking to keep the screen on, updates (restart at a quiet moment, the good-boot report, rollback news), the installer's client, the recovery menu's choices |
 | `src/shell/failures` | `Hearth.Failures` | Failure screens, [error codes](error-codes.md), QR codes |
 | `src/shell/overlays` | `Hearth.Overlays` | Windows above apps (layer shell) |
 | `src/shell/panels` | `Hearth.Panels` | The status bar, the system menu, notifications, volume, the screensaver |
 | `src/settings` | `Hearth.Settings` | Settings and its pages |
-| `src/shell` | `Hearth.Shell` | `Main.qml`, which ties them together, and the home screen; `Installer.qml`, shown instead on the USB stick (`hearth.installer` on the kernel command line); `SessionFailure.qml`, after three crashes in a row |
+| `src/shell` | `Hearth.Shell` | `Main.qml`, which ties them together, and the home screen; `Installer.qml`, shown instead on the USB stick (`hearth.installer` on the kernel command line); `Recovery.qml`, shown instead when the image's recovery helper opens the menu (`/run/hearth-recovery`); `SessionFailure.qml`, after three crashes in a row |
 | `src/keyboard` | — | `hearth-keyboard`, the on-screen keyboard: its layouts, the kinds of text box, its settings, and its link to labwc through input-method v2 and virtual-keyboard v1. The two protocol files in `protocol/` are Stevia's, unchanged; the build fails if their checksums don't match |
 | `src/send` | — | `hearth-send` |
 | `src/session` | — | `hearth-session`, labwc's settings, the systemd target, the portal file |

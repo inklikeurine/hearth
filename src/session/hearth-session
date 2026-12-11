@@ -25,6 +25,14 @@ start_session() {
     # on-screen keyboard never hears about them.
     unset GTK_IM_MODULE QT_IM_MODULE QT_IM_MODULES XMODIFIERS CLUTTER_IM_MODULE
     unset SESSION_MANAGER GTK_MODULES
+    # The recovery menu and safe mode: software graphics, so a broken graphics
+    # driver can't stop them, and settings read from an empty folder, so a bad
+    # setting can't either. Nothing is deleted.
+    if [[ -e /run/hearth-recovery || -e /run/hearth/safe-mode ]]; then
+        export WLR_RENDERER=pixman QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1
+        export XDG_CONFIG_HOME="$XDG_RUNTIME_DIR/hearth-defaults"
+        mkdir -p "$XDG_CONFIG_HOME"
+    fi
     # The profile's own buttons and key-repeat speed.
     local config="$XDG_RUNTIME_DIR/hearth-labwc-$$"
     if hearth-shell --write-labwc "$config"; then

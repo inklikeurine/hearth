@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A recovery menu choice: previous, safe-mode, factory-reset or diagnostics.
+# The menu may start these only while it's open
+# (/usr/share/hearth/recovery/50-hearth-recovery.rules), and the helper refuses
+# them at any other time.
+[Unit]
+Description=Hearth recovery: %i
+Documentation=file:/usr/lib/hearth/recovery
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/hearth/recovery %i
+TimeoutStartSec=5min

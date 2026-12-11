@@ -1,6 +1,6 @@
 # OS image, updates and install
 
-What a mkosi-built Fedora 45 image does in a VM, how systemd's update and install tools work and are changing, boot assessment, UEFI at the hardware floor, writing the USB stick, and fetching AdGuard Home. Tags: [C] primary source read, [T] tested in a VM (mkosi image of Fedora 45, systemd 262.1, kernel 7.3.4, UEFI and a virtual TPM, 2026-11-24) or in the dev box, [S] secondary source, [M] memory, [U] unconfirmed.
+What a mkosi-built Fedora 45 image does in a VM, how systemd's update and install tools work and are changing, boot assessment, recovery, UEFI at the hardware floor, writing the USB stick, and fetching AdGuard Home. Tags: [C] primary source read, [T] tested in a VM (mkosi image of Fedora 45, systemd 262.1, kernel 7.3.4, UEFI and a virtual TPM, 2026-11-24) or in the dev box, [S] secondary source, [M] memory, [U] unconfirmed.
 
 ## What we know
 
@@ -46,7 +46,16 @@ What a mkosi-built Fedora 45 image does in a VM, how systemd's update and instal
 - Running from memory (`root=tmpfs`), `/etc` starts empty [T]. `systemd.mask=` doesn't reach the initrd: masking `systemd-repart` there takes `rd.systemd.mask=` [T].
 - A service ordered before `systemd-sysusers` can't also wait for `local-fs.target`: that's a loop, and systemd breaks it by dropping a job, a different one from boot to boot [T]. Dropping `boot.automount` left the boot partition unmounted: the installer failed with "Unable to find UKI on ESP/XBOOTLDR partitions", and on an installed box `systemd-bless-boot` couldn't mark an update good. Dropping `systemd-sysusers` left no users, so greetd crashed. The ordering counts on every boot, even when the service's condition skips it [T].
 - With QEMU's `bootindex` on the stick, OVMF boots the stick again after an install, ahead of the entry `bootctl` registered [T].
+- On an installed box the boot menu lists every profile of every version: "Hearth", "Install Hearth" and "Recovery" for each [T].
 - ParticleOS installs the same way (an "Installer" boot profile) and promises no backwards compatibility [C] ([ParticleOS](https://github.com/systemd/particleos)). GNOME OS uses an ISO, a live session and an installer on `systemd-repart`, with Secure Boot off [C] ([GNOME OS](https://os.gnome.org/docs/install.html)).
+
+### Recovery
+- Holding a key while the box powers on shows systemd-boot's hidden menu; in QEMU, Space sent every 0.1 seconds through power-on did it [T].
+- systemd 262's factory reset: `systemd-factory-reset-request.service` sets the `FactoryResetRequest` EFI variable, and at the next start `systemd-repart` erases every partition marked `FactoryReset=yes` and makes it again [C] ([factory reset](https://github.com/systemd/systemd/blob/main/docs/FACTORY_RESET.md)). `factory-reset.target` also clears the TPM [C]. In the VM the data partition came back empty with a new machine ID [T].
+- systemd-boot counts a boot file named `+0` (no tries used) as out of tries, like `+0-3`, and sysupdate's pattern `hearth_@v+@l.efi` still knows it [T].
+- journald keeps the journal in memory unless `/var/log/journal` exists, and a data partition made on first boot starts without it [C][T].
+- polkit reads rules only from `/etc/polkit-1/rules.d` and `/usr/share/polkit-1/rules.d` [C] ([polkit](https://gitlab.freedesktop.org/polkit/polkit)).
+- QEMU's USB sticks show `HOTPLUG 0` in `lsblk`, with `TRAN usb` and `RM 1` [T].
 
 ### UEFI at the hardware floor
 - Since Windows 8 (2012), PCs ship in native UEFI mode; most keep a legacy layer (CSM) that can be switched on [C] ([Intel 2012](https://intel.com/content/dam/develop/external/us/en/documents/sf12-efis004-100-820238.pdf)). Intel planned to drop CSM from 2020 platforms [C] ([Intel 2017](https://uefi.org/sites/default/files/resources/Brian_Richardson_Intel_Final.pdf)); Intel NUCs dropped it on some 10th-gen models [C].
@@ -114,4 +123,4 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 - How apps would be tested and rated, after 1.0.0: [Tested with Hearth](../tested-with-hearth.md) (Claude's proposal).
 
 ## Still to test
-In a VM: signed updates, SELinux enforcing, the update timer catching up after sleep, the recovery menu, rebuilding the codec add-on after an update. On real hardware: labwc's Vulkan renderer drawing to a screen (it refused to start in the VM and started headless on the OptiPlex, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).
+In a VM: signed updates, SELinux enforcing, the update timer catching up after sleep, rebuilding the codec add-on after an update. On real hardware: labwc's Vulkan renderer drawing to a screen (it refused to start in the VM and started headless on the OptiPlex, so the renderer is chosen per box with a fallback), CSM on and off on floor boards, each USB app opening the `.xz`, SmartScreen and macOS prompts, the smallest stick that works. Open choices: [questions and tasks](../questions-and-tasks.md) (signing key, Raspberry Pi Imager).

@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copied into /etc only while the box shows the recovery menu, and removed at
+// every other start (/usr/lib/hearth/recovery at-boot): the menu, as the
+// built-in user, may start its choices without a password.
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" && subject.user == "hearth" &&
+        action.lookup("verb") == "start" &&
+        /^hearth-recovery@(previous|safe-mode|factory-reset|diagnostics)\.service$/.test(action.lookup("unit"))) {
+        return polkit.Result.YES;
+    }
+});

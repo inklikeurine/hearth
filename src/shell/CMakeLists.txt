@@ -8,6 +8,7 @@ qt_add_qml_module(hearth-shell-lib
     QML_FILES
         HomeScreen.qml
         Installer.qml
+        Recovery.qml
         Main.qml
         SessionFailure.qml
     DEPENDENCIES

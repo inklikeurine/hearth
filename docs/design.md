@@ -383,6 +383,11 @@ Does: the recovery menu (after three failed boots, or a held button at power-on)
 
 Decided: recovery mode, yes.
 
+Agreed (the lead, 2026-12-09), from Claude's proposal:
+- Opening it on purpose: hold a key on a USB keyboard or USB remote at power-on for the boot menu's Recovery entry; with no such keyboard, turn the box off during startup three times in a row, which counts as three failed boots. Infrared and Bluetooth remotes can't open it, since the firmware can't see them.
+- Safe mode starts Hearth once with default settings and basic (software) graphics, and starts no apps on its own. Nothing is deleted; the next normal start is as usual.
+- The diagnostics bundle: the system log from this boot and the last failed boot, versions, the hardware list and the error history. Wi-Fi network names, IP and MAC addresses, user names and serial numbers are replaced before anything is written.
+
 ### Network and permission rules
 
 Agreed (the lead, 2026-12-07), from Claude's proposal: a firewall that keeps home-network services on the home network; polkit rules for privileged actions; mDNS on, home network only; SSH off unless Developer mode turns it on, keys only; the DNS filter for this box only (sharing it with the home network is opt-in); Bluetooth discoverable only while the pairing page is open.

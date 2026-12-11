@@ -48,6 +48,13 @@ int main(int argc, char *argv[])
         return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
     }
 
+    // The image's recovery helper opened the recovery menu for this start.
+    if (QFile::exists(QStringLiteral("/run/hearth-recovery"))) {
+        QGuiApplication::setDesktopFileName(QStringLiteral("hearth-recovery"));
+        engine.loadFromModule("Hearth.Shell", "Recovery");
+        return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();
+    }
+
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     // hearth-session starts it with --session; without, it's a window on a desktop.
     engine.setInitialProperties({ { QStringLiteral("inSession"),

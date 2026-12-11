@@ -9,5 +9,8 @@ disable sshd.service
 enable hearth-update.timer
 enable hearth-boot-check.service
 enable hearth-after-boot.service
+# The recovery menu, safe mode, and the count of failed starts.
+enable hearth-recovery-boot.service
+enable hearth-recovery-started.path
 # Only acts when booted to install.
 enable hearth-installer-etc.service

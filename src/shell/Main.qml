@@ -102,6 +102,9 @@ Window {
         if (window.inSession) {
             server.listen();
         }
+        if (recovery.safeMode) {
+            notificationService.post(KI18n.i18n("Safe mode"), KI18n.i18n("Default settings and basic graphics, for this start only. Restart to go back to usual."));
+        }
         if (updates.rolledBack.length > 0) {
             window.fail("HEARTH-UPDATE-001", "", updates.rolledBack);
             updates.markRollbackSeen();
@@ -243,6 +246,11 @@ Window {
 
         running: window.inSession
         seconds: 600
+    }
+
+    // Only to say when this start runs in safe mode.
+    Recovery {
+        id: recovery
     }
 
     Updates {
