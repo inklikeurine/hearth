@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Makes the USB stick's install boot file, hearth-installer_VERSION.efi, and
+# puts it on the stick's boot partition next to hearth_VERSION.efi, the boot
+# file updates bring. It has the same kernel, initrd and command line, plus the
+# installer's options, in a file of its own: systemd-boot lists every profile
+# of every boot file, so as a profile of hearth_VERSION.efi it would show in an
+# installed box's boot menu. The installer copies hearth_VERSION.efi to the box
+# (src/shell/system/installer.cpp). The stick starts it by default
+# (mkosi.extra/efi/loader/loader.conf).
+
+set -euo pipefail
+
+name="${IMAGE_ID}_${IMAGE_VERSION}"
+installer="$OUTPUTDIR/${IMAGE_ID}-installer_${IMAGE_VERSION}.efi"
+# The image's own boot stub, left here by mkosi.finalize.
+stub="$OUTPUTDIR/stub.efi"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"; rm -f "$stub"' EXIT
+
+# Hearth runs from memory, leaves the stick as it is, and shows the install
+# page instead of the home screen. rd.systemd.mask: systemd.mask doesn't reach
+# the initrd, where repart would otherwise add partitions to the stick.
+options="root=tmpfs rd.systemd.mask=systemd-repart.service systemd.mask=systemd-repart.service hearth.installer"
+
+# The shared parts: each section's first copy, before the first profile.
+python3 -I - "$OUTPUTDIR/$name.efi" "$work" <<'PYTHON'
+import sys
+import pefile
+
+pe = pefile.PE(sys.argv[1], fast_load=True)
+wanted = {".linux", ".initrd", ".cmdline", ".osrel", ".uname"}
+for section in pe.sections:
+    name = section.Name.rstrip(b"\0").decode()
+    if name == ".profile":
+        break
+    if name in wanted:
+        wanted.discard(name)
+        with open(f"{sys.argv[2]}/{name[1:]}", "wb") as out:
+            out.write(section.get_data()[: section.Misc_VirtualSize])
+if wanted:
+    sys.exit(f"missing from the boot file: {sorted(wanted)}")
+PYTHON
+
+# Its title in the boot menu.
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Install Hearth"/' "$work/osrel"
+ukify build --stub="$stub" --linux="$work/linux" --initrd="$work/initrd" \
+    --cmdline="$(tr -d '\0' <"$work/cmdline") $options" --os-release=@"$work/osrel" \
+    --uname="$(tr -d '\0' <"$work/uname")" --output="$installer"
+
+# Onto the boot partition, in the disk image and in its split-off copy.
+esp_offset() {
+    sfdisk --json "$1" | python3 -I -c '
+import json, sys
+table = json.load(sys.stdin)["partitiontable"]
+esp = next(p for p in table["partitions"] if p["type"] == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B")
+print(esp["start"] * table.get("sectorsize", 512))'
+}
+mcopy -i "$OUTPUTDIR/$name.raw@@$(esp_offset "$OUTPUTDIR/$name.raw")" "$installer" ::/EFI/Linux/
+mcopy -i "$OUTPUTDIR/$name.esp.raw" "$installer" ::/EFI/Linux/

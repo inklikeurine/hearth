@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "installer.h"
 
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -118,14 +119,44 @@ void Installer::listDrives()
         });
 }
 
+// The boot file updates bring (hearth_VERSION.efi), on the stick's boot
+// partition. Not the install boot file the stick started from
+// (hearth-installer_VERSION.efi): sysinstall would copy that one, and the box's
+// boot menu would offer "Install Hearth". Named from the running version: only
+// root may look inside the boot partition.
+QString Installer::bootFile() const
+{
+    QFile release(m_root + u"usr/lib/os-release"_s);
+    if (!release.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return { };
+    }
+    while (!release.atEnd()) {
+        const QString line = QString::fromUtf8(release.readLine()).trimmed();
+        if (line.startsWith("IMAGE_VERSION="_L1)) {
+            QString version = line.mid(14);
+            version.remove(u'"');
+            version.remove(u'\'');
+            if (!version.isEmpty()) {
+                return m_root + u"boot/EFI/Linux/hearth_"_s + version + u".efi"_s;
+            }
+        }
+    }
+    return { };
+}
+
 void Installer::install(const QString &node)
 {
     setProgress(0);
+    const QString kernel = bootFile();
+    if (kernel.isEmpty()) {
+        Q_EMIT failed(u"No image version: not running from the stick"_s);
+        return;
+    }
     call(
         u"io.systemd.SysInstall.Run"_s,
         { { u"node"_s, node },
             { u"definitions"_s, QJsonArray { u"/usr/lib/repart.sysinstall.d"_s } },
-            { u"erase"_s, true },
+            { u"erase"_s, true }, { u"kernelImagePath"_s, kernel },
             // So the box's firmware starts from the drive.
             { u"variables"_s, true } },
         [this](const QJsonObject &step) {

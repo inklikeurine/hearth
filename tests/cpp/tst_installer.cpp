@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "installer.h"
 
+#include <QDir>
+#include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
@@ -49,7 +51,31 @@ class TestInstaller : public QObject {
         return m_dir.filePath(u"sysinstall"_s);
     }
 
+    // The stick's system, as it's mounted.
+    [[nodiscard]] QString stick() const
+    {
+        return m_dir.filePath(u"stick/"_s);
+    }
+
+    [[nodiscard]] Installer *installer()
+    {
+        auto *made = new Installer(this);
+        made->setProperty("socketPath", path());
+        made->setProperty("root", stick());
+        return made;
+    }
+
 private Q_SLOTS:
+    void initTestCase()
+    {
+        // Only the running version is known: the shell can't list the boot
+        // partition, which only root may read.
+        QVERIFY(QDir().mkpath(stick() + u"usr/lib"_s));
+        QFile release(stick() + u"usr/lib/os-release"_s);
+        QVERIFY(release.open(QIODevice::WriteOnly));
+        release.write("NAME=\"Fedora Linux\"\nIMAGE_VERSION=0.2.0\n");
+    }
+
     void listsTheDrives()
     {
         PretendSysInstall sysinstall(path());
@@ -57,8 +83,7 @@ private Q_SLOTS:
             R"({"parameters":{"node":"/dev/sda","vendor":"ATA ","model":"Seagate","sizeBytes":500107862016,"fit":"enough_free_space","minimalSizeBytes":16375628288},"continues":true})",
             R"({"parameters":{"node":"/dev/mmcblk0","sizeBytes":8000000000,"fit":"disk_too_small","minimalSizeBytes":16375628288}})",
         };
-        Installer installer;
-        installer.setProperty("socketPath", path());
+        Installer &installer = *this->installer();
         QSignalSpy listed(&installer, &Installer::listed);
         installer.listDrives();
         QVERIFY(listed.wait());
@@ -86,8 +111,7 @@ private Q_SLOTS:
             R"({"parameters":{"phase":"install_kernel"},"continues":true})",
             R"({"parameters":{}})",
         };
-        Installer installer;
-        installer.setProperty("socketPath", path());
+        Installer &installer = *this->installer();
         QList<int> seen;
         connect(
             &installer, &Installer::progressChanged, this, [&] { seen << installer.progress(); });
@@ -100,14 +124,42 @@ private Q_SLOTS:
         QCOMPARE(seen, (QList<int> { 44, 89, 100 }));
     }
 
+    void copiesTheBootFileUpdatesBring()
+    {
+        PretendSysInstall sysinstall(path());
+        sysinstall.replies = { R"({"parameters":{}})" };
+        Installer &installer = *this->installer();
+        QSignalSpy installed(&installer, &Installer::installed);
+        installer.install(u"/dev/sda"_s);
+        QVERIFY(installed.wait());
+        // Not the install boot file the stick started from: the box's boot
+        // menu would offer "Install Hearth".
+        QCOMPARE(sysinstall.lastCall.value("parameters"_L1)
+                     .toObject()
+                     .value("kernelImagePath"_L1)
+                     .toString(),
+            stick() + u"boot/EFI/Linux/hearth_0.2.0.efi"_s);
+    }
+
+    void refusesWithoutAVersion()
+    {
+        PretendSysInstall sysinstall(path());
+        sysinstall.replies = { R"({"parameters":{}})" };
+        Installer &installer = *this->installer();
+        installer.setProperty("root", m_dir.filePath(u"nothing/"_s));
+        QSignalSpy failed(&installer, &Installer::failed);
+        installer.install(u"/dev/sda"_s);
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(sysinstall.lastCall.isEmpty());
+    }
+
     void saysWhyItFailed()
     {
         PretendSysInstall sysinstall(path());
         sysinstall.replies = {
             R"({"error":"io.systemd.System","parameters":{"errnoName":"EPERM"}})",
         };
-        Installer installer;
-        installer.setProperty("socketPath", path());
+        Installer &installer = *this->installer();
         QSignalSpy failed(&installer, &Installer::failed);
         installer.install(u"/dev/sda"_s);
         QVERIFY(failed.wait());

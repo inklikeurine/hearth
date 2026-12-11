@@ -23,6 +23,8 @@ class Installer : public QObject {
     Q_PROPERTY(int progress READ progress NOTIFY progressChanged)
     // Where sysinstall listens; for tests.
     Q_PROPERTY(QString socketPath MEMBER m_socketPath)
+    // The folder the stick's boot partition is mounted under; for tests.
+    Q_PROPERTY(QString root MEMBER m_root)
 
 public:
     explicit Installer(QObject *parent = nullptr);
@@ -53,8 +55,10 @@ private:
     void call(const QString &method, const QJsonObject &parameters, const Reply &onReply,
         const std::function<void()> &done);
     void setProgress(int progress);
+    [[nodiscard]] QString bootFile() const;
 
     QString m_socketPath;
+    QString m_root = QStringLiteral("/");
     QVariantList m_drives;
     int m_progress = 0;
     QLocalSocket *m_socket = nullptr;

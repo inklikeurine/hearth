@@ -3,7 +3,8 @@
 #
 # Keeps a copy of /etc in /usr: on first boot the data partition is made and
 # /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf). Fills in
-# where updates come from, and names the system Hearth.
+# where updates come from, names the system Hearth, and leaves the boot stub for
+# the install boot file (mkosi.postoutput).
 
 set -euo pipefail
 
@@ -17,3 +18,6 @@ sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.t
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Hearth"/' "$BUILDROOT/usr/lib/os-release"
 # The box's name on the network (hearth.local) until someone names it.
 echo 'DEFAULT_HOSTNAME=hearth' >>"$BUILDROOT/usr/lib/os-release"
+
+# The install boot file is built from the same stub as the others.
+cp "$BUILDROOT/usr/lib/systemd/boot/efi/linux$EFI_ARCHITECTURE.efi.stub" "$OUTPUTDIR/stub.efi"
