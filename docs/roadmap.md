@@ -69,7 +69,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | Profiles | Login screen | | | stub (one user, logged in automatically) | done | | | | | | | — |
 | Profiles | Profiles service | | stub (placeholder name) | stub (one user) | done | | | | | | | — |
 | Profiles | DNS filter | | | stub (one client) | done | | | | | | | — |
-| Profiles | Screen-time keeper | | | | done | | | | | | | — |
+| Profiles | Screen-time keeper | | | | done | | | | | | | malcontent or our own |
 | Profiles | Parental-control screens | | | | done, inside Settings | | | | | | | — |
 | Hardware | Hardware check | | | | | done | | | | | | — |
 | Hardware | Hardware add-ons | | | | | done | | | | | | Where the compiler comes from; spike: driver add-ons (needs hardware) |
