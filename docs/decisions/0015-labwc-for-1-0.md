@@ -19,13 +19,14 @@ The shell spike ran on Fedora 45's labwc 0.20.2, headless in the dev box. Every 
 From the spike and the research:
 - The shell and the keyboard use only standard protocols: layer-shell (overlays), foreign-toplevel (app switching), text-input v3 and input-method v2 with its keyboard grab (typing), virtual-keyboard v1 (keys with no text). Another wlroots-based compositor that offers the same set could take the shell as it is.
 - Moving to KWin later would cost more: from memory, KWin offers keyboards only input-method v1, so the keyboard's link to the compositor would be rewritten. Not checked.
-- labwc has no screen reader, zoom or colour filters. Those are 2.0.0 features ([Heavy accessibility in 2.0.0](0019-heavy-accessibility-in-2-0.md)); 2.0 needs its own plan for them.
+- labwc has no screen reader or colour filters. Those are 2.0.0 features ([Heavy accessibility in 2.0.0](0019-heavy-accessibility-in-2-0.md)); 2.0 needs its own plan for them.
+- labwc does have a built-in screen magnifier (since 0.7.3): the `ToggleMagnify`, `ZoomIn` and `ZoomOut` actions, full screen when the `<magnifier>` width and height are -1 ([config](https://github.com/labwc/labwc/blob/aabfaf1/docs/labwc-config.5.scd), [actions](https://github.com/labwc/labwc/blob/aabfaf1/docs/labwc-actions.5.scd)). Hearth doesn't use it: screen zoom was dropped in [decision 0019](0019-heavy-accessibility-in-2-0.md). (Corrected 2026-12-10; this line first said labwc had no zoom.)
 - HDR on labwc needs its Vulkan renderer; the default renderer has no HDR.
 - The display settings protocol labwc offers has no TV colour-range setting (design doc: [Settings app](../design.md#settings-app)).
 
 ## Turned down
 
-- KWin on its own: heavier, pulls in Plasma libraries; its built-in screen reader, zoom and colour filters matter for 2.0.0, not 1.0.0.
+- KWin on its own: heavier, pulls in Plasma libraries; its built-in screen reader and colour filters matter for 2.0.0, not 1.0.0 (its zoom no longer counts: zoom was dropped, and labwc has a magnifier too).
 - Hearth as its own compositor (Qt Wayland Compositor): Hearth would take on the whole compositor job (display modes, HDR, input devices, keyboard input into apps, screen reader), and it has no layer-shell for overlays drawn by other programs.
 - cage and Weston (out before this decision): no text-input v3 or input-method v2, no overlay layer.
 - gamescope (likely out before this decision): needs Vulkan, which a lot of floor-class graphics lack or only half-support.
