@@ -65,6 +65,28 @@ The files in this repo are the only source for Hearth's plans and decisions. Do 
 - Follow each upstream project's AI policy if there is something to push upstream. If it has none, stay out.
 - Our own development avoids Chromium and Electron. Users can install whatever they want on their box.
 
+## Handing off work
+
+*Set up by Claude on 2026-12-10 at the lead's request. It follows I-PASS, the shift-change handoff hospitals use ([Starmer et al., NEJM 2014](https://doi.org/10.1056/NEJMsa1405556)); renaming its five parts for code is Claude's.*
+
+A session that stops with work unfinished, or that another session will continue, leaves a handoff. Work that is merged, with its issue closed and nothing left, needs none.
+
+**Where:** a comment on the GitHub issue the work belongs to, headed `## Handoff, YYYY-MM-DD`, and the issue gets the `handoff` label. Work with no issue gets one first. One handoff per issue: a newer one starts with "Replaces the handoff of YYYY-MM-DD". The comment is public, so no passwords, addresses, home-folder paths, user names or email addresses; point to the doc that has them.
+
+**The handoff, in this order:**
+1. **State** (I-PASS: illness severity): one word, then where the work is (branch, commits, merged or not, pushed or not).
+   - **Stable:** nothing half done; the next session may start anything.
+   - **In progress:** work on a branch or uncommitted.
+   - **Broken:** `main`, the image or a box is in a bad state; the next session fixes that first.
+2. **Summary** (patient summary): what was done and how it was tested, as results, not intentions. Where things are: the docs, decision lines and scripts the next session needs.
+3. **Next steps** (action list): numbered, in order, each with its check for done. The last step says how the issue closes.
+4. **Watch out for** (situation awareness and contingency planning): what may go wrong and what to do then; problems found, each with its own issue; anything left running or installed and why (normally nothing: clean up first); what waits for a later milestone.
+
+**Picking up** (the fifth part, synthesis by receiver):
+1. Find it: `gh issue list --label handoff`.
+2. Before acting, check each claim against the repo and GitHub: the branch and commits exist, `tools/dev/check` passes, the issues named are in the state described. Where the handoff and the repo disagree, the repo wins.
+3. Comment on the issue, one line: "Picked up: STATE as found; DIFFERENCES or none; starting with step N." Remove the `handoff` label. Tell the lead the same line.
+
 ## Decision records
 - One file per decision in `docs/decisions/`, named `NNNN-short-name.md` with the next free number. Numbers are never reused.
 - A record states what the lead decided, why, and what was turned down. Claude's proposals inside it are labelled as such.
