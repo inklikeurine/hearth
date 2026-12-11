@@ -77,6 +77,7 @@ Proposed by Claude; the lead agreed the defaults and reach on 2026-12-07 ([desig
 - The box is called `hearth` until someone names it: `DEFAULT_HOSTNAME=` in `/usr/lib/os-release`, which systemd uses when `/etc/hostname` is missing. Avahi publishes it as `hearth.local`; a second box on the same network gets a number added by Avahi [M].
 - Tested two ways. `tests/image/firewall.sh` loads the ruleset in a private network namespace (no admin rights needed) with a virtual cable to a second namespace that has a home address and a public one, and sends real TCP and UDP over IPv4 and IPv6. In a VM, 2026-12-10: only sshd (started for the test) and Avahi listened on the network; from a home address on a second cable both answered, from a public address neither did; stopping sshd emptied its port.
 - Avahi needs a few seconds to start answering on a network that has just appeared, and answers from the network card's first address.
+- Avahi 0.9~rc2 reads the box's name only when it starts: after a rename it kept answering as the old name. Its D-Bus call for a new name is refused to everyone but root and the `avahi` group [C, `avahi-dbus.conf` in the image]. Hearth restarts it whenever `/etc/hostname` changes (`hearth-box-name.path`); in a VM, 2026-12-10, a rename from Settings was answered as the new name at once.
 
 ### What the built-in user may do [T]
 In a VM, 2026-12-10, `pkcheck` for each of the 159 polkit actions against the shell's process (user `hearth`, active local session, no extra groups). Allowed without a password:
@@ -86,6 +87,16 @@ In a VM, 2026-12-10, `pkcheck` for each of the 159 polkit actions against the sh
 - Running sandboxes and mounting images through systemd's helpers, which exist for unprivileged use; registering containers (machined).
 - Systemd's update service: checking for and installing the newest version. Hearth refuses this to everyone but root (`40-hearth-updates.rules`), since it would skip Hearth's updater and its list of versions that failed. With the rule in place, `pkcheck` refuses every `org.freedesktop.sysupdate1` action.
 - Not allowed: starting or stopping system services, setting the time zone, language or box name. Hearth's settings rule (`50-hearth-settings.rules`) gives the `hearth-admin` group, which the built-in user is in, the time zone, language and box name, and starting Hearth's own settings services (`hearth-settings@CHANGE.service`) and its updater, nothing else ([design doc](../design.md#settings-app)).
+- Allowing the box's name allows more than the name: hostnamed's `set-static-hostname` implies `set-hostname` and `set-machine-info` (its pretty name, icon, chassis and location) [C, `org.freedesktop.hostname1.policy`; T, `pkcheck` in a VM, 2026-12-10].
+
+### NetworkManager from the Network page [T]
+In a VM, 2026-12-10, with simulated Wi-Fi: the kernel's `mac80211_hwsim` module, which Fedora keeps in `kernel-modules-internal` (not in the image), made three radios; two were taken from NetworkManager (`nmcli device set wlanN managed no`) and ran `wpa_supplicant` as access points (`mode=2` in its config), one with WPA2 and a password, one open.
+- `GetDevices` lists every Wi-Fi card, including ones NetworkManager doesn't manage (`Managed` false). A join has to name the card whose scan saw the network: naming another one fails at once with "The access point … was not in the scan list".
+- A connection added with no `permissions` list belongs to the whole box and is saved in `/etc/NetworkManager/system-connections`.
+- A wrong password fails the join; deleting the new connection then leaves nothing saved.
+- The card's state changes arrive as `PropertiesChanged` on `org.freedesktop.NetworkManager.Device` (and as its own `StateChanged`): 110 leaving, 30 disconnected, 40 to 90 joining, 100 joined, 120 failed.
+- The test access points gave out no addresses, so a join stayed in "joining" while NetworkManager waited for one. How long it waits before calling the network joined or failed: not measured.
+- `RequestScan` returns before the scan ends; the access points it finds appear later. A page that reads the list straight away can find it empty.
 
 ### Supply chain
 - A box that installs the newest release from a GitHub repo automatically installs a bad release on every box within a week if that account is taken over or a bad change slips in. Mozilla's signing doesn't stop it: unlisted signing is automatic, not human-reviewed [C] ([Firefox and web apps](firefox-and-web-apps.md)).

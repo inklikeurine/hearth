@@ -34,6 +34,9 @@ What a mkosi-built Fedora 45 image does in a VM, how systemd's update and instal
 - sysupdate checks each downloaded `SHA256SUMS` against a detached `SHA256SUMS.gpg`, using `/usr/lib/systemd/import-pubring.pgp`; `Verify=` "should be left enabled, outside of test environments" [C] ([sysupdate.d](https://www.freedesktop.org/software/systemd/man/latest/sysupdate.d.html)). So signed updates need a long-lived GPG key whose public half ships in every image, and a box installed from an unsigned image has no key to check later signed ones [M].
 - GitHub artifact attestations are signed claims about how a file was built, through Sigstore; they help only if someone verifies them, with `gh attestation verify` [C] ([attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)).
 - Signing wasn't tested: signature checking was off in the VM.
+- `systemd-sysupdate --definitions=DIR` reads its transfer files from DIR instead of `/usr/lib/sysupdate.d`; copies with another `Path=` sent it to another server [T, VM 2026-12-10].
+- `check-new` exits with 1 ("Could not connect to server") when the server can't be reached, and prints nothing when there's nothing new [T].
+- In a template unit, `%I` undoes systemd's escaping, turning each `-` back into `/`: `hearth-settings@updates-pause-week.service` passed `updates/pause/week`. `%i` passes the name as written [T].
 
 ### The installer
 - `systemd-sysinstall` (systemd 261+) asks for a drive, checks its size, erases or uses free space, writes partitions from `/usr/lib/repart.sysinstall.d/`, runs `bootctl link` and `bootctl install`, and stores locale, keymap and time zone as credentials [C] ([man page](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysinstall.html)). `--erase=yes --confirm=no` runs it unattended.
