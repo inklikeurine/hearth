@@ -45,6 +45,11 @@ public:
     QStringList joinedWith;
     QString name = u"hearth"_s;
     bool refuse = false;
+    // A library's open network has come into range since the last scan.
+    bool library = false;
+    // ...and goes out of range again before it answers.
+    bool libraryGone = false;
+    int cafeStrength = 60;
 
     [[nodiscard]] QString introspect(const QString &) const override
     {
@@ -57,15 +62,18 @@ public:
         if (member != "GetAll"_L1) {
             calls << member + u' ' + at;
         }
-        if (refuse && member != "GetAll"_L1) {
+        if ((refuse && member != "GetAll"_L1) || (libraryGone && at == "/ap/6"_L1)) {
             bus.send(message.createErrorReply(QDBusError::AccessDenied, u"no"_s));
         } else if (member == "GetAll"_L1) {
             bus.send(message.createReply(QVariant(all(at, message.arguments().at(0).toString()))));
         } else if (member == "GetDevices"_L1) {
             bus.send(message.createReply(paths({ u"/dev/1"_s, u"/dev/2"_s, u"/dev/3"_s })));
         } else if (member == "GetAllAccessPoints"_L1) {
-            bus.send(message.createReply(
-                paths({ u"/ap/1"_s, u"/ap/2"_s, u"/ap/3"_s, u"/ap/4"_s, u"/ap/5"_s })));
+            QStringList points { u"/ap/1"_s, u"/ap/2"_s, u"/ap/3"_s, u"/ap/4"_s, u"/ap/5"_s };
+            if (library) {
+                points << u"/ap/6"_s;
+            }
+            bus.send(message.createReply(paths(points)));
         } else if (member == "ListConnections"_L1) {
             bus.send(message.createReply(paths({ u"/conn/1"_s, u"/conn/2"_s })));
         } else if (member == "GetSettings"_L1) {
@@ -117,9 +125,10 @@ private:
         const QHash<QString, QVariantMap> points {
             { u"/ap/1"_s, point("Home", 80, 0x2) },
             { u"/ap/2"_s, point("Home", 40, 0x2) },
-            { u"/ap/3"_s, point("Cafe", 60, 0) },
+            { u"/ap/3"_s, point("Cafe", cafeStrength, 0) },
             { u"/ap/4"_s, point("", 90, 0x2) },
             { u"/ap/5"_s, point("Next door", 20, 0x2) },
+            { u"/ap/6"_s, point("Library", 50, 0) },
         };
         return points.value(at);
     }
@@ -153,6 +162,15 @@ class TestNetworkSettings : public QObject {
             u"/dev/2"_s, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s);
         signal << u"org.freedesktop.NetworkManager.Device"_s
                << QVariantMap { { u"State"_s, state } } << QStringList();
+        m_theirs->send(signal);
+    }
+    // The Wi-Fi card finishes a scan.
+    void scanEnded()
+    {
+        QDBusMessage signal = QDBusMessage::createSignal(
+            u"/dev/2"_s, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s);
+        signal << u"org.freedesktop.NetworkManager.Device.Wireless"_s
+               << QVariantMap { { u"LastScan"_s, qlonglong(123456) } } << QStringList();
         m_theirs->send(signal);
     }
     // Everything asked and answered, then a clean list of calls.
@@ -190,6 +208,9 @@ private Q_SLOTS:
         m_services.joinedWith.clear();
         m_services.name = u"hearth"_s;
         m_services.refuse = false;
+        m_services.library = false;
+        m_services.libraryGone = false;
+        m_services.cafeStrength = 60;
     }
 
     void listsWhatsThere()
@@ -211,6 +232,38 @@ private Q_SLOTS:
         QVERIFY(!cafe.value(u"connected"_s).toBool());
         QCOMPARE(settings.networks().at(1).toMap().value(u"ssid"_s), u"Cafe"_s);
         QTRY_COMPARE(settings.boxName(), u"hearth"_s);
+    }
+
+    void readsTheListAgainWhenAScanEnds()
+    {
+        const NetworkSettings settings(bus(), nullptr);
+        ready(settings);
+        QList<qsizetype> sizes;
+        connect(&settings, &NetworkSettings::changed, this,
+            [&] { sizes << settings.networks().size(); });
+        m_services.library = true;
+        scanEnded();
+        QTRY_COMPARE(settings.networks().size(), 4);
+        QVERIFY(!find(settings, u"Library"_s).isEmpty());
+        // Changed at once, without emptying first.
+        QVERIFY(std::ranges::all_of(sizes, [](qsizetype size) { return size >= 3; }));
+        // Read, not scanned again: another scan would end and start one more.
+        QVERIFY(m_services.calls.contains(u"GetAllAccessPoints /dev/2"_s));
+        QVERIFY(!m_services.calls.contains(u"RequestScan /dev/2"_s));
+    }
+
+    void aPointThatGoesBeforeAnsweringIsLeftOut()
+    {
+        const NetworkSettings settings(bus(), nullptr);
+        ready(settings);
+        m_services.library = true;
+        m_services.libraryGone = true;
+        m_services.cafeStrength = 95;
+        scanEnded();
+        // The rest still came through.
+        QTRY_COMPARE(find(settings, u"Cafe"_s).value(u"strength"_s).toInt(), 95);
+        QCOMPARE(settings.networks().size(), 3);
+        QVERIFY(find(settings, u"Library"_s).isEmpty());
     }
 
     void joinsAnOpenOneForTheWholeBox()

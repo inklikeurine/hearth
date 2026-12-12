@@ -96,7 +96,7 @@ In a VM, 2026-12-10, with simulated Wi-Fi: the kernel's `mac80211_hwsim` module,
 - A wrong password fails the join; deleting the new connection then leaves nothing saved.
 - The card's state changes arrive as `PropertiesChanged` on `org.freedesktop.NetworkManager.Device` (and as its own `StateChanged`): 110 leaving, 30 disconnected, 40 to 90 joining, 100 joined, 120 failed.
 - The test access points gave out no addresses, so a join stayed in "joining" while NetworkManager waited for one. How long it waits before calling the network joined or failed: not measured.
-- `RequestScan` returns before the scan ends; the access points it finds appear later. A page that reads the list straight away can find it empty.
+- `RequestScan` returns before the scan ends; the access points it finds appear later. A page that reads the list straight away can find it empty. A scan has ended when the card's `LastScan` property changes, sent as `PropertiesChanged` on `org.freedesktop.NetworkManager.Device.Wireless` [C] ([NetworkManager D-Bus API](https://networkmanager.dev/docs/api/latest/gdbus-org.freedesktop.NetworkManager.Device.Wireless.html)); the Network page reads the list again then. Not yet seen in a VM.
 
 ### Supply chain
 - A box that installs the newest release from a GitHub repo automatically installs a bad release on every box within a week if that account is taken over or a bad change slips in. Mozilla's signing doesn't stop it: unlisted signing is automatic, not human-reviewed [C] ([Firefox and web apps](firefox-and-web-apps.md)).

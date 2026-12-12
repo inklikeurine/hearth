@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <memory>
 
 using namespace Qt::StringLiterals;
 
@@ -136,25 +137,58 @@ void NetworkSettings::askDevices()
 
 void NetworkSettings::askWifi()
 {
+    call(method(m_wifiDevice, wireless, u"RequestScan"_s, { QVariantMap() }),
+        [](const QDBusMessage &) { });
+    askPoints();
+}
+
+// What the card saw last; deviceChanged() asks again once a scan ends.
+void NetworkSettings::askPoints()
+{
     const QString path = m_wifiDevice;
-    call(method(path, wireless, u"RequestScan"_s, { QVariantMap() }), [](const QDBusMessage &) { });
     getAll(nm, path, wireless, [this](const QVariantMap &all) {
         m_activePoint = qdbus_cast<QDBusObjectPath>(all.value(u"ActiveAccessPoint"_s)).path();
     });
     call(method(path, wireless, u"GetAllAccessPoints"_s), [this](const QDBusMessage &reply) {
-        m_points.clear();
+        // The list changes once, when every point has answered, so the page
+        // doesn't shrink and grow again while it's being read.
+        struct Answers {
+            QHash<QString, AccessPoint> points;
+            qsizetype left = 0;
+        };
+        const auto answers = std::make_shared<Answers>();
         const QList<QDBusObjectPath> points = paths(reply);
+        answers->left = points.size();
+        const auto done = [this, answers] {
+            if (--answers->left == 0) {
+                m_points = answers->points;
+                Q_EMIT changed();
+            }
+        };
+        if (points.isEmpty()) {
+            m_points.clear();
+            Q_EMIT changed();
+        }
         for (const QDBusObjectPath &each : points) {
             const QString point = each.path();
-            getAll(nm, point, accessPoint, [this, point](const QVariantMap &all) {
-                // Privacy, or any WPA or RSN flag: a password is needed.
-                const bool secured = (all.value(u"Flags"_s).toUInt() & 1U) != 0
-                    || all.value(u"WpaFlags"_s).toUInt() != 0
-                    || all.value(u"RsnFlags"_s).toUInt() != 0;
-                m_points.insert(point,
-                    { QString::fromUtf8(all.value(u"Ssid"_s).toByteArray()),
-                        int(all.value(u"Strength"_s).toUInt()), secured });
-            });
+            QDBusMessage message
+                = QDBusMessage::createMethodCall(nm, point, properties, u"GetAll"_s);
+            message << QString(accessPoint);
+            call(
+                message,
+                [answers, point, done](const QDBusMessage &got) {
+                    const auto all = qdbus_cast<QVariantMap>(got.arguments().value(0));
+                    // Privacy, or any WPA or RSN flag: a password is needed.
+                    const bool secured = (all.value(u"Flags"_s).toUInt() & 1U) != 0
+                        || all.value(u"WpaFlags"_s).toUInt() != 0
+                        || all.value(u"RsnFlags"_s).toUInt() != 0;
+                    answers->points.insert(point,
+                        { QString::fromUtf8(all.value(u"Ssid"_s).toByteArray()),
+                            int(all.value(u"Strength"_s).toUInt()), secured });
+                    done();
+                },
+                // A point that went out of range before it answered.
+                [done](const QString &) { done(); });
         }
     });
 }
@@ -276,6 +310,10 @@ void NetworkSettings::join(const QString &ssid, const QString &password)
 void NetworkSettings::deviceChanged(
     const QString &interface, const QVariantMap &changed, const QStringList &)
 {
+    if (interface == wireless && changed.contains(u"LastScan"_s)) {
+        askPoints();
+        return;
+    }
     if (interface != device || !changed.contains(u"State"_s) || m_joining.isEmpty()) {
         return;
     }

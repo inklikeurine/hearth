@@ -83,6 +83,7 @@ private:
         const std::function<void(const QVariantMap &)> &use);
     void askDevices();
     void askWifi();
+    void askPoints();
     void askSaved();
     void askName();
     void setJoining(const QString &ssid);
