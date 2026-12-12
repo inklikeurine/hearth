@@ -10,6 +10,12 @@
 #                       are kept in build/image/releases. --broken: a version
 #                       that never reaches the home screen, to test rollback
 #   tools/dev/image vm  start the last build in a virtual machine
+#   tools/dev/image boot-test
+#                       start the last build in a virtual machine with no
+#                       screen, booting Hearth rather than the installer;
+#                       passes once the home screen shows and no service
+#                       failed, fails after 6 minutes otherwise. CI runs it
+#                       on every build
 #   tools/dev/image serve
 #                       offer the kept versions as updates to test VMs, at
 #                       http://10.0.2.2:8765/ as the VM sees this machine
@@ -29,6 +35,98 @@ mkosi_low() {
         --workspace-directory "$work" \
         --build-directory "$out/cmake" \
         "$@"
+}
+
+# The first file of NAMES that exists, in the folders where Ubuntu and Fedora
+# keep the UEFI firmware.
+firmware() {
+    local name
+    for name in "$@"; do
+        [[ -f "$name" ]] && { echo "$name"; return; }
+    done
+    echo "tools/dev/image: no UEFI firmware; install ovmf or edk2-ovmf" >&2
+    exit 1
+}
+
+boot_test() {
+    local raw
+    raw="$(find "$out/out" -maxdepth 1 -name 'hearth_*.raw' ! -name '*.usr*' -print -quit 2>/dev/null)"
+    [[ -n "$raw" ]] || { echo "tools/dev/image: no build to test; run build first" >&2; exit 1; }
+    local code vars
+    code="$(firmware /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/edk2/ovmf/OVMF_CODE.fd)"
+    vars="$(firmware /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/edk2/ovmf/OVMF_VARS.fd)"
+    local accel=kvm
+    [[ -w /dev/kvm ]] || { accel=tcg; echo "boot-test: no KVM, so this is slow"; }
+
+    # A copy, so the build stays as built, with room for what the first
+    # start adds; a key made for this run only.
+    local test
+    test="$(mktemp -d)"
+    # shellcheck disable=SC2064 # $test is fixed now.
+    trap "[[ -f '$test/qemu.pid' ]] && kill \"\$(cat '$test/qemu.pid')\" 2>/dev/null; rm -rf '$test'" EXIT
+    cp --sparse=always "$raw" "$test/disk.raw"
+    truncate -s 20G "$test/disk.raw"
+    cp "$vars" "$test/vars.fd"
+    # The built disk is also the USB stick, which starts the installer: start
+    # Hearth instead, as an installed box does.
+    local esp
+    esp="$(sfdisk --json "$test/disk.raw" 2>/dev/null | python3 -I -c '
+import json, sys
+table = json.load(sys.stdin)["partitiontable"]
+esp = next(p for p in table["partitions"] if p["type"] == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B")
+print(esp["start"] * table.get("sectorsize", 512))')"
+    printf 'default hearth_*\n' >"$test/loader.conf"
+    mcopy -o -i "$test/disk.raw@@$esp" "$test/loader.conf" ::/loader/loader.conf
+    ssh-keygen -q -t ed25519 -N '' -C hearth-boot-test -f "$test/key"
+    local port=2222
+    ssh_test() {
+        ssh -q -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none -i "$test/key" \
+            -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
+            -p "$port" root@127.0.0.1 "$@"
+    }
+
+    echo "boot-test: starting $(basename "$raw")"
+    qemu-system-x86_64 -machine "q35,accel=$accel" -cpu max -smp 2 -m 4096 \
+        -drive "if=pflash,format=raw,readonly=on,file=$code" \
+        -drive "if=pflash,format=raw,file=$test/vars.fd" \
+        -drive "if=virtio,format=raw,file=$test/disk.raw" \
+        -smbios "type=11,value=io.systemd.credential.binary:ssh.authorized_keys.root=$(base64 -w0 "$test/key.pub")" \
+        -smbios "type=11,value=io.systemd.stub.kernel-cmdline-extra=systemd.wants=sshd.service" \
+        -netdev "user,id=net,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=net \
+        -device virtio-vga -display none -serial "file:$test/serial.log" \
+        -daemonize -pidfile "$test/qemu.pid"
+
+    # The shell leaves this file when the home screen shows; the good-boot
+    # check waits for it too, but runs only when a new version is on trial.
+    local shown=0 deadline=$((SECONDS + 360))
+    while ((SECONDS < deadline)); do
+        ssh_test test -e /run/hearth/home-shown 2>/dev/null && { shown=1; break; }
+        sleep 5
+    done
+
+    local failed=""
+    if ((shown)); then
+        echo "boot-test: the home screen showed within $SECONDS seconds"
+        ssh_test systemctl is-system-running --wait >/dev/null || true
+        failed="$(ssh_test systemctl --failed --no-legend --plain)" || true
+        echo "boot-test: SELinux denials logged: $(ssh_test 'journalctl -b -o cat | grep -c "avc:  denied"')"
+        if [[ -z "$failed" ]]; then
+            echo "boot-test: PASS, the home screen showed and no service failed"
+            return 0
+        fi
+        echo "boot-test: these failed:"
+        echo "$failed"
+    else
+        echo "boot-test: no home screen after $SECONDS seconds"
+    fi
+    echo "boot-test: FAIL"
+    if ssh_test true; then
+        ssh_test journalctl -b -o short-monotonic --no-pager -u greetd | tail -n 40
+    else
+        echo "boot-test: no SSH; the end of the serial console:"
+        tail -n 60 "$test/serial.log"
+    fi
+    return 1
 }
 
 case "${1:-}" in
@@ -52,8 +150,11 @@ serve)
 vm)
     mkosi_low vm
     ;;
+boot-test)
+    boot_test
+    ;;
 *)
-    sed -n '4,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

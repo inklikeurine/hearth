@@ -401,6 +401,8 @@ Does: builds the image on every change and for every Firefox security release; b
 
 Decided: automated image builds are required for 1.0.0 (from Firefox in the image).
 
+Agreed (the lead, 2026-12-11): CI runs on GitHub's own machines, not the OptiPlex; each build's image is kept for 7 days as a download; a daily check rebuilds when Fedora ships a new Firefox.
+
 ### Publishing
 
 Does: release files and signing.

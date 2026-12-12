@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Hearth's CI: on every change to main and every pull request, the checks
+# (tools/dev/check) and the OS image, built and started in a virtual machine
+# until the home screen shows (tools/dev/image boot-test). Each image is kept
+# for 7 days. Runs on GitHub's machines (the lead, 2026-12-11).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install git, for the checkout
+        run: dnf install -y -q git-core
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the dev box's packages
+        # The same list as the lead's dev box.
+        run: sed -n 's/^additional_packages="\(.*\)"$/\1/p' tools/dev/distrobox.ini | xargs dnf install -y -q
+      - name: Run tools/dev/check
+        run: |
+          # tools/dev/check and the session look for the file podman makes in
+          # a container; this container comes from docker.
+          touch /run/.containerenv
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tools/dev/check
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Make room
+        # The machine has 14 GB of disk; a build and its test disk need about 10.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build the image
+        # In Fedora 45 with the dev box's mkosi, as on the lead's machines.
+        run: |
+          mkosi="$(grep -o 'mkosi-[0-9][^ "]*' tools/dev/distrobox.ini)"
+          docker run --rm --privileged -v "$PWD:/src" -w /src -e HOME=/root \
+            registry.fedoraproject.org/fedora:45 bash -euc "
+              dnf install -y -q $mkosi util-linux
+              tools/dev/image build 0.0.${{ github.run_number }}
+              chown -R $(id -u):$(id -g) build"
+      - name: Start it in a virtual machine
+        run: |
+          # KVM for this user, as GitHub's runner images allow.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 ovmf mtools
+          tools/dev/image boot-test
+      - name: Pack the image
+        run: |
+          cd build/image/out
+          zstd -q -T0 hearth_0.0.${{ github.run_number }}.raw
+          ls -lh hearth_*.raw.zst hearth_*.manifest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hearth-image-0.0.${{ github.run_number }}
+          path: |
+            build/image/out/hearth_*.raw.zst
+            build/image/out/hearth_*.manifest
+          compression-level: 0
+          retention-days: 7
