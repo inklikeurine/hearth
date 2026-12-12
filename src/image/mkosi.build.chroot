@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds Hearth from this repo and installs it into the image. mkosi runs it with
-# the repo in $SRCDIR and copies $DESTDIR into the image afterwards.
+# Builds Hearth from this repo and installs it into the image. mkosi runs it
+# inside the image with its build packages (the .chroot ending), with the repo in
+# $SRCDIR, and copies $DESTDIR into the image afterwards.
 
 set -euo pipefail
 

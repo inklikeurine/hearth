@@ -14,17 +14,17 @@ Window {
     required property string code
 
     color: Theme.tokens.colors.background
-    title: screen.failure.what
+    title: failureScreen.failure.what
     visibility: Window.FullScreen
 
-    Component.onCompleted: screen.show()
+    Component.onCompleted: failureScreen.show()
 
     Power {
         id: power
     }
 
     FailureScreen {
-        id: screen
+        id: failureScreen
 
         actions: [KI18n.i18n("Restart the box")]
         anchors.fill: parent
