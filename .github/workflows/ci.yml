@@ -94,7 +94,7 @@ jobs:
           work="$(dirname "$RUNNER_TEMP")"
           mkdir -p "$RUNNER_TEMP/cache"
           docker run --rm --privileged -v "$work:$work" -w "$PWD" \
-            -e XDG_CACHE_HOME="$RUNNER_TEMP/cache" \
+            -e XDG_CACHE_HOME="$RUNNER_TEMP/cache" -e TMPDIR="$RUNNER_TEMP/cache" \
             registry.fedoraproject.org/fedora:45 bash -euc "
               dnf install -y -q $mkosi util-linux
               tools/dev/image build 0.0.${{ github.run_number }}
