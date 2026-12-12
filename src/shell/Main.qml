@@ -47,7 +47,7 @@ Window {
     }
 
     function handle(command: string) {
-        resting.activity();
+        idleWatcher.activity();
         saverWatch.activity();
         if (saverOverlay.shown) {
             // The press that ends the screensaver does nothing else.
@@ -102,7 +102,7 @@ Window {
         if (window.inSession) {
             server.listen();
         }
-        if (recovery.safeMode) {
+        if (boxRecovery.safeMode) {
             notificationService.post(KI18n.i18n("Safe mode"), KI18n.i18n("Default settings and basic graphics, for this start only. Restart to go back to usual."));
         }
         if (updates.rolledBack.length > 0) {
@@ -221,7 +221,7 @@ Window {
     }
 
     Power {
-        id: power
+        id: boxPower
 
         onFailed: window.fail("HEARTH-POWER-001", "", "")
     }
@@ -250,7 +250,7 @@ Window {
 
     // Only to say when this start runs in safe mode.
     Recovery {
-        id: recovery
+        id: boxRecovery
     }
 
     Updates {
@@ -258,7 +258,7 @@ Window {
 
         inputIdle: quietWatch.idle
 
-        onRestartNow: power.restart()
+        onRestartNow: boxPower.restart()
         onWaitingLong: notificationService.post(KI18n.i18n("An update is ready"), KI18n.i18n("The box restarts to finish it when nobody's watching. To finish it now, restart it from the power menu."))
     }
 
@@ -271,7 +271,7 @@ Window {
 
     // For dimming what's always on screen.
     IdleWatcher {
-        id: resting
+        id: idleWatcher
 
         seconds: 60
     }
@@ -377,7 +377,7 @@ Window {
             focus: !window.settingsOpen
             network: networkState.kind
             openingName: switcher.openingName
-            resting: resting.idle
+            resting: idleWatcher.idle
             settings: shellSettings
             unseen: notificationService.unseen
             visible: !window.settingsOpen
@@ -393,8 +393,8 @@ Window {
             anchors.fill: parent
             enabled: window.settingsOpen
             focus: window.settingsOpen
-            power: power
-            recovery: recovery
+            power: boxPower
+            recovery: boxRecovery
             settings: shellSettings
             visible: window.settingsOpen
 
@@ -528,7 +528,7 @@ Window {
 
             onAnswered: index => {
                 window.dismiss();
-                [() => power.sleep(), () => power.restart(), () => power.turnOff(), () => {}][index]();
+                [() => boxPower.sleep(), () => boxPower.restart(), () => boxPower.turnOff(), () => {}][index]();
             }
         }
     }

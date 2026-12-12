@@ -23,19 +23,19 @@ Item {
     }
 
     Power {
-        id: power
+        id: boxPower
     }
 
     Recovery {
-        id: recovery
+        id: boxRecovery
     }
 
     SettingsScreen {
         id: screen
 
         anchors.fill: parent
-        power: power
-        recovery: recovery
+        power: boxPower
+        recovery: boxRecovery
         settings: shellSettings
     }
 
