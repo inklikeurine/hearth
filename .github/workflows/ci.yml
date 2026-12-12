@@ -3,7 +3,8 @@
 # Hearth's CI: on every change to main and every pull request, the checks
 # (tools/dev/check) and the OS image, built and started in a virtual machine
 # until the home screen shows (tools/dev/image boot-test). Each image is kept
-# for 7 days. Runs on GitHub's machines (the lead, 2026-12-11).
+# for 7 days. Once a day the image is built again if Fedora has a Firefox no
+# build has had yet. Runs on GitHub's machines (the lead, 2026-12-11).
 name: CI
 
 on:
@@ -11,6 +12,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * *"
 
 permissions:
   contents: read
@@ -20,10 +23,40 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Fedora 45's Firefox now, and whether a build has had it: each image build
+  # leaves a cache entry named after the Firefox it has.
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      new: ${{ steps.seen.outputs.cache-hit != 'true' }}
+    steps:
+      - name: Ask Fedora
+        id: version
+        run: |
+          version="$(docker run --rm registry.fedoraproject.org/fedora:45 \
+            dnf repoquery -q --latest-limit 1 --queryformat '%{evr}' firefox)"
+          echo "Firefox $version"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "$version" >firefox-version
+      - name: Look for a build that had it
+        id: seen
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: firefox-version
+          key: firefox-${{ steps.version.outputs.version }}
+
   checks:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    container: registry.fedoraproject.org/fedora:45
+    container:
+      image: registry.fedoraproject.org/fedora:45
+      # The firewall test makes a private network with unshare.
+      options: --privileged
+      # The tests type characters beyond plain ASCII, as the dev box can.
+      env:
+        LANG: C.UTF-8
     steps:
       - name: Install git, for the checkout
         run: dnf install -y -q git-core
@@ -40,6 +73,8 @@ jobs:
           tools/dev/check
 
   image:
+    needs: firefox
+    if: github.event_name != 'schedule' || needs.firefox.outputs.new == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -51,9 +86,13 @@ jobs:
           df -h /
       - name: Build the image
         # In Fedora 45 with the dev box's mkosi, as on the lead's machines.
+        # mkosi's scratch folder is on the machine's own disk: docker's can't
+        # hold the overlay mkosi mounts for the build.
         run: |
           mkosi="$(grep -o 'mkosi-[0-9][^ "]*' tools/dev/distrobox.ini)"
-          docker run --rm --privileged -v "$PWD:/src" -w /src -e HOME=/root \
+          mkdir -p "$RUNNER_TEMP/cache"
+          docker run --rm --privileged -v "$PWD:/src" -w /src \
+            -v "$RUNNER_TEMP/cache:/cache" -e XDG_CACHE_HOME=/cache \
             registry.fedoraproject.org/fedora:45 bash -euc "
               dnf install -y -q $mkosi util-linux
               tools/dev/image build 0.0.${{ github.run_number }}
@@ -81,3 +120,19 @@ jobs:
             build/image/out/hearth_*.manifest
           compression-level: 0
           retention-days: 7
+      - name: Note the Firefox it has
+        id: firefox
+        run: |
+          python3 -I -c '
+          import glob, json
+          manifest = json.load(open(glob.glob("build/image/out/hearth_*.manifest")[0]))
+          print(next(p["version"] for p in manifest["packages"] if p["name"] == "firefox"))
+          ' >firefox-version
+          echo "version=$(cat firefox-version)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        # Only main's entries are seen by the daily check.
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true # Already noted by an earlier build.
+        with:
+          path: firefox-version
+          key: firefox-${{ steps.firefox.outputs.version }}
