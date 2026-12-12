@@ -49,9 +49,12 @@ firmware() {
 }
 
 boot_test() {
-    local raw
-    raw="$(find "$out/out" -maxdepth 1 -name 'hearth_*.raw' ! -name '*.usr*' -print -quit 2>/dev/null)"
-    [[ -n "$raw" ]] || { echo "tools/dev/image: no build to test; run build first" >&2; exit 1; }
+    # The whole disk, named as its manifest is: not the split partition files
+    # beside it, such as hearth_VERSION.esp.raw.
+    local manifest raw
+    manifest="$(find "$out/out" -maxdepth 1 -name 'hearth_*.manifest' -print -quit 2>/dev/null)"
+    raw="${manifest%.manifest}.raw"
+    [[ -n "$manifest" && -f "$raw" ]] || { echo "tools/dev/image: no build to test; run build first" >&2; exit 1; }
     local code vars
     code="$(firmware /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/edk2/ovmf/OVMF_CODE.fd)"
     vars="$(firmware /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/edk2/ovmf/OVMF_VARS.fd)"
