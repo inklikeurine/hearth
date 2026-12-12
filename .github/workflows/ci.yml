@@ -86,13 +86,15 @@ jobs:
           df -h /
       - name: Build the image
         # In Fedora 45 with the dev box's mkosi, as on the lead's machines.
-        # mkosi's scratch folder is on the machine's own disk: docker's can't
-        # hold the overlay mkosi mounts for the build.
+        # mkosi's scratch folder is on the machine's own disk, as docker's
+        # can't hold the overlay mkosi mounts for the build; and in the same
+        # mount as the repo, as mkosi moves trees between the two.
         run: |
           mkosi="$(grep -o 'mkosi-[0-9][^ "]*' tools/dev/distrobox.ini)"
+          work="$(dirname "$RUNNER_TEMP")"
           mkdir -p "$RUNNER_TEMP/cache"
-          docker run --rm --privileged -v "$PWD:/src" -w /src \
-            -v "$RUNNER_TEMP/cache:/cache" -e XDG_CACHE_HOME=/cache \
+          docker run --rm --privileged -v "$work:$work" -w "$PWD" \
+            -e XDG_CACHE_HOME="$RUNNER_TEMP/cache" \
             registry.fedoraproject.org/fedora:45 bash -euc "
               dnf install -y -q $mkosi util-linux
               tools/dev/image build 0.0.${{ github.run_number }}
