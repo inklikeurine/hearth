@@ -15,6 +15,8 @@ What a mkosi-built Fedora 45 image does in a VM, how systemd's update and instal
 - The built disk has no free space. First boot needs about 9 GB more for the second `/usr` slot and the data partition; without it `systemd-repart` fails and the boot waits for a root partition that never appears. Test VMs get `RuntimeSize=20G`; a real install puts the image on a bigger disk.
 - mkosi refuses a workspace folder inside the build sources (`BuildSources=`), so it can't live under `build/`.
 - mkosi: `ExtraTrees=` copies a folder into the image after packages are installed; build scripts have no network unless `WithNetwork=` is set; `Incremental=yes` reuses the installed tree while the package list stays the same [C] ([mkosi manual](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)).
+- A build script named `mkosi.build` runs with the build machine's own programs, not the image's: the image and its build packages (`BuildPackages=`) are mounted beside it at `/buildroot`. Named `mkosi.build.chroot`, it runs inside the image with them [C] ([mkosi manual](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)). As `mkosi.build`, Hearth compiled against the build machine's cmake and Qt, and in a clean container it found no cmake [T].
+- mkosi in a docker or podman container, as root: its scratch folder can't be on the container's own overlay storage (its build overlay won't mount there), and its cached trees must be in the same mount as its scratch folder, as it moves them [T].
 
 ### Updates and rollback
 - Version 1 to 2 installed into the other slot in 40 seconds. A deliberately broken version 3 failed three boots in about 90 seconds and the box went back to version 2 by itself, data kept [T].
