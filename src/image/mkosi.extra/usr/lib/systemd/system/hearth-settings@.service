@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# One change from a box-wide Settings page, such as updates-off or ssh-on
+# (/usr/lib/hearth/settings lists them). Started by the page, allowed by
+# /usr/share/polkit-1/rules.d/50-hearth-settings.rules.
+
+[Unit]
+Description=Hearth settings: %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/hearth/settings %i

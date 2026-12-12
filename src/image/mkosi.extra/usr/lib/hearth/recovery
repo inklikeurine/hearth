@@ -10,7 +10,8 @@
 #   recovery started     the home screen or the recovery menu showed: the count
 #                        of failed starts goes back to 0
 #                        (hearth-recovery-started.service)
-# Only while the recovery menu is open (hearth-recovery@.service):
+# Only while the recovery menu is open (hearth-recovery@.service), and previous
+# for Settings' helper too:
 #   recovery previous      go back to the version before this one and skip this
 #                          one from now on, from the next start
 #   recovery safe-mode     safe mode for the next start
@@ -99,10 +100,11 @@ at_boot() {
             save "$failed" $((count + 1))
         fi
     fi
+    # For the menu, and for Settings' Updates page.
+    previous_version >"$run/previous-version"
     if [[ -n "$why" ]]; then
         echo "$why" >"$menu"
         install -D -m 0644 "$root/usr/share/hearth/recovery/50-hearth-recovery.rules" "$rule"
-        previous_version >"$run/previous-version"
         echo "hearth-recovery: the recovery menu, $why"
     elif [[ -e "$state/safe-next" ]]; then
         rm -f "$state/safe-next"
@@ -290,9 +292,10 @@ diagnostics() {
     [[ "$(cat "$run/diagnostics")" == "$folder" ]]
 }
 
-# The menu's choices: never outside it, whoever asks.
+# The menu's choices: never outside it, whoever asks. Settings' own helper
+# (/usr/lib/hearth/settings, root only) may also go back a version.
 menu_only() {
-    if [[ ! -e "$menu" ]]; then
+    if [[ ! -e "$menu" && ! ("$1" == previous && -n "${HEARTH_FROM_SETTINGS:-}") ]]; then
         echo "hearth-recovery: $1 is only for the recovery menu" >&2
         exit 1
     fi
@@ -306,7 +309,7 @@ safe-mode) menu_only "$1" && safe_mode ;;
 factory-reset) menu_only "$1" && factory_reset ;;
 diagnostics) menu_only "$1" && diagnostics ;;
 *)
-    sed -n '4,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

@@ -43,6 +43,18 @@ qt_add_executable(tst_system cpp/tst_system.cpp)
 target_link_libraries(tst_system PRIVATE hearth-system Qt6::Test)
 add_test(NAME system COMMAND tst_system)
 
+qt_add_executable(tst_boxsettings cpp/tst_boxsettings.cpp)
+target_link_libraries(tst_boxsettings PRIVATE hearth-system Qt6::Test)
+add_test(NAME boxsettings COMMAND tst_boxsettings)
+
+qt_add_executable(tst_timeandlanguage cpp/tst_timeandlanguage.cpp)
+target_link_libraries(tst_timeandlanguage PRIVATE hearth-system Qt6::Test)
+add_test(NAME timeandlanguage COMMAND tst_timeandlanguage)
+
+qt_add_executable(tst_networksettings cpp/tst_networksettings.cpp)
+target_link_libraries(tst_networksettings PRIVATE hearth-system Qt6::Test)
+add_test(NAME networksettings COMMAND tst_networksettings)
+
 qt_add_executable(tst_installer cpp/tst_installer.cpp)
 target_link_libraries(tst_installer PRIVATE hearth-system Qt6::Test)
 add_test(NAME installer COMMAND tst_installer)
@@ -113,3 +125,4 @@ add_subdirectory(session)
 add_test(NAME image-update COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/update.sh)
 add_test(NAME image-recovery COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/recovery.sh)
 add_test(NAME image-firewall COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/firewall.sh)
+add_test(NAME image-settings COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/image/settings.sh)

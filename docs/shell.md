@@ -24,7 +24,7 @@ In a dev session, `hearth-send test-screensaver-quick` makes the screensaver ove
 4. labwc catches Back, Home, Menu, Esc, Backspace and the volume keys from every device and runs `hearth-send`, which passes them to the shell over a socket only this user can open.
 5. The shell's `KeyRouter` decides what the key means now; `AppSwitcher` keeps one app in front, through labwc's window-switching protocol.
 
-Settings pages are QML files in `src/settings/`, compiled into the shell as the `Hearth.Settings` module and drawn in the shell's own window, which is why the menu can blur over them. Their values go through `ShellSettings` (`src/shell/apps/shellsettings.cpp`) into `~/.config/hearth/shell.ini` and `keyboard.ini`; the keyboard watches those files and re-reads them when they change. The pages are a development UI, to be redesigned once the features behind them are learned.
+Settings pages are QML files in `src/settings/`, compiled into the shell as the `Hearth.Settings` module and drawn in the shell's own window, which is why the menu can blur over them. Their values go through `ShellSettings` (`src/shell/apps/shellsettings.cpp`) into `~/.config/hearth/shell.ini` and `keyboard.ini`; the keyboard watches those files and re-reads them when they change. The box-wide pages (Network, Time and language, Updates, Developer mode, Reset) go through `NetworkSettings`, `TimeAndLanguage` and `BoxSettings` in `src/shell/system`. A change that needs root starts `hearth-settings@CHANGE.service`, which runs the image's settings helper (`src/image/mkosi.extra/usr/lib/hearth/settings`); in the dev box they say they're not on a Hearth box. The pages are a development UI, to be redesigned once the features behind them are learned.
 
 ## Where things are
 

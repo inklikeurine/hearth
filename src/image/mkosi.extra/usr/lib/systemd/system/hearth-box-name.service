@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Announce the box's new name on the home network
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl try-restart avahi-daemon.service

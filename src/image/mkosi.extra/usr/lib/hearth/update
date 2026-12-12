@@ -4,7 +4,10 @@
 # Hearth's side of updates, in front of systemd-sysupdate. Runs as root.
 #   update install      install the newest version into the other slot, unless
 #                       it once failed to boot; then tell the shell, which
-#                       restarts at a quiet moment (hearth-update.timer)
+#                       restarts at a quiet moment (hearth-update.timer). Not
+#                       while updates are paused or off, and from the update
+#                       server the Updates page set, if any
+#                       (/usr/lib/hearth/settings)
 #   update after-boot   note a version that failed its three tries and was
 #                       rolled back, so it's never installed again and the shell
 #                       can say so (hearth-after-boot.service)
@@ -38,9 +41,48 @@ is_bad() {
     [[ -f "$bad" ]] && grep -qxF -- "$1" "$bad"
 }
 
+# Paused until a time ("until SECONDS"), or off until turned back on.
+paused() {
+    local pause
+    pause="$(cat "$state/update-pause" 2>/dev/null || true)"
+    if [[ "$pause" == off ]]; then
+        echo "hearth-update: updates are off"
+        return 0
+    fi
+    if [[ "$pause" =~ ^until\ ([0-9]+)$ ]]; then
+        if (($(date +%s) < BASH_REMATCH[1])); then
+            echo "hearth-update: updates are paused until $(date -d "@${BASH_REMATCH[1]}")"
+            return 0
+        fi
+        rm -f "$state/update-pause"
+    fi
+    return 1
+}
+
+# Another update server: sysupdate's own transfer files, each with that
+# address, in a folder of their own.
+definitions() {
+    local server file
+    server="$(cat "$state/update-server" 2>/dev/null || true)"
+    rm -rf "$run/sysupdate.d"
+    [[ -n "$server" ]] || return 0
+    mkdir -p "$run/sysupdate.d"
+    for file in "$root/usr/lib/sysupdate.d"/*.transfer; do
+        sed "s|^Path=http.*|Path=$server|" "$file" >"$run/sysupdate.d/$(basename "$file")"
+    done
+    echo "--definitions=$run/sysupdate.d"
+}
+
 install() {
     local version
-    version="$("$sysupdate" check-new 2>/dev/null | tail -n 1)" || true
+    local -a from=()
+    paused && return 0
+    mapfile -t from < <(definitions)
+    # Fails when the server can't be reached, so a check that didn't happen
+    # isn't noted as one.
+    version="$("$sysupdate" "${from[@]}" check-new | tail -n 1)" || return 1
+    mkdir -p "$state"
+    date +%s >"$state/last-check"
     if [[ -z "$version" ]]; then
         echo "hearth-update: nothing new"
         return 0
@@ -49,7 +91,7 @@ install() {
         echo "hearth-update: $version failed to boot before; waiting for a newer one"
         return 0
     fi
-    "$sysupdate" update "$version"
+    "$sysupdate" "${from[@]}" update "$version"
     mkdir -p "$run"
     echo "$version" >"$run/update-ready"
     echo "hearth-update: $version installed; restarting at a quiet moment"
@@ -110,7 +152,7 @@ after-boot) after_boot ;;
 wait-home) wait_home ;;
 tidy-install) tidy_install ;;
 *)
-    sed -n '4,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

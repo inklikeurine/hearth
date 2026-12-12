@@ -393,6 +393,8 @@ Window {
             anchors.fill: parent
             enabled: window.settingsOpen
             focus: window.settingsOpen
+            power: power
+            recovery: recovery
             settings: shellSettings
             visible: window.settingsOpen
 
