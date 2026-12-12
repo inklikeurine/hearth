@@ -104,6 +104,21 @@ check() {  # description, command...
         picture "fail-$failed"
     fi
 }
+# A check that fails for a known reason with an issue of its own: it doesn't
+# fail the test while it fails, and does once it passes, so it's made a check
+# again when the issue is fixed.
+known=0
+known() {  # issue, description, command...
+    local issue="$1" what="$2"
+    shift 2
+    if try 10 "$@"; then
+        failed=$((failed + 1))
+        echo "FAIL  $what: passes now, so $issue may be fixed; make it a check again"
+    else
+        known=$((known + 1))
+        echo "KNOWN $what (fails: $issue)"
+    fi
+}
 picture() {
     [[ -n "$pictures" ]] && grim "$pictures/$1.png" 2>/dev/null
     return 0
@@ -142,5 +157,5 @@ if ((failed)); then
     echo "-- the session's log:"
     tail -n 40 "$work/session.log"
 fi
-echo "$passed passed, $failed failed"
+echo "$passed passed, $failed failed, $known known to fail"
 ((failed == 0))

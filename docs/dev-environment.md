@@ -95,7 +95,7 @@ Both use 6 of the 12 cores at low priority, so the desktop stays usable, and bui
 
 `tools/dev/mutate BREAKS.json` breaks the code on purpose, one change at a time, in a copy outside the repo, and says whether the tests notice each one. Its builds use ccache, mold, no optimising and uncompiled QML, and build only the tests each break needs: about 5 seconds a break against 11 with a normal build (two breaks, 2026-11-25; the first run builds the copy once, about 90 seconds).
 
-`tests/session/run.sh build` runs the session with no screen and checks it with key presses (part of `tools/dev/check`, about 48 seconds on 2026-11-25, up from 15 as the keyboard parts were added). Add a folder name to save pictures of the screen at each step. It can't reach your desktop: it has its own runtime folder, settings and apps, and its own private message bus, named in `HEARTH_TEST_BUS`, for the notification tests. The usual bus addresses point where nothing answers.
+`tests/session/run.sh build` runs the session with no screen and checks it with key presses (part of `tools/dev/check`, about 48 seconds on 2026-11-25, up from 15 as the keyboard parts were added). Add a folder name to save pictures of the screen at each step. A step that fails for a reason with its own issue is written `known ISSUE ...` instead of `check ...`: it prints KNOWN and doesn't fail the test, and fails it once it passes, so it's made a `check` again. It can't reach your desktop: it has its own runtime folder, settings and apps, and its own private message bus, named in `HEARTH_TEST_BUS`, for the notification tests. The usual bus addresses point where nothing answers.
 
 ## Image builds for development
 
