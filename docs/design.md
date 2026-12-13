@@ -366,7 +366,8 @@ Decided:
 - AdGuard Home: pulled from AdGuard's own releases and pinned. Version and checksum pinned in the repo; the build fails on a mismatch. ([OS image](learnings/os-image.md)).
 - The image blocks drivers for hardware an HTPC never has (FireWire, ISDN, old filesystems).
 - Each Hearth release keeps the source archive of the AdGuard Home version it ships (GPL-3.0).
-- Agreed (the lead, 2026-12-12): no frozen Fedora snapshot (mkosi 26 allows one only for rawhide). Each build's list of every package and its version counts as the pin, and a copy of the packages themselves is kept: for the release being built against now, and from alpha on, for the last three releases.
+- Agreed (the lead, 2026-12-12): no frozen Fedora snapshot (mkosi 26 allows one only for rawhide). Each build's list of every package and its version counts as the pin.
+- Agreed (the lead, 2026-12-13): a local copy of the packages, so builds don't download them again or load Fedora's mirrors: mkosi's package cache (`build/image/packages`), holding the packages the builds in use need. Nothing is stored per release.
 - Development builds are incremental and run in VMs through `mkosi vm`, at 4 cores and low priority (the lead, 2026-11-25; how: [dev environment](dev-environment.md#image-builds-for-development)).
 
 ### Boot and updates
@@ -420,6 +421,8 @@ Agreed (the lead, 2026-12-12): a change to docs and `.md` files only starts no C
 Does: release files and signing.
 
 Decided: a raw disk image in a `.xz` plus a signed checksum; signing (GPG key and GitHub attestation) starts after alpha testing ([Release files](decisions/0006-release-files-raw-image-signed-checksum.md)). Hosting: any static host (GitHub Releases or the user's own mirror).
+
+Agreed (the lead, 2026-12-13): the source of Fedora's packages in the image is given as a link to Fedora's own, not copied.
 
 ## 7. Profiles
 
