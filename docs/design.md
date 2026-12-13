@@ -15,7 +15,7 @@ How to read it:
 3. Local only. No telemetry, no collecting user data. Users can configure their box however they like.
 4. Secure. AI makes attacks faster and cheaper, so security is a priority from day one.
 5. Well documented. Easy-to-follow code, easier docs.
-6. A plan for thorough agentic review that fits a solo developer working with AI (to be researched).
+6. A plan for thorough agentic review that fits a solo developer working with AI (how it's done now: [Repo and code checks](#repo-and-code-checks)).
 7. Anything the co-designer spots.
 
 ### Nice to haves
@@ -31,7 +31,7 @@ The following features are classified as "nice to have".
 - **Product code**: the roadmap grid shows which open decision blocks which piece of work. A piece of work can start once nothing in the grid blocks it, and only when the lead asks.
 - **Development:** In a Fedora 45 distrobox on the lead's machine ([dev environment](dev-environment.md)). Spike code lives on a local-only `spikes` branch that is never pushed.
 - **The repo:** uses GitHub's free features: milestones, labels, Actions, Projects, security and code-quality tools, bots.
-- **Parked**: hosted code reviewers until we're ready to code; branch protection for `main` after the code reviewers; the lighter-Firefox review closer to 1.0; a boot-time target, later.
+- **Parked**: the lighter-Firefox review closer to 1.0; a boot-time target, later.
 
 ### Which apps
 - The plan doesn't name specific apps or web services. Native apps are developed in their own repos, later; which apps to include isn't decided now (the lead, 2026-11-24).
@@ -348,11 +348,13 @@ Detail: signing and shipping the extension: [Firefox and web apps](learnings/fir
 
 Does: product code layout, build system, test framework, code checkers, code review, branch protection.
 
-- Hosted code reviewers parked until we're ready to code; branch protection for `main` after them.
 - Repo layout, build system, test framework, code checkers and five packages, as proposed and tested ([how we build](learnings/how-we-build.md)) (the lead, 2026-11-24).
 
-Waiting on the lead:
-- Which hosted reviewers, if any, and which checks run locally ([how we build](learnings/how-we-build.md)). Researching now (the lead, 2026-12-10): prompts in [questions and tasks](questions-and-tasks.md).
+Agreed (the lead, 2026-12-12), from Claude's options; the research is in [how we build](learnings/how-we-build.md#code-review):
+- No hosted code reviewer and no added AI review step. The checks, tests written to fail first, mutation testing and the written results on each issue are the review.
+- GitHub's free scanners: secret scanning with push protection (GitHub refuses a push holding a known kind of token), and CodeQL on the C++ and the workflow files, from a workflow of our own that runs only when those files change, plus once a week.
+- Where checks run: the quick checks on every commit (the pre-commit hook); the full `tools/dev/check` once before each push, skipped when the push changes only docs and `.md` files; CI on GitHub after the push ([CI](#ci)).
+- Branch protection: a ruleset on `main` refuses force pushes and deleting `main`. Direct pushes to `main` stay allowed; no pull request or passing check is required.
 
 ### Image build
 
@@ -405,11 +407,13 @@ Agreed (the lead, 2026-12-07), from Claude's proposal: a firewall that keeps hom
 
 ### CI
 
-Does: builds the image on every change and for every Firefox security release; boots it headless in a VM and runs the shell's checks.
+Does: runs the checks and builds the image after a change, and builds the image for every Firefox security release; boots it headless in a VM.
 
 Decided: automated image builds are required for 1.0.0 (from Firefox in the image).
 
 Agreed (the lead, 2026-12-11): CI runs on GitHub's own machines, not the OptiPlex; each build's image is kept for 7 days as a download; a daily check rebuilds when Fedora ships a new Firefox.
+
+Agreed (the lead, 2026-12-12): a change to docs and `.md` files only starts no CI run. The image is built and booted only when a change touches something that goes into it (`src/`, the wallpapers, the top `CMakeLists.txt`, `tools/dev/image`, the dev box's package list or the CI workflow); other changes run only the checks.
 
 ### Publishing
 

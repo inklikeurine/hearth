@@ -5,12 +5,17 @@
 # until the home screen shows (tools/dev/image boot-test). Each image is kept
 # for 7 days. Once a day the image is built again if Fedora has a Firefox no
 # build has had yet. Runs on GitHub's machines (the lead, 2026-12-11).
+# A change to docs and .md files only starts no run, and the image is built
+# only when the change touches something that goes into it (the lead,
+# 2026-12-12).
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
+    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
   schedule:
     - cron: "17 7 * * *"
@@ -72,9 +77,39 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           tools/dev/check
 
+  # Whether the change touches something that goes into the image. With no
+  # earlier commit to compare with (a new branch, a run by hand), it counts as
+  # yes.
+  changes:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.diff.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Compare with the commit before
+        id: diff
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          image=true
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" HEAD | tee changed
+            grep -qE '^(src/|wallpapers/|CMakeLists\.txt$|tools/dev/(image|distrobox\.ini)$|\.github/workflows/ci\.yml$)' changed || image=false
+          fi
+          echo "Image: $image"
+          echo "image=$image" >>"$GITHUB_OUTPUT"
+
   image:
-    needs: firefox
-    if: github.event_name != 'schedule' || needs.firefox.outputs.new == 'true'
+    needs: [firefox, changes]
+    # changes is skipped on the daily run, so this asks for the result itself.
+    if: >-
+      !cancelled() && needs.firefox.result == 'success' &&
+      (github.event_name == 'schedule' && needs.firefox.outputs.new == 'true' ||
+       github.event_name != 'schedule' && needs.changes.outputs.image == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

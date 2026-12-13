@@ -42,7 +42,6 @@ RULES FOR YOUR ANSWER
 | Question | Why it matters | Where it's discussed |
 |---|---|---|
 | What celebrations and particles look like. UI work in a later milestone (the lead, 2026-12-12) | The occasions are agreed; the look isn't | Design doc, Home screen |
-| Hosted code reviewers, if any, and which checks run locally. Being researched (the lead, 2026-12-10): the two prompts under Research tasks. To settle in its own chat (the lead, 2026-12-12) | Milestone 0's last task; branch protection follows it, and the repo is public now, so GitHub offers protection | Design doc, Repo and code checks; [how we build](learnings/how-we-build.md) |
 | Hardware add-ons: where the compiler comes from, in every image or fetched only on boxes that need it | Image size against setup time and network use | Design doc, Hardware add-ons |
 | TV colour range: Auto, Full or Limited by default | The first-boot wizard and Display page | Design doc, Settings app; [TV design](learnings/tv-design.md) |
 | The release-signing key: who holds it, its backup, and how alpha boxes move to signed updates (reinstall, or alpha builds with update checking off). Claude's proposal for custody: a protected GitHub environment that needs approval before a workflow can sign | The first signed image fixes the trust root; a lost or leaked key means every box reinstalls | [OS image](learnings/os-image.md) |
@@ -65,34 +64,6 @@ RULES FOR YOUR ANSWER
 ## Research tasks for a Sonnet chat
 
 New prompts go here, written for a fresh chat with the context block above.
-
-### Hosted reviewers (2026-12-10)
-
-```
-Hearth is a public GPL repo on a free GitHub account: Qt 6 QML and C++, shell scripts, mkosi image files. One solo lead who is not a programmer; AI writes the code. Local checks already run on every change: clang-tidy, qmllint, shellcheck, gitleaks, headless tests through ctest, and mutation testing of the tests.
-
-Research, with primary sources only (each service's own docs, pricing page, terms and privacy policy), tagging each claim [C] [S] [M]. Fill this table, one row each for: GitHub Copilot code review, CodeRabbit, SonarQube Cloud, Qodo Merge, GitHub CodeQL code scanning, Semgrep (hosted and CLI in Actions).
-
-| Service | Free for a public repo? (exact limits) | Reads QML? C++? shell? | GitHub permissions it asks for (write or read-and-comment only) | Keeps the code, or trains on it? | Can it run on every pull request, and on direct pushes to main? | Link |
-
-Then name the one row that best fills what the local checks above don't catch, and say why in two sentences.
-
-Out of scope: paid plans, self-hosting a server, anything that needs Chromium or Electron locally. Write NOT FOUND rather than guess. Save as "Hosted reviewers". Under 450 words.
-```
-
-### Review plan for a solo lead (2026-12-10)
-
-```
-Hearth's lead is a hobbyist, not a programmer, who directs AI agents that write all the code. The lead can't read code changes the way an engineer would. Already in place: local checks on every change (clang-tidy, qmllint, shellcheck, gitleaks), headless tests through ctest, a test written to fail before each fix, mutation testing of the tests, git hooks that block force pushes and skipped hooks, and written results on each GitHub issue.
-
-Research, with primary sources only (published guidance from GitHub, OpenSSF, Anthropic, Google, OWASP or peer-reviewed papers), tagging each claim [C] [S] [M]. Fill this table with up to 8 practices for reviewing code an AI wrote when no human can read it closely:
-
-| Practice | What it catches that the list above doesn't | Cost for one person (time per change) | Evidence it works | Link |
-
-Examples to check, not to assume: a second AI reviewing with no access to the first one's reasoning; property-based tests; reproducible builds; requiring a plain-language summary of every change; limiting each change's size.
-
-Out of scope: team practices that need a second human. Write NOT FOUND rather than guess. Save as "Review plan for a solo lead". Under 450 words.
-```
 
 ## Checks still to run
 

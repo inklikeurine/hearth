@@ -79,7 +79,7 @@ The tests on the box: all 21 pass (2026-12-07).
 
 ## Building and checking
 
-`tools/dev/check`, from the repo, builds Hearth in the box and runs every check: the tests, qmllint, qmlformat, clang-tidy, clazy (Qt-specific C++ checks, level 1), clang-format, ShellCheck, the doc check, the Claude guard's cases and gitleaks. It prints PASS or FAIL for each (SKIP for ShellCheck in a box that doesn't have it yet). Run it before every commit. `tools/dev/check --fix` also reformats the code.
+`tools/dev/check`, from the repo, builds Hearth in the box and runs every check: the tests, qmllint, qmlformat, clang-tidy, clazy (Qt-specific C++ checks, level 1), clang-format, ShellCheck, the doc check, the Claude guard's cases and gitleaks. It prints PASS or FAIL for each (SKIP for ShellCheck in a box that doesn't have it yet). Run it once before each push; a push that changes only docs and `.md` files skips it, since the commit hook's doc check and gitleaks cover those (the lead, 2026-12-12). `tools/dev/check --fix` also reformats the code.
 
 `tools/dev/check --staged` runs only the fast checks, on the files staged for a commit: clang-format, qmlformat, ShellCheck, the doc check, and the guard's cases when the guard changed. The pre-commit hook runs it, about 1.5 s (2026-11-26). It reads files as they are on disk, which differs from what's staged only when part of a file was staged.
 
@@ -104,7 +104,7 @@ The lead's calls (2026-11-25) for development builds of the OS image:
 - Development VMs start with `mkosi vm`, which shares `build/` into the VM (`RuntimeTrees=`), so shell changes run without rebuilding the image.
 - Image builds and VMs stay at 4 cores and the lowest CPU and disk priority, so the desktop stays usable.
 
-`tools/dev/image build VERSION`, inside the dev box, builds the image from `src/image` into `build/image/out`, compiling Hearth inside the build. Each build keeps its update files in `build/image/releases`; `tools/dev/image serve` offers them as an update server to test VMs (port 8765, which a VM reaches as `10.0.2.2`). `tools/dev/image build VERSION --broken` makes a version that never reaches the home screen, for testing rollback: greetd is masked on its kernel command line. `tools/dev/image vm` starts the last build with `mkosi vm`, on a disk grown to 20 GB (`RuntimeSize=`). It boots the way the USB stick does, into the install page, which finds no drive: the VM has only the image. Testing an install needs a blank second disk, and the stick taken out after turning off; that's done by hand for now. mkosi's scratch folder goes in `~/.cache/hearth/image-work`: mkosi refuses one inside the sources. It runs without admin rights. `tools/dev/image boot-test` starts the last build in a VM with no screen, booting Hearth rather than the installer (it changes the boot menu on a copy of the disk), and passes once the home screen shows (`/run/hearth/home-shown`) with no service failed; after 6 minutes without it, it fails and prints the end of the log. CI runs both on GitHub (`.github/workflows/ci.yml`), together with `tools/dev/check` in a Fedora 45 container with the dev box's packages, and once a day when Fedora has a Firefox no build has had. The OptiPlex builds and boot-tests too (it has mkosi, QEMU and the UEFI firmware).
+`tools/dev/image build VERSION`, inside the dev box, builds the image from `src/image` into `build/image/out`, compiling Hearth inside the build. Each build keeps its update files in `build/image/releases`; `tools/dev/image serve` offers them as an update server to test VMs (port 8765, which a VM reaches as `10.0.2.2`). `tools/dev/image build VERSION --broken` makes a version that never reaches the home screen, for testing rollback: greetd is masked on its kernel command line. `tools/dev/image vm` starts the last build with `mkosi vm`, on a disk grown to 20 GB (`RuntimeSize=`). It boots the way the USB stick does, into the install page, which finds no drive: the VM has only the image. Testing an install needs a blank second disk, and the stick taken out after turning off; that's done by hand for now. mkosi's scratch folder goes in `~/.cache/hearth/image-work`: mkosi refuses one inside the sources. It runs without admin rights. `tools/dev/image boot-test` starts the last build in a VM with no screen, booting Hearth rather than the installer (it changes the boot menu on a copy of the disk), and passes once the home screen shows (`/run/hearth/home-shown`) with no service failed; after 6 minutes without it, it fails and prints the end of the log. CI runs both on GitHub (`.github/workflows/ci.yml`), together with `tools/dev/check` in a Fedora 45 container with the dev box's packages, and once a day when Fedora has a Firefox no build has had. A change to docs alone starts no run, and the image is built only when something that goes into it changed ([design doc, CI](design.md#ci)). The OptiPlex builds and boot-tests too (it has mkosi, QEMU and the UEFI firmware).
 
 ## Repo guards
 
@@ -134,10 +134,14 @@ Tested 2026-11-22 in a throwaway clone: each refusal fired, normal commits and p
 - Asks first: any edit to `.githooks/` or `.claude/`, so the guards can't be loosened without the lead.
 - Blocked: reading `.env`, `.pem` and `.key` files in the repo.
 
-### Not covered yet
+### On GitHub
 
-- Branch protection on GitHub: refused for a private repo on a free account; decision deferred ([roadmap](roadmap.md), milestone 0).
-- Checks on GitHub's side (Actions running the same scans): wait for code.
+Set up by Claude on 2026-12-12, from the lead's choices ([design doc, Repo and code checks](design.md#repo-and-code-checks)).
+
+- A ruleset named `main` on the default branch refuses force pushes and deleting the branch, for everyone; no one can skip it. Direct pushes are allowed. It's under Settings → Rules → Rulesets.
+- Secret scanning and push protection are on: GitHub refuses a push holding a known kind of token, and lists any it finds under Security.
+- CodeQL ([.github/workflows/codeql.yml](../.github/workflows/codeql.yml)) scans the C++ and the workflow files when they change, and once a week. Findings show under Security → Code scanning; Claude reads them with `gh api repos/inklikeurine/hearth/code-scanning/alerts`.
+- CI: [.github/workflows/ci.yml](../.github/workflows/ci.yml), described under [image builds](#image-builds-for-development).
 
 ## Spike code
 

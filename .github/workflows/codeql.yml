@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# CodeQL, GitHub's security scanner, on Hearth's C++ and on the workflow files:
+# only when those change, and once a week (the lead, 2026-12-12). Findings show
+# under the repo's Security tab. CodeQL doesn't read QML or shell; qmllint and
+# ShellCheck in tools/dev/check cover those.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.cpp", "**.h", ".github/workflows/**"]
+  pull_request:
+    paths: ["**.cpp", "**.h", ".github/workflows/**"]
+  workflow_dispatch:
+  schedule:
+    - cron: "41 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Neither needs a build: CodeQL reads the C++ as it is.
+        language: [c-cpp, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"

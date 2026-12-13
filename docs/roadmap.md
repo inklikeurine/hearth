@@ -46,7 +46,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 
 | Part | Component | M0 | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | 2.0.0 | Blocked by |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| OS image | Repo and code checks | done (empty project builds, its checks run) | | | | | | | | | | Hosted reviewers |
+| OS image | Repo and code checks | done (empty project builds, its checks run; review setup and branch protection) | | | | | | | | | | — |
 | Shell | Session setup | | done | + started by greetd | + per-profile sessions | | | | | | + niri | Spike: niri (for the 2.0.0 cell) |
 | Shell | Theme and controls | | done, with Appearance | | | | | | | + accessibility pass | | — |
 | Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations' look (later UI work) |
@@ -89,9 +89,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 
 Done when: the lead has OK'd the repo layout, build system, test framework and code checkers; an empty QML/C++ project builds and its checks run.
 
-Tasks:
-- Decide the code-review setup: hosted reviewers, if any, and local checks.
-- Branch protection for `main`. The repo is public, so GitHub offers it ([how we build](learnings/how-we-build.md)); it follows the hosted-reviewer choice.
+Done (2026-12-12). The review setup and branch protection: [design doc, Repo and code checks](design.md#repo-and-code-checks).
 
 ### 1. Shell
 
