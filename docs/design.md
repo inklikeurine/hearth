@@ -47,6 +47,7 @@ The following features are classified as "nice to have".
 > Hearth doesn't phone home or send back any personal data. We neither need or want it. Every kind of connection is named, listed and switchable in Settings → Privacy and network activity.
 
 - **Network defaults:** AdGuard Home keeps its own defaults, upstream DNS included. Time source: the base image's default.
+- **Wi-Fi login pages (captive portals):** the check is off, in both NetworkManager and Firefox (policy `CaptivePortal: false`), with no switch (the lead, 2026-12-12). "No internet" comes from the DNS filter's answers, not this check.
 - **Apps the user installs** may connect, limited by Flatpak's own network permission (the lead, 2026-11-22). Per-app audits are not the goal.
 
 ### Security
@@ -200,8 +201,7 @@ Agreed (the lead):
 - The next row's sliver is cut to 30% (2026-12-01).
 - Rows sit 25% closer together: half a gap under each tile (2026-12-02).
 
-Waiting on the lead:
-- Celebrations and particles: what they are. Claude's questions: which occasions (birthdays from profiles, holidays from the region, or the user's own dates), what particles look like, and whether they're on by default. Not built.
+Agreed (the lead, 2026-12-12): celebrations for birthdays, holidays and seasons; off by default. What they and the particles look like waits for UI work in a later milestone. Not built.
 
 ### Overlays
 
@@ -260,8 +260,7 @@ Talks to: labwc through input-method v2 and virtual-keyboard v1; apps through te
 - Decided: four layouts (QWERTY grid, alphabet grid, single row, gamepad wheel), themeable, typing into every app; Shift's one press and double-press lock; the grids' shared key size and panel; the typed text in the panel with suggestions below the keys; word suggestions per profile with an off switch; a layout per kind of field, with no suggestions in password fields ([The on-screen keyboard's makeup](decisions/0023-on-screen-keyboard-makeup.md)).
 - The word-suggestion engine is left to Claude; Claude's pick is in [status](status.md).
 
-Waiting on the lead:
-- How to rank suggested words for a profile that hasn't typed anything yet.
+Agreed (the lead, 2026-12-12): a profile that hasn't typed anything yet gets the default ranking of the tool the suggestions borrow from, Qt Virtual Keyboard's hunspell plug-in.
 
 Agreed (the lead, 2026-12-07):
 - After Back closes the keyboard, it comes back by leaving the box and returning, as today. Select on the box keeps doing what the app wants.
@@ -316,6 +315,7 @@ Does: builds each web app's Firefox profile: kiosk mode, prefs, `policies.json`,
 - Firefox ships in the OS image, pinned and tested with our extension, `policies.json` and kiosk mode; latest release only; updates and rolls back with the OS ([Firefox in the OS image](decisions/0011-firefox-in-the-os-image.md)).
 - Paid streaming: Firefox's copy protection is on and fetches Widevine on first use.
 - Telemetry and studies off (see Local only).
+- Agreed (the lead, 2026-12-12): Safe Browsing off (it sends lookups to Google).
 - Each web app's Firefox language set from Hearth's setting through `RequestedLocales` ([Firefox and web apps](learnings/firefox-and-web-apps.md)).
 - Turn off pop-ups a remote can't close in every profile: password saving, notification requests, first-run pages.
 - One Firefox profile per web app; uBlock Origin only where it's worth its RAM. Decided in the lighter-Firefox review (parked to near 1.0.0; starting point in [Firefox and web apps](learnings/firefox-and-web-apps.md)).
@@ -330,7 +330,7 @@ Decided:
 - The lead and Claude develop it together, signed by Mozilla as unlisted.
 - Named `hearth-web-bridge` (Claude's pick from the lead's two names: it carries Back and page reports as well as menu items).
 
-Waiting on the lead:
+Agreed (the lead, 2026-12-12), from Claude's proposal:
 - Plain, unminified JavaScript with no build step; it passes Hearth's actions and page reports only, never page content or user data; force-installed through `policies.json` in the image.
 
 Detail: signing and shipping the extension: [Firefox and web apps](learnings/firefox-and-web-apps.md).
@@ -357,6 +357,7 @@ Decided:
 - AdGuard Home: pulled from AdGuard's own releases and pinned. Version and checksum pinned in the repo; the build fails on a mismatch. ([OS image](learnings/os-image.md)).
 - The image blocks drivers for hardware an HTPC never has (FireWire, ISDN, old filesystems).
 - Each Hearth release keeps the source archive of the AdGuard Home version it ships (GPL-3.0).
+- Agreed (the lead, 2026-12-12): no frozen Fedora snapshot (mkosi 26 allows one only for rawhide). Each build's list of every package and its version counts as the pin, and a copy of the packages themselves is kept: for the release being built against now, and from alpha on, for the last three releases.
 - Development builds are incremental and run in VMs through `mkosi vm`, at 4 cores and low priority (the lead, 2026-11-25; how: [dev environment](dev-environment.md#image-builds-for-development)).
 
 ### Boot and updates

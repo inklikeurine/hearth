@@ -42,7 +42,7 @@ Telemetry code stays in the binary; policy only silences it.
 uBlock Origin updates its default lists (uBlock filters, EasyList, EasyPrivacy, URLhaus, Peter Lowe's) from `cdn.jsdelivr.net`, `ublockorigin.github.io` and others, `autoUpdate: true` by default; it reads managed `userSettings`, so `autoUpdate: false` should work there, untested [C] ([uBlock](https://github.com/gorhill/uBlock), `assets/assets.json`, `storage.js`).
 
 ### Wi-Fi login pages (captive portals)
-Hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for one by fetching a small test page from a third party over plain HTTP. On a living-room box it matters mostly for travel or shared Wi-Fi. On, off or off with a switch is an open row in [questions and tasks](../questions-and-tasks.md).
+Hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for one by fetching a small test page from a third party over plain HTTP. On a living-room box it matters mostly for travel or shared Wi-Fi. The lead turned it off, with no switch (2026-12-12; [design doc](../design.md#local-only)).
 
 ### Kinds of connection (Claude's proposal, 2026-11-19, except where marked)
 | Kind | Examples | Default | User can |
@@ -51,7 +51,6 @@ Hotel, café and shared Wi-Fi often block the internet until you accept terms on
 | B. Updates | OS image, Flatpak apps, web-app definitions | On | Pause, delay, use a mirror, turn off with a warning |
 | C. Home network only | Phone, casting, mDNS name (`hearth.local`), SSH in developer mode | Phone on; SSH off | Turn each off; the firewall keeps these off the internet |
 | D. What you open | YouTube, Jellyfin, apps the user installs (allowed to connect, limited by Flatpak's own network permission: agreed 2026-11-22), DRM download for paid streaming | When used | Their choice |
-| E. Opt-in extras | The Wi-Fi login page check | Off | Turn on |
 | Never | Telemetry, analytics, automatic crash uploads | — | — |
 
 Enforcement proposed with it: each Hearth service runs under systemd rules listing the addresses it may reach; an egress test in CI fails the build on any connection not on a reviewed allowlist; the allowlist is a repo file only the lead approves. The first allowlist is generated from Hearth's dependencies (agreed, 2026-11-19).
@@ -127,7 +126,8 @@ DNS logs alone miss connections to raw IP addresses (AdGuard's `1.1.1.1` bootstr
 ## What we chose
 - The local-only rule, network defaults (AdGuard Home's own defaults, the base image's time source) and security rules: [design doc, Rules for every part](../design.md#local-only).
 - Firefox's connections are allowed, not locked down heavily; Remote Settings stays on (the lead, 2026-11-19: "We can allow firefox through. We want to trust apps (mostly). This needs to be seamless for the end-user."). [Firefox in the OS image](../decisions/0011-firefox-in-the-os-image.md).
-- Safe Browsing off: the lead said "Off." (2026-11-19); waiting on the lead's confirmation, in [questions and tasks](../questions-and-tasks.md).
+- Safe Browsing off (the lead, 2026-11-19, confirmed 2026-12-12).
+- The Wi-Fi login page check off, with no switch (the lead, 2026-12-12).
 - Moonlight's calls at every launch: "it's fine" (the lead, 2026-11-19).
 - An AdGuard settings screen in Hearth "would be nice" (the lead, 2026-11-19); not scheduled.
 

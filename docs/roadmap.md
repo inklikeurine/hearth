@@ -49,11 +49,11 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | OS image | Repo and code checks | done (empty project builds, its checks run) | | | | | | | | | | Hosted reviewers |
 | Shell | Session setup | | done | + started by greetd | + per-profile sessions | | | | | | + niri | Spike: niri (for the 2.0.0 cell) |
 | Shell | Theme and controls | | done, with Appearance | | | | | | | + accessibility pass | | — |
-| Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations and particles |
+| Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations' look (later UI work) |
 | Shell | Overlays | | done | | + profile switcher | | | | | | | — |
 | Shell | Key handling | | done, with remapping | | | + gamepads, CEC | | + bridge | | | | — |
 | Shell | System menu | | done | | | | | + web-app items | | | | Menu API format and limits |
-| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | Ranking suggestions for a new profile |
+| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | |
 | Shell | Notifications | | done | | | | | | | | | — |
 | Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings' | + web apps' | | | | An app that won't close |
 | Web apps | Web-app definitions | | | | | | | done, with allowed profiles and "add a web app" | | | | — |
@@ -100,13 +100,13 @@ Done when: in the dev box, labwc in a window, with the air mouse: the home scree
 What's built is in [status](status.md). Left, by component:
 
 - **Session setup:** run it as a real greetd session (OS image milestone).
-- **Home screen:** celebrations and particles, waiting on the lead.
+- **Home screen:** celebrations (birthdays, holidays, seasons; off by default) and particles; their look waits for UI work in a later milestone.
 - **Overlays:** "No internet" needs the DNS filter, so it moves to the OS image milestone.
 - **Key handling:** other air mice and infrared remotes, untested.
-- **System menu:** the API's format and limits, waiting on the lead; a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
-- **On-screen keyboard:** word suggestions, kept per profile, with an off switch (ranking waits on the lead); the gamepad wheel beyond its stub (words are cut off at 150% text size).
+- **System menu:** the API's format and limits, waiting on the lead (its own chat); a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
+- **On-screen keyboard:** word suggestions, kept per profile, with an off switch; the gamepad wheel beyond its stub (words are cut off at 150% text size).
 - **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
-- **Notifications:** the look is still to design.
+- **Notifications:** the look waits for UI work in a later milestone.
 - **Failure screens:** the wiki pages, and error history in Settings.
 - **Tests and docs:** each feature adds its part to `tests/session` and [shell.md](shell.md).
 
