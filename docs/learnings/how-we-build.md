@@ -72,6 +72,7 @@ Property-based tests weren't researched.
 - An admin on a ruleset's skip list can still push straight to the branch [C] ([docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)). Claude pushes as the lead, so a skip for the lead covers Claude too.
 - GitHub doesn't let a pull request's author approve it [M].
 - One CI run on GitHub took about 20 minutes (2026-12-12): `tools/dev/check` 13 minutes (3 on the lead's machine, where ccache keeps compiled files), the image 10 (7.5 building, 2.3 clearing disk space, 1 booting). The two run side by side.
+- CodeQL's first runs (2026-12-12): about 1 minute for the C++ and 40 seconds for the workflow files, no findings [T].
 
 ### Pinning what goes into the image
 - mkosi's `Snapshot=` builds from a fixed snapshot, and `latest-snapshot` prints the newest ID [C] ([mkosi](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)). But mkosi 26, Fedora 45's, allows it on Fedora only for rawhide: for a release it stops with "Snapshot= is only supported for rawhide" [C, its `mkosi/distribution/fedora.py`]. Fedora's snapshots are release-day composes (Fedora 45's newest is 20261028.1 [T]), with no updates. `ToolsTreeSnapshot=` arrived in mkosi 27. So the image builds from Fedora 45 and its updates as they are that day, and each build saves a list of every package it installed (`ManifestFormat=json`).
@@ -94,4 +95,4 @@ A stricter KDE-wide proposal (September 2026) stalled [S] ([The Register](https:
 - Docs plan (Claude's proposal): user docs and contributor docs kept apart, organised with Diátaxis (tutorials, how-to guides, reference, explanation).
 
 ## Still to test
-How long a CodeQL run takes on Hearth's code.
+Nothing open.
