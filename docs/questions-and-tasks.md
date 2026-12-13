@@ -43,7 +43,6 @@ RULES FOR YOUR ANSWER
 |---|---|---|
 | What celebrations and particles look like. UI work in a later milestone (the lead, 2026-12-12) | The occasions are agreed; the look isn't | Design doc, Home screen |
 | The Menu Contribution API: its format and limits (Claude's draft: three item types, no submenus, 12 items, 40-character labels, 10 updates in 10 seconds, only programs Hearth started). Still open from the lead's notes: what the menu offers apps that don't use the API; how it meets the on-screen keyboard; whether it opens over a web app's full-screen video, and whether opening it pauses the video; playlists, and apps with no media state To talk through in its own chat (the lead, 2026-12-12) | Native apps and the bridge build against it | [Menu API draft](menu-api.md), [Menu Contribution API](menu-api.md) |
-| An app that won't close. Claude's placeholder, built: five seconds after Hearth asks it to close, a question offers "Go back to it" (the default, and what Back does) and "Close it anyway", which loses unsaved work. Hearth never ends it by itself | Unsaved work in apps | Design doc, Failure screens |
 | Hosted code reviewers, if any, and which checks run locally. Being researched (the lead, 2026-12-10): the two prompts under Research tasks. To settle in its own chat (the lead, 2026-12-12) | Milestone 0's last task; branch protection follows it, and the repo is public now, so GitHub offers protection | Design doc, Repo and code checks; [how we build](learnings/how-we-build.md) |
 | Hardware add-ons: where the compiler comes from, in every image or fetched only on boxes that need it | Image size against setup time and network use | Design doc, Hardware add-ons |
 | TV colour range: Auto, Full or Limited by default | The first-boot wizard and Display page | Design doc, Settings app; [TV design](learnings/tv-design.md) |
@@ -62,7 +61,6 @@ RULES FOR YOUR ANSWER
 | Notifications' look, and the menu in more detail. UI work in a later milestone (the lead, 2026-12-12) | Neither has been mocked up | [UI guide](ui-guide.md) |
 | Profile picture crop controls: mock-up and flow. Later (the lead) | Needed before import can be built | Design doc, Profile pictures |
 | Is importing profile pictures admin-only? To consider (the lead) | Pictures are shared by every profile | Design doc, Profile pictures |
-| How Settings is built: native in the shell, thin screens, box-wide changes through system services and polkit. Taken provisionally (the lead, 2026-12-02); confirm to make it a decision record | Sets how every box-wide page is built from milestone 2 on | Design doc, Settings app |
 | Review the failure screen's QR-code privacy wording. At alpha and each release candidate (the lead) | Depends on what diagnostic data the code carries | Design doc, Failure screens |
 
 ## Research tasks for a Sonnet chat

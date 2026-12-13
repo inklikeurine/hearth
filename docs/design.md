@@ -190,7 +190,7 @@ Talks to: the app list (desktop files, Flatpaks, web-app definitions), labwc's w
 - Arrange apps with Menu → Move, arrows, Select (long-press "jiggle" isn't reliable on NEC infrared remotes).
 - Each profile keeps its own app order; new apps go at the end; a kid profile shows only its allowed apps.
 - Still images only as backgrounds in 1.0.0.
-- Opening an app asks the running one to close first. It's never ended while it still has a window, since it may hold unsaved work.
+- Opening an app asks the running one to close first. One still open 5 seconds later is ended without asking (the lead, 2026-12-12; see Failure screens).
 - Particles: no more than three flashes a second ([TV design](learnings/tv-design.md)).
 - Theme packs can supply art for app tiles (the lead, 2026-11-25). Tile art as a whole needs scoping, including whether art is ever fetched online (undecided) and the lead's "default tile" idea: the app's icon, a name the user can change, and a background colour picked automatically ([TV design](learnings/tv-design.md)).
 
@@ -295,8 +295,7 @@ Agreed (the lead, 2026-11-26, from UI review round 2):
 
 Claude's note: for apps, "what happened" can only be what Hearth sees from outside: the app stopped answering, crashed, was closed for running out of memory, or quit with an error.
 
-Waiting on the lead (built as a placeholder, 2026-11-24):
-- An app that won't close. Claude's placeholder: five seconds after Hearth asks it to close, a question offers "Go back to it" (the default, and what Back does) and "Close it anyway", which loses unsaved work. Hearth never ends it by itself.
+Agreed (the lead, 2026-12-12): an app that won't close. Five seconds after Hearth asks an app to close, an app that still has a window is ended, with no question and no notice; the next app or the home screen appears. The box isn't built for office apps or on-device games, so such an app is almost always frozen. Not built yet: the shell still asks ([#24](https://github.com/inklikeurine/hearth/issues/24)).
 
 ## 5. Web apps
 
@@ -511,7 +510,7 @@ Decided: real suspend by default, tested on first run; screen-off if the test fa
 
 Does: the settings screens, all reachable from the remote. The frame comes with the shell; each page ships with the feature it controls. Settings for hardware the box doesn't have are greyed out, with one line saying why. Built on system interfaces and KDE libraries that don't need Plasma.
 
-How Settings is built: Provisional (Claude's pick, taken by the lead on 2026-12-02 until they confirm it). Where the pages live today: [shell.md](shell.md).
+How Settings is built: Agreed for now (Claude's pick, taken by the lead on 2026-12-02 and kept on 2026-12-12; other apps adding their own Settings pages isn't needed). Where the pages live today: [shell.md](shell.md).
 - **Native, in the shell.** The pages stay inside the shell's window, as now; there is no separate Settings program. Why: it opens instantly on a 4 GB box, Appearance can preview over Home live, it shares the theme and controls, and the remote never has to switch windows. A crash in a page takes the shell down, but the session already restarts it.
 - **Thin screens.** A page only shows values and passes on what the user picked. The work sits in one C++ class per backend (as `ShellSettings` is for Appearance), which the page talks to. Replacing the development UI then means rewriting QML only; the backends, the settings writers and their tests carry over.
 - **Two kinds of setting.** Per profile: stored in the profile's home folder, changed without admin rights (Appearance, Accessibility, Remotes, Keyboard). Box-wide: belong to the system and are shared by every profile (Network, Display, Updates, Time, Power and the rest). The table says which each page is.
