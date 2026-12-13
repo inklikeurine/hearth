@@ -2,6 +2,31 @@
 
 Hearth is an open-source operating system that turns a cheap PC into a smart-TV box and runs like an appliance.
 
+## What Hearth is
+
+Read this before giving any feedback. It is the short version of the [design doc](docs/design.md); where they differ, the design doc wins.
+
+Who it's for: a household that wants a smart TV's home screen and apps without a smart TV's tracking, on an old or cheap PC under the TV. They use it from the sofa with a TV remote, an air mouse or a game controller, with no keyboard needed.
+
+The lead's goals:
+
+1. Easy to install and keep running, like a basic fridge: updates happen without anyone noticing, and a failed update rolls back on its own.
+2. Replaces a smart TV: every app and every setting works with a remote or controller.
+3. Local only: no telemetry, no user data collected, every connection listed and switchable.
+4. Secure from day one.
+5. Well documented: easy-to-follow code, easier docs.
+6. A review plan that fits one lead working with AI.
+
+How it's built: a Fedora-based system image with two copies of the system, updated as a whole and rolled back on failure; the labwc compositor (niri replaces it before 2.0.0); Hearth's own shell (home screen, menus, on-screen keyboard, Settings) in Qt 6 QML and C++; apps are Flatpaks, and websites run as web apps in Firefox; AdGuard Home blocks ads and trackers on the box. Runs on x86-64 PCs from about 2017 on, with 4 GB of RAM or more. No Chromium or Electron in our own work. GPL-3.0-or-later.
+
+Where it stands: milestone 1, the shell, is mostly built and runs in the dev box. Milestone 2, the installable OS image with updates, rollback, installer and recovery, is built and tested in VMs, with signing and real hardware still to do. Then come profiles, hardware, settings and setup, web apps, alpha and 1.0.0. Details: [status](docs/status.md), [roadmap](docs/roadmap.md). The current UI is a placeholder layout that will be redesigned, so its look is not up for review.
+
+Waits for 2.0.0: the phone as a remote, the screen reader and other heavy accessibility, niri.
+
+Good feedback judges work against these goals, the decisions in [docs/decisions/](docs/decisions/) and the agreed lines in the design doc, not against general best practice or what other TV platforms do. Say which goal or decision a point rests on.
+
+## Where things are
+
 - Plan, agreed lines, open questions: [docs/design.md](docs/design.md)
 - What's built and in flight, Claude's picks still standing: [docs/status.md](docs/status.md)
 - Milestones, and which open decision blocks which piece of work: [docs/roadmap.md](docs/roadmap.md)
