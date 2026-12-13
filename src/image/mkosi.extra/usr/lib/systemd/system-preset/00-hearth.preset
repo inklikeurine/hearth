@@ -3,6 +3,8 @@
 enable NetworkManager.service
 # Before any network: /usr/lib/hearth/firewall.nft.
 enable hearth-firewall.service
+# The DNS filter.
+enable adguardhome.service
 # hearth.local, on the home network only.
 enable avahi-daemon.service
 enable hearth-box-name.path

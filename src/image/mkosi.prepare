@@ -19,4 +19,5 @@ trap 'rm -f "$archive"' EXIT
 curl --fail --location --silent --show-error --output "$archive" "$url"
 echo "$checksum  $archive" | sha256sum --check --quiet
 mkdir -p "$BUILDROOT/usr/lib/adguardhome"
-tar -xzf "$archive" -C "$BUILDROOT/usr/lib/adguardhome" --strip-components=1
+# The archive holds ./AdGuardHome/: the program lands in /usr/lib/adguardhome.
+tar -xzf "$archive" -C "$BUILDROOT/usr/lib/adguardhome" --strip-components=2

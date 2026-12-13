@@ -115,6 +115,11 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 - Options ([options.go](https://github.com/AdguardTeam/AdGuardHome/blob/v1.0.0/internal/home/options.go)): `--config`, `--work-dir`, `--web-addr`, `--no-check-update` (stops its update check to `static.adtidy.org` before anything else), `--pidfile`, `--logfile`. `--update` replaces its own program file.
 - Building from source needs Go plus Node.js and npm; the web interface pulls hundreds of npm packages [M].
 - In the VM it ran as its own user with only the port-53 right, used 30 MB, and answered "server failure" at once when the connection was cut [T]. Per-profile filtering: [profiles and sessions](profiles-and-sessions.md).
+- The archive holds one folder, `./AdGuardHome/`, with the program, its signature, licence, changelog and README [T].
+- Its first start needs root, or the right to use port 53: as an ordinary user it stops with "you must run it as administrator" [T].
+- A settings file without `schema_version` is taken for an old one and partly reset to defaults, the query log's lines included [T]. v1.0.0's is 35. A fresh install's file: Cloudflare over HTTPS upstream with `1.0.0.1`, `1.1.1.1` and their IPv6 pair to find it, safe search off, the query log saved to disk for 90 days, statistics on for a day, and a limit of 20 lookups a second per client [T].
+- With `file_enabled: false` the query log stays in memory: no `querylog.json` is written [T]. Each entry has the name, the answer, `status` (`NOERROR` and so on), `upstream`, `cached`, `client` and the time [T].
+- A lookup that fails because the upstream can't be reached gets "server failure", but isn't in the query log or the statistics [T, v1.0.0 with no network]. Its own log says `dnsproxy: exchange failed` with the reason.
 
 ### Update cadence (Claude's proposal)
 | What | How it updates | How often |
