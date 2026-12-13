@@ -55,7 +55,7 @@ The following features are classified as "nice to have".
 
 - Updates are the main defense: signed images, every Firefox security release triggers an image, urgent fixes get an out-of-cycle image.
 - Fedora's stock kernel, all CPU security mitigations on. Kernel lockdown off. Secure Boot off by default.
-- Supply chain: pin versions for everything pulled from outside, with a checksum for files from outside Fedora (the lead, 2026-11-24); a new version reaches boxes only through a release the lead approves.
+- Supply chain: pin versions for everything pulled from outside, with a checksum for files from outside Fedora (the lead, 2026-11-24); a new version reaches boxes only through a release the lead approves. That covers apps Hearth preinstalls, not apps a user installs ([Apps](#apps)).
 
 ### Hardware
 - **Floor:** 4 GB RAM, x86-64: Intel 7th gen (Kaby Lake) or newer, AMD Raven Ridge-class APUs (2018) or newer, NVIDIA Turing (GTX 16 / RTX 20) or newer. NVIDIA Pascal (GTX 10) is legacy, its support ending October 2028. Raspberry Pi 4 is a design goal only.
@@ -497,7 +497,7 @@ Detail: [hardware](learnings/hardware.md).
 
 Does: codecs and outside drivers (NVIDIA, Broadcom Wi-Fi) built or fetched on the box for the hardware found, rebuilt after updates, falling back with a notice.
 
-- Anything only some boxes need is fetched during first-boot setup for the hardware found, not shipped in every image, so Hearth never redistributes it. A failed add-on never blocks an update.
+- Add-ons are fetched during first-boot setup, not shipped in the image, so Hearth never redistributes them: full FFmpeg on every box (the lead, 2026-12-12), drivers only for the hardware found. A failed add-on never blocks an update.
 - Each add-on is a system extension built on the box from RPM Fusion (codecs) or NVIDIA, tied to Hearth's image version; the old slot's extension stays for rollback.
 - Setup accepts NVIDIA's licence automatically when it fetches the driver (the lead, 2026-11-24).
 
@@ -579,6 +579,10 @@ Decided: a first-boot wizard.
 Does: install, update and remove Flatpaks from Flathub; launch them full screen.
 
 - Flatpak is fully supported for every app that isn't Hearth's own.
+- Agreed (the lead, 2026-12-12): an app is installed once for the whole box; each profile keeps its own app data and logins.
+- Agreed (the lead, 2026-12-12): apps Hearth preinstalls move to a new version only through a release the lead approves; apps a user installs update straight from Flathub.
+
+Detail: preinstalling, offline installs and Fedora's Flatpak defaults: [OS image](learnings/os-image.md#apps-beyond-firefox-t).
 
 ## 10. Docs and help
 

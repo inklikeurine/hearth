@@ -95,7 +95,10 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 - One letter of four sent with no gap was lost in the GTK4 app; 30 ms apart, none were.
 - A GTK4 app with unsaved text didn't close when another app opened, probably waiting to ask about saving.
 - Flatpak apps see the Secret, file chooser, screenshot, open-link, notification, settings, inhibit and screen-cast portals once the session has a portal file for the desktop name `Hearth` and pulls in `graphical-session.target`.
-- Some apps won't open full screen by themselves. Moonfin (the Jellyfin client the lead is considering) reopens the way it was last closed, first as a 1280×720 window; bifrost forced it full screen with a KWin window rule (bifrost's records, untested). It isn't on Flathub: GitHub releases carry an unsigned `.flatpak` bundle (`org.moonfin.linux`) built with no update source, so Flatpak never sees new versions; only its AppImage updates in place ([build script](https://github.com/Moonfin-Client/Moonfin-Core/blob/main/build-linux.sh)). It has a TV mode, switched on per box, and stores its server login through KWallet on Plasma (bifrost's records).
+- Some apps won't open full screen by themselves. Moonfin (the Jellyfin client the lead is considering) reopens the way it was last closed, first as a 1280×720 window; bifrost forced it full screen with a KWin window rule (bifrost's records, untested). It's on Flathub as `io.moonfin.moonfin` (3.1.1, 140 MB installed), a community package the Moonfin team doesn't support [C] ([Flathub](https://flathub.org/apps/io.moonfin.moonfin)). Its GitHub releases also carry an unsigned `.flatpak` bundle (`org.moonfin.linux`) built with no update source ([build script](https://github.com/Moonfin-Client/Moonfin-Core/blob/main/build-linux.sh)). It has a TV mode, switched on per box, and stores its server login through KWallet on Plasma (bifrost's records).
+- Fedora 45's Flatpak is 1.18.6 and has `flatpak preinstall` [T, OptiPlex]: `.preinstall` files in `/usr/share/flatpak/preinstall.d/` name the apps, the OS runs `flatpak preinstall -y` at startup, and an app the user removes isn't reinstalled ([man page](https://man7.org/linux/man-pages/man1/flatpak-preinstall.1.html)) [C]. It needs internet at first boot.
+- `flatpak create-usb` copies installed apps and their runtimes into a folder that another box installs from offline (`--sideload-repo`), and later updates still come from Flathub; the remote needs a collection ID, `org.flathub.Stable` for Flathub ([USB drives](https://docs.flatpak.org/en/latest/usb-drives.html)) [C].
+- Fedora's `flatpak` package switches on `flatpak-add-fedora-repos.service`, which adds Fedora's own Flatpak remote [T, OptiPlex].
 
 ### Rating apps for a device: how others do it
 | Project | How it rates | What to borrow | What to avoid |
@@ -118,7 +121,8 @@ Checking a download: `Get-FileHash` on Windows, `shasum -a 256` on macOS, `sha25
 |---|---|---|
 | OS image | systemd-sysupdate, A/B, signed | Weekly, plus urgent security fixes |
 | Firefox, AdGuard Home | In the image | With the OS, plus an image for each of their security releases |
-| Flatpak apps | Flathub | Daily check |
+| Flatpak apps Hearth preinstalls (agreed, see the design doc) | Pinned, through a Hearth release | When the lead publishes |
+| Flatpak apps users install (agreed) | Flathub | Daily check |
 | Web-app definitions and their extensions | Hearth's own signed channel, pinned versions | When the lead publishes |
 | Codecs and drivers | Built on the box | After each OS update |
 

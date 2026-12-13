@@ -134,7 +134,7 @@ Measured on the OptiPlex, idle on the home screen with no screen connected (so n
 - Bifrost turned suspend off because a sleeping box may miss its update timers and may not wake for the remote.
 - A box comes back after a power cut only if the firmware's power-loss option (AC Recovery) is set to Power On.
 - Apps saved logins in plain files or failed without a secret store that never prompts; apps froze waiting for an answer without a notification service.
-- Every app needs a known update path before it's offered: Moonfin's bundle has none ([OS image](os-image.md#apps-beyond-firefox-t)).
+- Every app needs a known update path before it's offered: Moonfin's GitHub bundle has none, its Flathub package does ([OS image](os-image.md#apps-beyond-firefox-t)).
 
 ## What we chose
 - Hardware floor, firmware, optional hardware, RAM rule, kernel and lockdown: [design doc, Rules for every part](../design.md#hardware) and [Security](../design.md#security). [UEFI only](../decisions/0014-uefi-only.md), [Optional hardware](../decisions/0008-optional-hardware-supported-never-assumed.md).
