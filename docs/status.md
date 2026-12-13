@@ -1,6 +1,6 @@
 # Status
 
-*Update this page in the same commit as the work it describes. When a milestone starts or finishes, also update "Where it stands" in [AGENTS.md](../AGENTS.md#what-hearth-is). It says what's built and what's in flight; the plan is in the [roadmap](roadmap.md), the spec in the [design doc](design.md), and what waits on the lead in [questions and tasks](questions-and-tasks.md).*
+*Update this page in the same commit as the work it describes. It says what's built and what's in flight; the plan is in the [roadmap](roadmap.md), the spec in the [design doc](design.md), and what waits on the lead in [questions and tasks](questions-and-tasks.md).*
 
 ## Built
 

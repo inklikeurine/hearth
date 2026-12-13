@@ -19,11 +19,7 @@ The lead's goals:
 
 How it's built: a Fedora-based system image with two copies of the system, updated as a whole and rolled back on failure; the labwc compositor (niri replaces it before 2.0.0); Hearth's own shell (home screen, menus, on-screen keyboard, Settings) in Qt 6 QML and C++; apps are Flatpaks, and websites run as web apps in Firefox; AdGuard Home blocks ads and trackers on the box. Runs on x86-64 PCs from about 2017 on, with 4 GB of RAM or more. No Chromium or Electron in our own work. GPL-3.0-or-later.
 
-Where it stands: milestone 1, the shell, is mostly built and runs in the dev box. Milestone 2, the installable OS image with updates, rollback, installer and recovery, is built and tested in VMs, with signing and real hardware still to do. Then come profiles, hardware, settings and setup, web apps, alpha and 1.0.0. Details: [status](docs/status.md), [roadmap](docs/roadmap.md). The current UI is a placeholder layout that will be redesigned, so its look is not up for review.
-
-Waits for 2.0.0: the phone as a remote, the screen reader and other heavy accessibility, niri.
-
-Good feedback judges work against these goals, the decisions in [docs/decisions/](docs/decisions/) and the agreed lines in the design doc, not against general best practice or what other TV platforms do. Say which goal or decision a point rests on.
+Good feedback judges work against these goals, the decisions in [docs/decisions/](docs/decisions/) and the agreed lines in the design doc, not against general best practice or what other TV platforms do. Say which goal or decision a point rests on. The current UI is a placeholder layout that will be redesigned, so its look is not up for review.
 
 ## Where things are
 
