@@ -7,11 +7,14 @@
 #include <QtQml/qqmlregistration.h>
 
 // How the box is connected, as NetworkManager says. It opens no connection of its
-// own, so it knows about the cable or Wi-Fi, not about the internet beyond it.
+// own: whether the internet answers beyond the network is NetworkManager's
+// connectivity check, a small page from fedoraproject.org every 5 minutes.
 class NetworkState : public QObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(Kind kind READ kind NOTIFY changed)
+    // False while the box is on a network but can't reach the internet.
+    Q_PROPERTY(bool internet READ internet NOTIFY changed)
 
 public:
     enum Kind {
@@ -29,6 +32,10 @@ public:
     {
         return m_kind;
     }
+    [[nodiscard]] bool internet() const
+    {
+        return m_internet;
+    }
 
 Q_SIGNALS:
     void changed();
@@ -43,6 +50,7 @@ private:
 
     QDBusConnection m_bus;
     Kind m_kind = Unknown;
+    bool m_internet = true;
     uint m_state = 0;
     QString m_type;
 };

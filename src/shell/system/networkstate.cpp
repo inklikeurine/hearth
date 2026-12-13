@@ -14,8 +14,10 @@ namespace {
 constexpr auto service = "org.freedesktop.NetworkManager"_L1;
 constexpr auto path = "/org/freedesktop/NetworkManager"_L1;
 constexpr auto properties = "org.freedesktop.DBus.Properties"_L1;
-// NMState: connected to a network, without or with more beyond it.
+// NMState: connected to a network; to the internet beyond it too, as far as
+// the connectivity check knows. In between: no internet, or a Wi-Fi login page.
 constexpr uint connectedLocal = 50;
+constexpr uint connectedGlobal = 70;
 
 } // namespace
 
@@ -67,8 +69,10 @@ void NetworkState::use(const QVariantMap &properties)
     if (m_state >= connectedLocal) {
         kind = m_type == "802-11-wireless"_L1 ? Wifi : Wired;
     }
-    if (kind != m_kind) {
+    const bool internet = m_state < connectedLocal || m_state >= connectedGlobal;
+    if (kind != m_kind || internet != m_internet) {
         m_kind = kind;
+        m_internet = internet;
         Q_EMIT changed();
     }
 }

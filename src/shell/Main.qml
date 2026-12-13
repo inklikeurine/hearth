@@ -367,6 +367,7 @@ Window {
             apps: appList
             enabled: !window.settingsOpen
             focus: !window.settingsOpen
+            internet: networkState.internet
             network: networkState.kind
             openingName: switcher.openingName
             resting: idleWatcher.idle

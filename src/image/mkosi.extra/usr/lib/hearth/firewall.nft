@@ -52,4 +52,12 @@ table inet hearth {
         ip6 saddr @home6 tcp dport @home_tcp accept
         ip6 saddr @home6 udp dport @home_udp accept
     }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+
+        # The DNS filter's control page has no login: only root may reach it,
+        # so no app can turn filtering off or read what was looked up.
+        oif lo tcp dport 3000 meta skuid != 0 reject with tcp reset
+    }
 }

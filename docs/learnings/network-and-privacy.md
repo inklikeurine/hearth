@@ -42,7 +42,7 @@ Telemetry code stays in the binary; policy only silences it.
 uBlock Origin updates its default lists (uBlock filters, EasyList, EasyPrivacy, URLhaus, Peter Lowe's) from `cdn.jsdelivr.net`, `ublockorigin.github.io` and others, `autoUpdate: true` by default; it reads managed `userSettings`, so `autoUpdate: false` should work there, untested [C] ([uBlock](https://github.com/gorhill/uBlock), `assets/assets.json`, `storage.js`).
 
 ### Wi-Fi login pages (captive portals)
-Hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for one by fetching a small test page from a third party over plain HTTP. On a living-room box it matters mostly for travel or shared Wi-Fi. The lead turned it off, with no switch (2026-12-12; [design doc](../design.md#local-only)).
+Hotel, café and shared Wi-Fi often block the internet until you accept terms on a web page. NetworkManager and Firefox each check for one by fetching a small test page from a third party over plain HTTP. On a living-room box it matters mostly for travel or shared Wi-Fi. NetworkManager's check is on, for the status row's "No internet"; Firefox's is off ([design doc](../design.md#local-only)).
 
 ### Kinds of connection (Claude's proposal, 2026-11-19, except where marked)
 | Kind | Examples | Default | User can |
@@ -63,7 +63,7 @@ Proposed by Claude; the lead agreed the defaults and reach on 2026-12-07 ([desig
 | Phone pairing (KDE Connect, ports 1714–1764) | On after pairing | Home network only | Refuse old-protocol devices ([phone](phone.md)) | Not yet (2.0.0); the firewall keeps its ports shut |
 | mDNS (`hearth.local`, casting discovery) | On | Home network only | | Avahi, port 5353 [T] |
 | SSH | Off | Home network only | Developer mode; keys only | Off; when started, port 22 and keys only [T] |
-| DNS filter | On | This box only | Sharing it with the home network is opt-in | Not running yet; port 53 stays shut [T] |
+| DNS filter | On | This box only | Sharing it with the home network is opt-in | AdGuard Home on `127.0.0.1` and `::1`, port 53; its control page on `127.0.0.1:3000`, root only; port 53 stays shut to the network [T] |
 | Bluetooth | On if present | The room | Discoverable only while the pairing page is open | No Bluetooth package yet: the pairing page comes with the Bluetooth settings |
 | Firefox | When used | The internet | The biggest risk: one profile per app, its sandbox, fast updates | |
 | USB | — | The room | Out of scope beyond Secure Boot and the read-only system | |
@@ -127,7 +127,7 @@ DNS logs alone miss connections to raw IP addresses (AdGuard's `1.1.1.1` bootstr
 - The local-only rule, network defaults (AdGuard Home's own defaults, the base image's time source) and security rules: [design doc, Rules for every part](../design.md#local-only).
 - Firefox's connections are allowed, not locked down heavily; Remote Settings stays on (the lead, 2026-11-19: "We can allow firefox through. We want to trust apps (mostly). This needs to be seamless for the end-user."). [Firefox in the OS image](../decisions/0011-firefox-in-the-os-image.md).
 - Safe Browsing off (the lead, 2026-11-19, confirmed 2026-12-12).
-- The Wi-Fi login page check off, with no switch (the lead, 2026-12-12).
+- NetworkManager's connectivity check on, every 5 minutes (the lead, 2026-12-13); Firefox's Wi-Fi login page check off (the lead, 2026-12-12).
 - Moonlight's calls at every launch: "it's fine" (the lead, 2026-11-19).
 - An AdGuard settings screen in Hearth "would be nice" (the lead, 2026-11-19); not scheduled.
 

@@ -15,6 +15,8 @@ FocusScope {
     readonly property string dateFormat: Qt.locale().dateFormat(Locale.LongFormat).replace(/[\s,./-]*y+[\s,./-]*/, " ").replace("dddd", "ddd").replace("MMMM", "MMM").replace(/^[\s,./-]+|[\s,./-]+$/g, "")
     // NetworkState's value, so a test can show every one.
     property int network: NetworkState.Unknown
+    // NetworkState's internet.
+    property bool internet: true
     // Saved already cut to a circle, so it's shown as it is.
     property url profilePicture
     // For screen readers only.
@@ -42,9 +44,9 @@ FocusScope {
                 Accessible.name: {
                     switch (bar.network) {
                     case NetworkState.Wired:
-                        return KI18n.i18n("Connected by cable");
+                        return bar.internet ? KI18n.i18n("Connected by cable") : KI18n.i18n("Connected by cable, no internet");
                     case NetworkState.Wifi:
-                        return KI18n.i18n("Connected by Wi-Fi");
+                        return bar.internet ? KI18n.i18n("Connected by Wi-Fi") : KI18n.i18n("Connected by Wi-Fi, no internet");
                     default:
                         return KI18n.i18n("Not connected");
                     }
@@ -63,6 +65,16 @@ FocusScope {
                 }
                 objectName: "network"
                 visible: bar.network !== NetworkState.Unknown
+            }
+
+            // The icon's name says it for screen readers.
+            Label {
+                Accessible.ignored: true
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideNone
+                objectName: "noInternet"
+                text: KI18n.i18n("No internet")
+                visible: !bar.internet && (bar.network === NetworkState.Wired || bar.network === NetworkState.Wifi)
             }
 
             IconButton {

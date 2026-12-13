@@ -408,6 +408,21 @@ Item {
             verify(!icon.visible);
         }
 
+        function test_statusBarNoInternet() {
+            const noInternet = findChild(bar, "noInternet");
+            const icon = findChild(bar, "network");
+            bar.network = NetworkState.Wifi;
+            verify(!noInternet.visible);
+            const online = icon.Accessible.name;
+            bar.internet = false;
+            verify(noInternet.visible);
+            verify(icon.Accessible.name !== online);
+            bar.network = NetworkState.None;
+            verify(!noInternet.visible);
+            bar.internet = true;
+            bar.network = NetworkState.Unknown;
+        }
+
         function test_statusBarButtons() {
             bar.forceActiveFocus();
             verify(findChild(bar, "bell").activeFocus);

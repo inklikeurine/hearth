@@ -21,6 +21,7 @@ FocusScope {
     // The arrows move the focused app.
     property alias moving: grid.arranging
     property alias network: status.network
+    property alias internet: status.internet
     property alias profileName: status.profileName
     property bool resting: false
     required property ShellSettings settings

@@ -4,11 +4,13 @@
 # fresh install, with these changes. Copied to /var/lib/adguardhome on first
 # start (/usr/lib/tmpfiles.d/hearth.conf); AdGuard Home rewrites it from then on.
 # - It answers the box only (bind_hosts, port 53).
-# - Its control page is on the box only, without a login: the firewall lets only
-#   hearth-internet reach it (/usr/lib/hearth/firewall.nft).
+# - Its control page is on the box only, without a login; only root may reach
+#   it (/usr/lib/hearth/firewall.nft).
 # - No rate limit: every lookup comes from the box itself, one client.
-# - The query log is kept in memory only, the last 100 lookups, for the
-#   status row's "No internet" (the lead, 2026-12-13).
+# - No query log and no statistics, on disk or in memory: nothing on the box
+#   keeps the names looked up (the lead, 2026-12-13).
+# - Time servers' names are looked up over plain DNS: over HTTPS, a clock far
+#   off would stop the lookup that sets the clock.
 # Without schema_version, AdGuard Home takes the file for an old one and resets
 # parts of it, the query log included.
 http:
@@ -66,6 +68,7 @@ dns:
   local_ptr_upstreams: []
   upstream_dns:
     - https://cloudflare-dns.com/dns-query
+    - '[/pool.ntp.org/]1.1.1.1 1.0.0.1'
   cache_optimistic_answer_ttl: 30s
   cache_optimistic_max_age: 12h
   fastest_timeout: 1s
@@ -111,14 +114,14 @@ querylog:
   ignored: []
   interval: 90d
   size_memory: 100
-  enabled: true
+  enabled: false
   file_enabled: false
   ignored_enabled: false
 statistics:
   dir_path: ""
   ignored: []
   interval: 1d
-  enabled: true
+  enabled: false
   ignored_enabled: false
 filters:
   - enabled: true

@@ -207,12 +207,16 @@ private Q_SLOTS:
         QTest::addColumn<uint>("state");
         QTest::addColumn<QString>("type");
         QTest::addColumn<int>("kind");
-        QTest::newRow("cable") << 70U << u"802-3-ethernet"_s << int(NetworkState::Wired);
-        QTest::newRow("wifi") << 70U << u"802-11-wireless"_s << int(NetworkState::Wifi);
-        QTest::newRow("no internet beyond it")
-            << 50U << u"802-3-ethernet"_s << int(NetworkState::Wired);
-        QTest::newRow("connecting") << 40U << u"802-11-wireless"_s << int(NetworkState::None);
-        QTest::newRow("nothing") << 20U << u""_s << int(NetworkState::None);
+        QTest::addColumn<bool>("internet");
+        QTest::newRow("cable") << 70U << u"802-3-ethernet"_s << int(NetworkState::Wired) << true;
+        QTest::newRow("wifi") << 70U << u"802-11-wireless"_s << int(NetworkState::Wifi) << true;
+        QTest::newRow("no route beyond it")
+            << 50U << u"802-3-ethernet"_s << int(NetworkState::Wired) << false;
+        QTest::newRow("the check found no internet")
+            << 60U << u"802-11-wireless"_s << int(NetworkState::Wifi) << false;
+        QTest::newRow("connecting")
+            << 40U << u"802-11-wireless"_s << int(NetworkState::None) << true;
+        QTest::newRow("nothing") << 20U << u""_s << int(NetworkState::None) << true;
     }
 
     void networkKinds()
@@ -220,11 +224,13 @@ private Q_SLOTS:
         QFETCH(uint, state);
         QFETCH(QString, type);
         QFETCH(int, kind);
+        QFETCH(bool, internet);
         PretendBus bus;
         bus.services.network = { { u"State"_s, state }, { u"PrimaryConnectionType"_s, type } };
         NetworkState network(*bus.ours, nullptr);
         QCOMPARE(network.kind(), NetworkState::Unknown);
         QTRY_COMPARE(int(network.kind()), kind);
+        QCOMPARE(network.internet(), internet);
     }
 
     void networkFollowsChanges()
@@ -234,11 +240,19 @@ private Q_SLOTS:
             = { { u"State"_s, 70U }, { u"PrimaryConnectionType"_s, u"802-3-ethernet"_s } };
         NetworkState network(*bus.ours, nullptr);
         QTRY_COMPARE(network.kind(), NetworkState::Wired);
-        QDBusMessage change = QDBusMessage::createSignal(u"/org/freedesktop/NetworkManager"_s,
-            u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s);
-        change << u"org.freedesktop.NetworkManager"_s << QVariantMap { { u"State"_s, 20U } }
-               << QStringList();
-        bus.theirs->send(change);
+        const auto send = [&bus](uint state) {
+            QDBusMessage change = QDBusMessage::createSignal(u"/org/freedesktop/NetworkManager"_s,
+                u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s);
+            change << u"org.freedesktop.NetworkManager"_s << QVariantMap { { u"State"_s, state } }
+                   << QStringList();
+            bus.theirs->send(change);
+        };
+        send(60U);
+        QTRY_VERIFY(!network.internet());
+        QCOMPARE(network.kind(), NetworkState::Wired);
+        send(70U);
+        QTRY_VERIFY(network.internet());
+        send(20U);
         QTRY_COMPARE(network.kind(), NetworkState::None);
     }
 

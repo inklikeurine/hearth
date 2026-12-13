@@ -99,7 +99,6 @@ What's built is in [status](status.md). Left, by component:
 
 - **Session setup:** run it as a real greetd session (OS image milestone).
 - **Home screen:** celebrations (birthdays, holidays, seasons; off by default) and particles; their look waits for UI work in a later milestone.
-- **Overlays:** "No internet" needs the DNS filter, so it moves to the OS image milestone.
 - **Key handling:** other air mice and infrared remotes, untested.
 - **System menu:** a real Flatpak app reaching the menu, which needs Flatpak in the dev box (the lead's OK); a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
 - **On-screen keyboard:** word suggestions, kept per profile, with an off switch; the gamepad wheel beyond its stub (words are cut off at 150% text size).

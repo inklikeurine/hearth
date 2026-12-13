@@ -48,7 +48,7 @@ The following features are classified as "nice to have".
 > Hearth doesn't phone home or send back any personal data. We neither need or want it. Every kind of connection is named, listed and switchable in Settings → Privacy and network activity.
 
 - **Network defaults:** AdGuard Home keeps its own defaults, upstream DNS included. Time source: the base image's default.
-- **Wi-Fi login pages (captive portals):** the check is off, in both NetworkManager and Firefox (policy `CaptivePortal: false`), with no switch (the lead, 2026-12-12). "No internet" comes from the DNS filter's answers, not this check.
+- **Wi-Fi login pages and "No internet":** NetworkManager's connectivity check is on: it fetches a small page from fedoraproject.org every 5 minutes, and gives the status row its "No internet" (the lead, 2026-12-13). Firefox's own Wi-Fi login page check is off (policy `CaptivePortal: false`) (the lead, 2026-12-12).
 - **Apps the user installs** may connect, limited by Flatpak's own network permission (the lead, 2026-11-22). Per-app audits are not the goal.
 
 ### Security
@@ -211,7 +211,7 @@ Talks to: PipeWire (volume), NetworkManager, the notification service, the profi
 
 Decided:
 - The clock and other fixed elements get burn-in protection: they dim or shift a few pixels over time, and a screensaver starts when the screen sits idle.
-- Internet status shows the network state (wired, Wi-Fi, none). "No internet" shows only when something actually fails; no new connection is added to check (2026-11-22). How: AdGuard Home answers "server failure" when the connection is down (tested, 2026-11-24).
+- Internet status shows the network state (wired, Wi-Fi, none), and "No internet" when NetworkManager's connectivity check finds no internet beyond the network (the lead, 2026-12-13). The DNS filter's answers can't tell the shell: AdGuard Home leaves failed lookups out of its query log ([OS image](learnings/os-image.md#adguard-home-in-the-image-c)).
 - Screensaver delay is user settable with a 2 minute default ([TV design](learnings/tv-design.md)).
 
 Agreed (the lead, 2026-12-01): the screensaver covers apps too. An app that asks for the screen to stay on holds it off.
@@ -473,6 +473,7 @@ Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its
 - AdGuard Home (one program, about 60–80 MB of RAM, safe search and restricted mode built in); its own web page off or bound to the box.
 - Per-profile clients through the firewall (nftables), by Unix user, Flatpak apps included ([profiles and sessions](learnings/profiles-and-sessions.md)).
 - It runs as its own system user with only the port-53 right and `--no-check-update`, next to systemd-resolved, without which its own lookups skip a profile's rules ([OS image](learnings/os-image.md)).
+- Agreed (the lead, 2026-12-13): AdGuard Home keeps no query log and no statistics, on disk or in memory.
 
 ### Screen-time keeper
 
