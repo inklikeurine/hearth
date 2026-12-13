@@ -35,6 +35,7 @@ The following features are classified as "nice to have".
 
 ### Which apps
 - The plan doesn't name specific apps or web services. Native apps are developed in their own repos, later; which apps to include isn't decided now (the lead, 2026-11-24).
+- Agreed (the lead, 2026-12-12; may be revisited): gaming on the box's own hardware is out of scope; game streaming (Moonlight, Steam Link) is in. Emulators such as RetroArch can be installed like any app, but Hearth doesn't test or tune for them.
 
 ### Licence, borrowing, upstreams
 
@@ -172,7 +173,7 @@ Agreed (the lead, 2026-11-25):
 - No window open or close animations: apps open instantly. The menu and the keyboard move and scroll with animations. Qt draws those inside Hearth's own overlays, so they don't depend on the compositor ([niri before 2.0.0](decisions/0020-niri-before-2-0.md)).
 - The lead's likes and dislikes from 11 reference screenshots, and the round 1 mockups: [TV design](learnings/tv-design.md).
 
-Design principles from the UI reviews, and the looks a theme may choose: [UI guide](ui-guide.md), Claude's draft; its rules marked "the lead" are decided. One of them: OK enters, selects, toggles or confirms and never cycles; a setting with several values opens a list (principle 16, the lead, 2026-12-01).
+Design principles from the UI reviews, and the looks a theme may choose: [UI guide](ui-guide.md), Claude's draft; its rules marked "the lead" are decided. It has rules for every screen, for Settings pages only and for the menu only (the lead, 2026-12-12). One for Settings pages: OK enters, selects, toggles or confirms and never cycles; a setting with several values opens a list (the lead, 2026-12-01).
 
 Agreed (the lead, 2026-11-26):
 - No colour is fixed yet: every colour in the mockups is a development placeholder.
@@ -232,8 +233,8 @@ Detail: Bigscreen's input handler compared, what the air mouse sends ([keyboard 
 
 ### System menu
 
-Does: the overlay the Menu button opens: a system section always, an app section when the app in front has contributed items. The Menu Contribution API is how apps add items.
-Talks to: apps over D-Bus, web apps through `hearth-web-bridge`, MPRIS for play and pause.
+Does: the overlay the Menu button opens: a system section always, an app section when the app in front has contributed items. The Menu Contribution API is how apps add items. It isn't Settings (below).
+Talks to: apps over D-Bus, web apps through `hearth-web-bridge`, MPRIS for media controls.
 
 - Hearth owns the menu. Apps add items through a Menu Contribution API, in 1.0.0, used by Hearth's own screens and by web apps. A public SDK for app makers comes after 1.0.0.
 - The lead's design notes: apps send structured data only; name and icon come from the installed manifest; Hearth enforces limits and owns presentation; the app reports state and requests changes; no toolkit or compositor dependency ([Menu Contribution API](menu-api.md)).
@@ -249,8 +250,15 @@ Agreed (the lead, 2026-11-25):
 
 Agreed (the lead, 2026-12-01): the notifications list opens on the side opposite the menu.
 
-Waiting on the lead:
-- The [Menu Contribution API draft](menu-api.md): three item types (action, toggle, choice), no submenus, 12 items, 40-character labels, 10 updates in 10 seconds. Only a program Hearth started can add items, checked by the process session it runs in. Claude's proposal.
+Agreed (the lead, 2026-12-12), the Menu Contribution API's rules; the message format is Claude's draft ([Menu Contribution API](menu-api.md)):
+- The menu and Settings are separate. The menu is a quick overlay for what's on screen now: control the app and its media, go home, close the app, notifications, power, and a way into Settings. Settings is the page for changing how the box is set up. The menu changes no settings: network shows as state that opens the Network page, and accessibility goes through Settings.
+- Hearth is a platform: it doesn't decide how apps behave.
+- Every app gets media items from MPRIS without the API: Play/Pause, back and forward 10 seconds, next and previous. What an app can't do is left out; an app reporting no media gets no media items. No shuffle, repeat or playlists from Hearth, and no Play/Pause for apps that don't report media over MPRIS.
+- Menu opens over the on-screen keyboard, which goes and comes back with its text when Back closes the menu; Home closes both. The menu never asks for typing.
+- Menu opens over a web app's full-screen video like anywhere else, and Hearth never pauses anything when it opens.
+- Item types: action, toggle, choice, and one level of submenu. Choosing a submenu or a choice replaces the menu's contents with its items or options; Back returns. Actions close the menu; toggles and choices keep it open.
+- At most 8 items on any page (the top and each submenu); labels up to 30 characters.
+- Every app Hearth starts may reach the menu: Hearth grants the Flatpak permission at launch.
 
 ### On-screen keyboard
 

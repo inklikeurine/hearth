@@ -2,7 +2,9 @@
 
 The principles come from the lead's calls in UI review rounds 1 and 2; the wording is Claude's, reviewed by the lead on 2026-11-26. Rules marked "(the lead)" are decided. It grows with each review round. Sizes, timings and decisions live in the [design doc](design.md); this page is the short version to design against.
 
-## Rules every screen and theme follows
+## Rules
+
+Layout, Look and Behaviour apply to every screen and theme. Settings pages and the menu serve different jobs, so each also has rules of its own (the lead, 2026-12-12).
 
 ### Layout
 1. **The home screen is a launcher, not a shop window.** No big featured banner, no category tabs, no side rail. Content lives in the apps.
@@ -18,13 +20,25 @@ The principles come from the lead's calls in UI review rounds 1 and 2; the wordi
 9. **Variants match in size.** Alphabet and QWERTY keys are identical. Text is never smaller than 24 px at 1080p. Exceptions are kept to a minimum.
 
 ### Behaviour
-10. **Show unavailable options, don't hide them:** greyed out, with one line saying why.
-11. **Risky changes undo themselves.** A new resolution asks to be kept and goes back by itself if nobody answers.
-12. **Errors speak plainly:** what happened (only what Hearth knows), what still works, what to do. The code is small, for support.
-13. **Private by default.** A guest's logins are cleared unless the guest says keep; nobody answering counts as clear.
-14. **The admin controls shared things:** turning the guest on, the guest PIN, possibly importing profile pictures.
-15. **The keyboard keeps the text with it:** what's being typed and the word suggestions sit in the keyboard panel.
+10. **Risky changes undo themselves.** A new resolution asks to be kept and goes back by itself if nobody answers.
+11. **Errors speak plainly:** what happened (only what Hearth knows), what still works, what to do. The code is small, for support.
+12. **Private by default.** A guest's logins are cleared unless the guest says keep; nobody answering counts as clear.
+13. **The admin controls shared things:** turning the guest on, the guest PIN, possibly importing profile pictures.
+14. **The keyboard keeps the text with it:** what's being typed and the word suggestions sit in the keyboard panel.
+
+### Settings pages
+15. **Show unavailable options, don't hide them:** greyed out, with one line saying why.
 16. **OK enters, selects, toggles or confirms. It never cycles.** A setting with several values opens a list of them, the current one ticked; OK picks, Back leaves it as it was (the lead, 2026-12-01). Left and right also step through the values in place, stopping at the first and last (the lead, 2026-12-02).
+
+### The menu
+All the lead's, 2026-12-12 ([Menu Contribution API](menu-api.md)).
+
+17. **The menu is for what's on screen now,** not for setting the box up: it changes no settings, and opens Settings for that.
+18. **Going deeper replaces the menu's contents.** A submenu or a choice shows its items or options in place of the menu, with its label as the title; Back returns to the same item. Nothing opens beside the menu.
+19. **Controls an app can't use are left out,** not greyed.
+20. **Actions close the menu; toggles and choices keep it open.**
+21. **At most 8 items on a page,** labels up to 30 characters.
+22. **No typing in the menu.** An app's own screen opens the keyboard.
 
 ### Already agreed elsewhere
 - Remote first: everything works with arrows, OK and Back.

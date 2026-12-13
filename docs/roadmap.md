@@ -52,7 +52,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations' look (later UI work) |
 | Shell | Overlays | | done | | + profile switcher | | | | | | | — |
 | Shell | Key handling | | done, with remapping | | | + gamepads, CEC | | + bridge | | | | — |
-| Shell | System menu | | done | | | | | + web-app items | | | | Menu API format and limits |
+| Shell | System menu | | done | | | | | + web-app items | | | | — |
 | Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | |
 | Shell | Notifications | | done | | | | | | | | | — |
 | Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings' | + web apps' | | | | |
@@ -103,7 +103,7 @@ What's built is in [status](status.md). Left, by component:
 - **Home screen:** celebrations (birthdays, holidays, seasons; off by default) and particles; their look waits for UI work in a later milestone.
 - **Overlays:** "No internet" needs the DNS filter, so it moves to the OS image milestone.
 - **Key handling:** other air mice and infrared remotes, untested.
-- **System menu:** the API's format and limits, waiting on the lead (its own chat); a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
+- **System menu:** bring it in line with the agreed [Menu Contribution API](menu-api.md): submenus; choices and submenus replacing the menu's contents; toggles and choices keeping it open; 8 items a page and 30-character labels; back and forward 10 seconds and next and previous from MPRIS, left out when the app can't; Flatpak apps given the menu permission at launch, after a dev-box test that the permission and the "started by Hearth" check work through Flatpak. Then a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
 - **On-screen keyboard:** word suggestions, kept per profile, with an off switch; the gamepad wheel beyond its stub (words are cut off at 150% text size).
 - **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
 - **Notifications:** the look waits for UI work in a later milestone.

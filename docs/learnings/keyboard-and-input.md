@@ -37,6 +37,12 @@ text-input v3's `set_surrounding_text` carries the box's text with the cursor an
 
 So the line above the keys shows exactly what an app sends, and adds what the on-screen keyboard types at once, before the app's word arrives. In SDL apps it shows only what the on-screen keyboard typed since the box took focus: letters from a real keyboard don't show.
 
+### SDL apps without a text area
+- SDL 3.2 on Wayland: starting text input enables text-input v3 and sends the box's kind; it sends a cursor rectangle only once the app has set a text area (`SDL_SetTextInputArea`) [C] ([SDL_waylandkeyboard.c](https://github.com/libsdl-org/SDL/blob/release-3.2.x/src/video/wayland/SDL_waylandkeyboard.c)).
+- Without one, Hearth's keyboard sees no text box and doesn't open: the session test's SDL app with its text area taken out [T, 2026-12-12]. With one, it opens and types, as the session test checks.
+- Steam Link (Flathub `com.valvesoftware.SteamLink`, version 1.4.5.326) is Qt 6 Widgets and SDL3 [C] ([Flathub recipe](https://github.com/flathub/com.valvesoftware.SteamLink/blob/master/com.valvesoftware.SteamLink.yml); the program's linked libraries). It starts SDL text input and never sets a text area [C, the SDL functions its program uses], so its text box gets no keyboard. What the box is for: not known.
+- RetroArch (Flathub `org.libretro.RetroArch`) draws through its own Wayland code, which has no text-input support [C, a search of its source], and has its own keyboard in its menus [M]. Its optional SDL3 mode starts text input when its window opens [C] ([sdl3_common.c](https://github.com/libretro/RetroArch/blob/master/gfx/common/sdl3_common.c)); with no text area, Hearth's keyboard stays shut over the game.
+
 ### Keyboards to borrow from [C]
 
 | Keyboard | Licence | What it offers | Limits |
