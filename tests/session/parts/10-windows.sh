@@ -67,20 +67,10 @@ key Home
 tile 0
 key Return
 check "asked to close, it shows its question" window "title:Save your work?"
-check "after a while the shell asks what to do" state_is question True
 check "  its dialog isn't stretched over the screen" no_window "title:Save your work?" state:fullscreen
 check "  the next app isn't opened over it" no_window app_id:a-plain
-picture 10-question
-key XF86Back
-check "Back on the question goes back to the app" window app_id:c-stubborn
-check "  and the question goes" state_is question False
 picture 10-unsaved
-key Home
-tile 0
-key Return
-check "asked again, it asks again" state_is question True
-key Down
-key Return
-check "'Close it anyway' ends it" no_window app_id:c-stubborn
+check "5 seconds on, the shell ends it" no_window app_id:c-stubborn
+check "  without asking" state_is failure ""
 check "  and the next app opens" window app_id:a-plain state:active
 key Home

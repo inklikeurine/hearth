@@ -36,7 +36,6 @@ Window {
         window.menuShown = false;
         notificationOverlay.shown = false;
         powerOverlay.shown = false;
-        question.shown = false;
     }
 
     function fail(code: string, appId: string, name: string) {
@@ -202,10 +201,6 @@ Window {
         onCouldNotStart: (id, name) => window.fail("HEARTH-APP-001", id, name)
         onCrashed: (id, name) => window.fail("HEARTH-APP-003", id, name)
         onEndedEarly: (id, name) => window.fail("HEARTH-APP-002", id, name)
-        onStillOpen: {
-            window.dismiss();
-            question.shown = true;
-        }
     }
 
     MenuContributions {
@@ -311,7 +306,6 @@ Window {
                 notifications: notificationOverlay.shown,
                 opening: switcher.openingName,
                 power: powerOverlay.shown,
-                question: question.shown,
                 running: switcher.runningId,
                 screensaver: saverOverlay.shown,
                 settings: window.settingsOpen,
@@ -331,7 +325,7 @@ Window {
         keyboardShown: server.keyboardShown
         menuDeep: window.shownMenu?.deep ?? false
         menuOpen: window.menuShown
-        screenOpen: failureOverlay.shown || question.shown || notificationOverlay.shown || powerOverlay.shown
+        screenOpen: failureOverlay.shown || notificationOverlay.shown || powerOverlay.shown
         textBoxFocused: server.textBoxFocused
 
         onCloseKeyboard: server.hideKeyboard()
@@ -357,13 +351,7 @@ Window {
             window.menuHere = switcher.homeInFront;
             window.menuShown = true;
         }
-        onScreenBack: {
-            // Back on the question about an app that won't close: leave it be.
-            if (question.shown) {
-                switcher.returnToApp();
-            }
-            window.dismiss();
-        }
+        onScreenBack: window.dismiss()
     }
 
     // Hearth's own screens: what the menu blurs when it's drawn over them.
@@ -578,36 +566,6 @@ Window {
                 switcher.openById(window.failedApp);
             }
             onDismissed: window.dismiss()
-        }
-    }
-
-    Overlay {
-        id: question
-
-        name: "question"
-
-        onVisibleChanged: {
-            if (visible) {
-                stillOpenDialog.show();
-            }
-        }
-
-        Dialog {
-            id: stillOpenDialog
-
-            answers: [KI18n.i18n("Go back to it"), KI18n.i18n("Close it anyway")]
-            focus: true
-            text: KI18n.i18n("It may be asking whether to save something. Closing it anyway loses what isn't saved.")
-            title: KI18n.i18n("%1 is still open", switcher.runningName)
-
-            onAnswered: index => {
-                window.dismiss();
-                if (index === 0) {
-                    switcher.returnToApp();
-                } else {
-                    switcher.forceClose();
-                }
-            }
         }
     }
 

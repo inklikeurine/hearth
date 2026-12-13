@@ -197,34 +197,17 @@ private Q_SLOTS:
         QCOMPARE(m_switcher->openingName(), QString());
     }
 
-    void anAppWithUnsavedWorkIsNeverEnded()
+    void anAppStillOpenAfterTheWaitIsEnded()
     {
         m_switcher->open(Long);
         m_windows->add(2, u"1long"_s);
         m_windows->stubborn << 2;
-        QSignalSpy stillOpen(m_switcher.get(), &AppSwitcher::stillOpen);
         m_switcher->open(Other);
-        QTRY_COMPARE(stillOpen.count(), 1);
-        QCOMPARE(stillOpen.at(0).at(0).toString(), u"1long.desktop"_s);
-        QTest::qWait(600);
+        // It gets the wait to close by itself.
+        QTest::qWait(100);
         QCOMPARE(m_launcher->running(), QStringList { u"1long"_s });
-
-        m_switcher->returnToApp();
-        QVERIFY(!m_switcher->homeInFront());
-        QCOMPARE(m_switcher->openingName(), QString());
-    }
-
-    void forceCloseEndsItAndOpensTheNext()
-    {
-        m_switcher->open(Long);
-        m_windows->add(2, u"1long"_s);
-        m_windows->stubborn << 2;
-        QSignalSpy stillOpen(m_switcher.get(), &AppSwitcher::stillOpen);
-        m_switcher->open(Other);
-        QTRY_COMPARE(stillOpen.count(), 1);
-        m_switcher->forceClose();
-        // As labwc would when the program goes.
         QTRY_VERIFY(!m_launcher->running().contains(u"1long"_s));
+        // As labwc would when the program goes.
         m_windows->remove(2);
         QTRY_COMPARE(m_launcher->running(), QStringList { u"2other"_s });
     }

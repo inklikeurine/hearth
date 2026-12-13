@@ -294,9 +294,7 @@ void AppSwitcher::askToClose()
 void AppSwitcher::closeTimedOut()
 {
     if (!appWindows().isEmpty()) {
-        m_closing = false;
-        // What it's asking about is on its own screen, so it can't be left hidden.
-        Q_EMIT stillOpen(m_runningName);
+        forceClose();
         return;
     }
     if (!m_launcher || m_launcher->running().isEmpty()) {

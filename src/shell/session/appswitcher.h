@@ -16,8 +16,8 @@
 // One full-screen app at a time: opens apps, brings the home screen or the
 // running app to the front, and closes one app before opening the next.
 //
-// It never ends an app that still has a window unless it's told to with
-// forceClose(): that app may be holding work that isn't saved.
+// An app that still has a window when the wait is over is ended without asking:
+// on a TV box it's almost always frozen.
 class AppSwitcher : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -60,12 +60,8 @@ public:
     Q_INVOKABLE void open(int index);
     Q_INVOKABLE void openById(const QString &appId);
     Q_INVOKABLE void goHome();
-    // Brings the running app back to the front.
-    Q_INVOKABLE void returnToApp();
-    // Asks the running app to close.
+    // Asks the running app to close, and ends it if it's still open after the wait.
     Q_INVOKABLE void closeApp();
-    // Ends the running app; whatever it hadn't saved is lost.
-    Q_INVOKABLE void forceClose();
 
 Q_SIGNALS:
     void setUp();
@@ -79,8 +75,6 @@ Q_SIGNALS:
     void endedEarly(const QString &appId, const QString &name);
     // The app crashed while it was open.
     void crashed(const QString &appId, const QString &name);
-    // The app was asked to close and still has a window.
-    void stillOpen(const QString &name);
 
 private:
     void update();
@@ -89,8 +83,12 @@ private:
     void makeFullscreen(const QList<WindowInfo> &windows);
     void start(const DesktopEntry &app);
     void showHome();
+    // Brings the running app back to the front.
+    void returnToApp();
     void askToClose();
     void closeTimedOut();
+    // Ends the running app; whatever it hadn't saved is lost.
+    void forceClose();
     void appEnded(const QString &id, bool withError, bool crashed);
     void launchFailed(const QString &id);
     void setRunning(const QString &id, const QString &name, const QString &opening);

@@ -303,7 +303,7 @@ Agreed (the lead, 2026-11-26, from UI review round 2):
 
 Claude's note: for apps, "what happened" can only be what Hearth sees from outside: the app stopped answering, crashed, was closed for running out of memory, or quit with an error.
 
-Agreed (the lead, 2026-12-12): an app that won't close. Five seconds after Hearth asks an app to close, an app that still has a window is ended, with no question and no notice; the next app or the home screen appears. The box isn't built for office apps or on-device games, so such an app is almost always frozen. Not built yet: the shell still asks ([#24](https://github.com/inklikeurine/hearth/issues/24)).
+Agreed (the lead, 2026-12-12): an app that won't close. Five seconds after Hearth asks an app to close, an app that still has a window is ended, with no question and no notice; the next app or the home screen appears. The box isn't built for office apps or on-device games, so such an app is almost always frozen.
 
 ## 5. Web apps
 
