@@ -29,14 +29,38 @@ private Q_SLOTS:
             menu("{'id':'next','type':'action','label':'Next episode'},"
                  "{'id':'subtitles','type':'toggle','label':'Subtitles','on':true},"
                  "{'id':'audio','type':'choice','label':'Audio',"
-                 "'options':['English','French'],'current':1,'enabled':false}"));
+                 "'options':['English','French'],'current':1,'enabled':false},"
+                 "{'id':'caption-style','type':'submenu','label':'Caption style','items':["
+                 "{'id':'caption-size','type':'choice','label':'Size',"
+                 "'options':['Small','Medium','Large'],'current':1}]}"));
         QVERIFY(items);
-        QCOMPARE(items->size(), 3);
+        QCOMPARE(items->size(), 4);
         QCOMPARE(items->at(0).toMap().value(u"label"_s), u"Next episode"_s);
         QCOMPARE(items->at(0).toMap().value(u"enabled"_s), true);
         QCOMPARE(items->at(1).toMap().value(u"on"_s), true);
         QCOMPARE(items->at(2).toMap().value(u"current"_s), 1);
         QCOMPARE(items->at(2).toMap().value(u"enabled"_s), false);
+        const QVariantList inside = items->at(3).toMap().value(u"items"_s).toList();
+        QCOMPARE(inside.size(), 1);
+        QCOMPARE(inside.at(0).toMap().value(u"options"_s).toStringList().at(2), u"Large"_s);
+    }
+
+    void eightItemsToAPage()
+    {
+        const auto actions = [](const QByteArray &prefix, int count) {
+            QByteArray list;
+            for (int i = 0; i < count; ++i) {
+                list += QByteArray(i ? "," : "") + "{'id':'" + prefix + QByteArray::number(i)
+                    + "','type':'action','label':'x'}";
+            }
+            return list;
+        };
+        // Seven, and a submenu of eight.
+        const auto items = MenuContributions::parse(menu(actions("top", 7)
+            + ",{'id':'more','type':'submenu','label':'More','items':[" + actions("in", 8) + "]}"));
+        QVERIFY(items);
+        QCOMPARE(items->size(), 8);
+        QCOMPARE(items->at(7).toMap().value(u"items"_s).toList().size(), 8);
     }
 
     void refusesAWholeMenu_data()
@@ -49,11 +73,14 @@ private Q_SLOTS:
         QTest::newRow("a later version") << json("{'version':2,'items':[]}");
         QTest::newRow("no items") << json("{'version':1}");
         QByteArray many;
-        for (int i = 0; i < 13; ++i) {
+        for (int i = 0; i < 9; ++i) {
             many += (i ? "," : "") + QByteArray("{'id':'") + QByteArray::number(i)
                 + "','type':'action','label':'x'}";
         }
         QTest::newRow("too many items") << menu(many);
+        QTest::newRow("too many in a submenu")
+            << menu("{'id':'more','type':'submenu','label':'More','items':["
+                   + many.replace("{'id':'", "{'id':'in") + "]}");
         QTest::newRow("too long") << menu(QByteArray(9000, ' '));
         QTest::newRow("very deep") << QByteArray(8000, '[');
     }
@@ -85,6 +112,19 @@ private Q_SLOTS:
         for (int i = 0; i < 20; ++i) {
             options += ",'x'";
         }
+        QTest::newRow("a submenu in a submenu")
+            << QByteArray("{'id':'a','type':'submenu','label':'A','items':[{'id':'b',"
+                          "'type':'submenu','label':'B','items':[{'id':'c','type':'action',"
+                          "'label':'C'}]}]}");
+        QTest::newRow("a submenu with no items")
+            << QByteArray("{'id':'a','type':'submenu','label':'A','items':[]}");
+        QTest::newRow("a submenu with only bad items")
+            << QByteArray("{'id':'a','type':'submenu','label':'A','items':[{'id':'b'}]}");
+        QTest::newRow("a submenu with no list")
+            << QByteArray("{'id':'a','type':'submenu','label':'A'}");
+        QTest::newRow("same ID inside a submenu")
+            << QByteArray("{'id':'a','type':'submenu','label':'A','items':[{'id':'good',"
+                          "'type':'action','label':'B'}]}");
         QTest::newRow("too many options")
             << "{'id':'a','type':'choice','label':'A','current':0,'options':[" + options + "]}";
     }
@@ -105,7 +145,7 @@ private Q_SLOTS:
             menu("{'id':'a','type':'action','label':'One\\ntwo " + QByteArray(100, 'x') + "'}"));
         QVERIFY(items);
         const QString label = items->at(0).toMap().value(u"label"_s).toString();
-        QCOMPARE(label.size(), 40);
+        QCOMPARE(label.size(), 30);
         QVERIFY(label.startsWith(u"One two x"));
     }
 

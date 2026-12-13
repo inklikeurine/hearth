@@ -27,7 +27,9 @@ void KeyRouter::handle(const QString &command)
 
 void KeyRouter::back()
 {
-    if (m_menuOpen) {
+    if (m_menuOpen && m_menuDeep) {
+        Q_EMIT menuBack();
+    } else if (m_menuOpen) {
         Q_EMIT closeMenu();
     } else if (m_keyboardShown) {
         Q_EMIT closeKeyboard();

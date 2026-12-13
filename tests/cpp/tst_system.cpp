@@ -31,6 +31,8 @@ public:
     // In the order they're listed in and asked.
     QStringList players;
     QStringList statuses;
+    // What every player says it can do, beside its status.
+    QVariantMap abilities;
     bool refuse = false;
 
     [[nodiscard]] QString introspect(const QString &) const override
@@ -46,9 +48,12 @@ public:
         } else if (message.member() == "ListNames"_L1) {
             bus.send(message.createReply(QStringList { u"org.example.Other"_s } + players));
         } else if (message.member() == "GetAll"_L1) {
-            bus.send(message.createReply(QVariant(message.path().contains("mpris"_L1)
-                    ? QVariantMap { { u"PlaybackStatus"_s, statuses.takeFirst() } }
-                    : network)));
+            QVariantMap player = abilities;
+            if (message.path().contains("mpris"_L1)) {
+                player.insert(u"PlaybackStatus"_s, statuses.takeFirst());
+            }
+            bus.send(message.createReply(
+                QVariant(message.path().contains("mpris"_L1) ? player : network)));
         } else {
             bus.send(message.createReply());
         }
@@ -501,6 +506,48 @@ private Q_SLOTS:
         players.playPause();
         QVERIFY(!players.playing());
         QTRY_COMPARE(bus.services.calls.last(), u"PlayPause"_s);
+    }
+
+    void offersOnlyWhatThePlayerCanDo()
+    {
+        PretendBus bus;
+        bus.services.players = { u"org.mpris.MediaPlayer2.a"_s };
+        bus.services.statuses = { u"Playing"_s };
+        bus.services.abilities
+            = { { u"CanSeek"_s, true }, { u"CanGoNext"_s, true }, { u"CanGoPrevious"_s, false } };
+        MediaPlayers players(*bus.ours, nullptr);
+        players.look();
+        QTRY_VERIFY(players.available());
+        QVERIFY(players.canSeek());
+        QVERIFY(players.canGoNext());
+        QVERIFY(!players.canGoPrevious());
+        players.seek(-10);
+        QTRY_COMPARE(bus.services.calls.last(), u"Seek"_s);
+        // In microseconds.
+        QCOMPARE(bus.services.arguments.last(), QVariantList { qlonglong(-10'000'000) });
+        players.next();
+        QTRY_COMPARE(bus.services.calls.last(), u"Next"_s);
+        players.previous();
+        QTest::qWait(50);
+        QCOMPARE(bus.services.calls.last(), u"Next"_s);
+    }
+
+    void aPlayerThatSaysNothingCanOnlyPlay()
+    {
+        PretendBus bus;
+        bus.services.players = { u"org.mpris.MediaPlayer2.a"_s };
+        bus.services.statuses = { u"Paused"_s };
+        MediaPlayers players(*bus.ours, nullptr);
+        players.look();
+        QTRY_VERIFY(players.available());
+        QVERIFY(!players.canSeek());
+        QVERIFY(!players.canGoNext());
+        QVERIFY(!players.canGoPrevious());
+        players.seek(10);
+        players.next();
+        QTest::qWait(50);
+        QVERIFY(!bus.services.calls.contains(u"Seek"_s));
+        QVERIFY(!bus.services.calls.contains(u"Next"_s));
     }
 
     void noPlayerMeansNoButton()

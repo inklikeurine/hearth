@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "applauncher.h"
 
+#include <QFileInfo>
+
 #include <csignal>
 #include <unistd.h>
 #include <utility>
+
+using namespace Qt::StringLiterals;
 
 namespace {
 
@@ -38,8 +42,9 @@ void AppLauncher::start(const DesktopEntry &app)
     }
     auto *process = new QProcess(this);
     // No shell: the arguments reach the program exactly as they are.
-    process->setProgram(app.command.constFirst());
-    process->setArguments(app.command.sliced(1));
+    const QStringList command = withMenuAccess(app.command);
+    process->setProgram(command.constFirst());
+    process->setArguments(command.sliced(1));
     process->setProcessChannelMode(QProcess::ForwardedChannels);
     // Its own process group, so ending it also ends the programs it started.
     process->setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession);
@@ -61,6 +66,17 @@ void AppLauncher::start(const DesktopEntry &app)
         });
     m_running.insert(app.id, process);
     process->start();
+}
+
+QStringList AppLauncher::withMenuAccess(const QStringList &command)
+{
+    // Every app Hearth starts may add to the menu (docs/menu-api.md).
+    QStringList started = command;
+    if (command.size() > 1 && QFileInfo(command.constFirst()).fileName() == "flatpak"_L1
+        && command.at(1) == "run"_L1) {
+        started.insert(2, u"--talk-name=org.hearth.Shell"_s);
+    }
+    return started;
 }
 
 QString AppLauncher::appOfProcess(qint64 pid) const

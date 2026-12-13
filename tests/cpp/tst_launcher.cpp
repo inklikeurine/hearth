@@ -86,6 +86,31 @@ private Q_SLOTS:
         QTRY_VERIFY(::kill(pid.toInt(), 0) != 0 || isZombie(pid));
     }
 
+    void flatpakAppsMayReachTheMenu_data()
+    {
+        QTest::addColumn<QStringList>("command");
+        QTest::addColumn<QStringList>("started");
+        const QString talk = u"--talk-name=org.hearth.Shell"_s;
+        QTest::newRow("a Flatpak app") << QStringList { u"/usr/bin/flatpak"_s, u"run"_s,
+            u"--branch=stable"_s, u"org.example.App"_s }
+                                       << QStringList { u"/usr/bin/flatpak"_s, u"run"_s, talk,
+                                              u"--branch=stable"_s, u"org.example.App"_s };
+        QTest::newRow("flatpak from PATH")
+            << QStringList { u"flatpak"_s, u"run"_s, u"org.example.App"_s }
+            << QStringList { u"flatpak"_s, u"run"_s, talk, u"org.example.App"_s };
+        QTest::newRow("not a Flatpak app")
+            << QStringList { u"vlc"_s, u"run"_s } << QStringList { u"vlc"_s, u"run"_s };
+        QTest::newRow("flatpak, but not run")
+            << QStringList { u"flatpak"_s, u"list"_s } << QStringList { u"flatpak"_s, u"list"_s };
+    }
+
+    void flatpakAppsMayReachTheMenu()
+    {
+        QFETCH(QStringList, command);
+        QFETCH(QStringList, started);
+        QCOMPARE(AppLauncher::withMenuAccess(command), started);
+    }
+
 private:
     static bool isZombie(const QByteArray &pid)
     {

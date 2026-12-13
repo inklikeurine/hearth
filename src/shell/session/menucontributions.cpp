@@ -12,14 +12,17 @@
 #include <QJsonObject>
 #include <QSet>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace {
 
 constexpr qsizetype longestMenu = 8192;
-constexpr qsizetype mostItems = 12;
+// On one page: the top, or one submenu.
+constexpr qsizetype mostItems = 8;
 constexpr qsizetype mostOptions = 20;
-constexpr qsizetype longestLabel = 40;
+constexpr qsizetype longestLabel = 30;
 constexpr qsizetype longestId = 40;
 constexpr int mostUpdates = 10;
 constexpr qint64 updateWindowMs = 10'000;
@@ -30,21 +33,56 @@ QString label(const QJsonValue &value)
     return value.toString().simplified().left(longestLabel);
 }
 
-std::optional<QVariantMap> item(const QJsonObject &from)
+// Each item's ID goes into IDS, so no two items anywhere share one.
+std::optional<QVariantMap> item(const QJsonObject &from, QSet<QString> &ids, bool inSubmenu);
+
+// The items of one page, leaving out bad ones. Nothing if the page has too many.
+std::optional<QVariantList> page(const QJsonValue &from, QSet<QString> &ids, bool inSubmenu)
+{
+    const QJsonArray list = from.toArray();
+    if (list.size() > mostItems) {
+        return std::nullopt;
+    }
+    QVariantList items;
+    for (const auto &value : list) {
+        // One bad item, or one from a later version, doesn't lose the others.
+        if (const auto read = item(value.toObject(), ids, inSubmenu)) {
+            items << *read;
+        }
+    }
+    return items;
+}
+
+bool tooMany(const QJsonArray &items)
+{
+    if (items.size() > mostItems) {
+        return true;
+    }
+    return std::ranges::any_of(items, [](const QJsonValue &value) {
+        const QJsonObject item = value.toObject();
+        return item.value(u"type"_s) == "submenu"_L1
+            && item.value(u"items"_s).toArray().size() > mostItems;
+    });
+}
+
+std::optional<QVariantMap> item(const QJsonObject &from, QSet<QString> &ids, bool inSubmenu)
 {
     const QString id = from.value(u"id"_s).toString();
     const QString type = from.value(u"type"_s).toString();
     QVariantMap item { { u"id"_s, id }, { u"type"_s, type },
         { u"label"_s, label(from.value(u"label"_s)) },
         { u"enabled"_s, from.value(u"enabled"_s).toBool(true) } };
-    if (id.isEmpty() || id.size() > longestId || item.value(u"label"_s).toString().isEmpty()) {
+    if (id.isEmpty() || id.size() > longestId || ids.contains(id)
+        || item.value(u"label"_s).toString().isEmpty()) {
         return std::nullopt;
     }
     if (type == "action"_L1) {
+        ids << id;
         return item;
     }
     if (type == "toggle"_L1 && from.value(u"on"_s).isBool()) {
         item.insert(u"on"_s, from.value(u"on"_s).toBool());
+        ids << id;
         return item;
     }
     if (type == "choice"_L1) {
@@ -60,6 +98,17 @@ std::optional<QVariantMap> item(const QJsonObject &from)
         }
         item.insert(u"options"_s, labels);
         item.insert(u"current"_s, current);
+        ids << id;
+        return item;
+    }
+    if (type == "submenu"_L1 && !inSubmenu) {
+        // Its own ID first, so no item inside can take it.
+        ids << id;
+        const auto inside = page(from.value(u"items"_s), ids, true);
+        if (!inside || inside->isEmpty()) {
+            return std::nullopt;
+        }
+        item.insert(u"items"_s, *inside);
         return item;
     }
     return std::nullopt;
@@ -100,24 +149,11 @@ std::optional<QVariantList> MenuContributions::parse(const QByteArray &json)
     const QJsonObject menu = QJsonDocument::fromJson(json).object();
     const QJsonArray from = menu.value(u"items"_s).toArray();
     if (menu.value(u"version"_s).toInt() != 1 || !menu.value(u"items"_s).isArray()
-        || from.size() > mostItems) {
+        || tooMany(from)) {
         return std::nullopt;
     }
-    QVariantList items;
     QSet<QString> ids;
-    for (const auto &value : from) {
-        // One bad item, or one from a later version, doesn't lose the others.
-        const auto read = item(value.toObject());
-        if (!read) {
-            continue;
-        }
-        const QString id = read->value(u"id"_s).toString();
-        if (!ids.contains(id)) {
-            ids << id;
-            items << *read;
-        }
-    }
-    return items;
+    return page(from, ids, false);
 }
 
 MenuContributions::Result MenuContributions::set(

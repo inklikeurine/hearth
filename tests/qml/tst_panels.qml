@@ -65,6 +65,13 @@ Item {
         id: spy
     }
 
+    SignalSpy {
+        id: closed
+
+        signalName: "dismissed"
+        target: menu
+    }
+
     Component {
         id: saverWindow
 
@@ -114,6 +121,55 @@ Item {
             list.visible = false;
             saver.visible = false;
             menu.appItems = [];
+            menu.canSeek = false;
+            menu.canGoNext = false;
+            menu.canGoPrevious = false;
+            closed.clear();
+        }
+
+        function openApp(items: var) {
+            menu.atHome = false;
+            menu.appName = "Films";
+            menu.canPlayPause = false;
+            menu.appItems = items;
+            menu.visible = true;
+            menu.show();
+        }
+
+        function captions(size: int): var {
+            return [
+                {
+                    id: "audio",
+                    type: "choice",
+                    label: "Audio",
+                    options: ["English", "French"],
+                    current: 1,
+                    enabled: true
+                },
+                {
+                    id: "style",
+                    type: "submenu",
+                    label: "Caption style",
+                    enabled: true,
+                    items: [
+                        {
+                            id: "big",
+                            type: "toggle",
+                            label: "Bigger",
+                            on: false,
+                            enabled: true
+                        },
+                        {
+                            id: "size",
+                            type: "choice",
+                            label: "Size",
+                            options: ["Small", "Medium", "Large"],
+                            current: size,
+                            enabled: true
+                        }
+                    ]
+                }
+            ];
         }
 
         function test_menuAtHome() {
@@ -145,10 +201,7 @@ Item {
         }
 
         function test_menuShowsWhatTheAppAdded() {
-            menu.atHome = false;
-            menu.appName = "Films";
-            menu.canPlayPause = false;
-            menu.appItems = [
+            openApp([
                 {
                     id: "next",
                     type: "action",
@@ -167,33 +220,114 @@ Item {
                     label: "Subtitles",
                     on: true,
                     enabled: true
-                },
-                {
-                    id: "audio",
-                    type: "choice",
-                    label: "Audio",
-                    options: ["English", "French"],
-                    current: 1,
-                    enabled: true
                 }
-            ];
-            menu.visible = true;
-            menu.show();
+            ]);
             // Markup stays text.
             compare(focusedText(), "Next <b>episode</b>");
             watch(menu, "appItemChosen");
             keyClick(Qt.Key_Return);
             compare(spy.signalArguments[0][0], "next");
+            compare(closed.count, 1, "an action closes the menu");
             // One that can't be chosen is passed over.
             keyClick(Qt.Key_Down);
             compare(focusedText(), "Subtitles");
             keyClick(Qt.Key_Return);
+            compare(spy.signalArguments[1][0], "subtitles");
             compare(spy.signalArguments[1][1], false);
-            keyClick(Qt.Key_Down);
-            keyClick(Qt.Key_Return);
-            compare(spy.signalArguments[2][1], 0);
+            compare(closed.count, 1, "a toggle keeps it open");
             menu.atHome = true;
             verify(!texts(menu).includes("Subtitles"));
+        }
+
+        function test_theAppsNextMenuKeepsTheFocus() {
+            const items = captions(0);
+            openApp(items);
+            keyClick(Qt.Key_Down);
+            compare(focusedText(), "Caption style");
+            menu.appItems = captions(2);
+            tryVerify(() => focusedText() === "Caption style");
+        }
+
+        function test_aChoiceTakesTheMenusPlace() {
+            openApp(captions(0));
+            watch(menu, "appItemChosen");
+            keyClick(Qt.Key_Return);
+            compare(menu.title, "Audio");
+            compare(texts(menu), ["English", "French"]);
+            tryVerify(() => focusedText() === "French", 1000, "the current one is focused");
+            verify(menu.deep);
+            keyClick(Qt.Key_Up);
+            keyClick(Qt.Key_Return);
+            compare(spy.signalArguments[0][0], "audio");
+            compare(spy.signalArguments[0][1], 0);
+            compare(closed.count, 0, "a choice keeps the menu open");
+            verify(!menu.deep);
+            compare(menu.title, "Films");
+            tryVerify(() => focusedText() === "Audio", 1000, "back on its row");
+        }
+
+        function test_backLeavesAChoiceAsItWas() {
+            openApp(captions(0));
+            watch(menu, "appItemChosen");
+            keyClick(Qt.Key_Return);
+            keyClick(Qt.Key_Up);
+            menu.back();
+            compare(spy.count, 0);
+            verify(!menu.deep);
+            tryVerify(() => focusedText() === "Audio");
+        }
+
+        function test_aSubmenuTakesTheMenusPlace() {
+            openApp(captions(1));
+            watch(menu, "appItemChosen");
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            compare(menu.title, "Caption style");
+            compare(texts(menu), ["Bigger", "Size"]);
+            tryVerify(() => focusedText() === "Bigger");
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            compare(menu.title, "Size");
+            compare(texts(menu), ["Small", "Medium", "Large"]);
+            tryVerify(() => focusedText() === "Medium");
+            menu.back();
+            compare(menu.title, "Caption style");
+            tryVerify(() => focusedText() === "Size");
+            menu.back();
+            compare(menu.title, "Films");
+            tryVerify(() => focusedText() === "Caption style");
+            compare(spy.count, 0);
+        }
+
+        function test_anOpenChoiceFollowsTheApp() {
+            openApp(captions(0));
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            menu.appItems = captions(2);
+            verify(menu.rowNamed(menu, "option-2").Accessible.checked, "the tick moves");
+            verify(!menu.rowNamed(menu, "option-0").Accessible.checked);
+            menu.appItems = [];
+            verify(!menu.deep, "gone with the app's item");
+            compare(menu.title, "Films");
+        }
+
+        function test_mediaControlsAreWhatThePlayerCanDo() {
+            openApp([]);
+            menu.canPlayPause = true;
+            menu.playing = true;
+            menu.canSeek = true;
+            menu.canGoNext = true;
+            menu.start();
+            compare(texts(menu).slice(0, 4), ["Pause", "Back 10 seconds", "Forward 10 seconds", "Next"]);
+            verify(!texts(menu).includes("Previous"));
+            watch(menu, "seekChosen");
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            compare(spy.signalArguments[0][0], -10);
+            menu.canPlayPause = false;
+            verify(!texts(menu).includes("Back 10 seconds"), "no player, no controls");
         }
 
         function test_clickBesideThePanelClosesIt() {

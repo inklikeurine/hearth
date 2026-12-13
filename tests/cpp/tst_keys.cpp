@@ -27,6 +27,8 @@ private Q_SLOTS:
         const QStringList screen { u"screenOpen"_s };
         const QStringList screenHome { u"screenOpen"_s, u"homeInFront"_s };
         const QStringList screenMenu { u"screenOpen"_s, u"menuOpen"_s };
+        // In a submenu, or a choice's options.
+        const QStringList deep { u"menuOpen"_s, u"menuDeep"_s };
 
         QTest::newRow("home at home") << u"home"_s << home << QByteArray("goHome");
         QTest::newRow("home in an app") << u"home"_s << app << QByteArray("goHome");
@@ -39,6 +41,8 @@ private Q_SLOTS:
         QTest::newRow("back while typing") << u"back"_s << typing << QByteArray("closeKeyboard");
         QTest::newRow("back, keyboard closed") << u"back"_s << hidden << QByteArray("appBack");
         QTest::newRow("back in the menu") << u"back"_s << menuTyping << QByteArray("closeMenu");
+        QTest::newRow("back deep in the menu") << u"back"_s << deep << QByteArray("menuBack");
+        QTest::newRow("menu deep in the menu") << u"menu"_s << deep << QByteArray("closeMenu");
         QTest::newRow("back on a screen") << u"back"_s << screen << QByteArray("screenBack");
         QTest::newRow("back, screen at home")
             << u"back"_s << screenHome << QByteArray("screenBack");
@@ -52,6 +56,8 @@ private Q_SLOTS:
             << u"backspace"_s << hidden << QByteArray("deleteBackward");
         QTest::newRow("backspace in the menu")
             << u"backspace"_s << menuTyping << QByteArray("closeMenu");
+        QTest::newRow("backspace deep in the menu")
+            << u"backspace"_s << deep << QByteArray("menuBack");
         QTest::newRow("backspace on a screen")
             << u"backspace"_s << screen << QByteArray("screenBack");
         QTest::newRow("something unknown") << u"reboot"_s << home << QByteArray();

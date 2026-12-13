@@ -1,6 +1,6 @@
 # Menu Contribution API, version 1
 
-*The rules are the lead's: the design notes of 2026-11-20 and the answers of 2026-12-12 below. The message format (field names, the D-Bus members) and the limits marked as Claude's are Claude's draft. What's built doesn't match it yet: [status](status.md).*
+*The rules are the lead's: the design notes of 2026-11-20 and the answers of 2026-12-12 below. The message format (field names, the D-Bus members) and the limits not marked as the lead's are Claude's draft. The shell follows this page; what's untested is in [status](status.md).*
 
 ## The lead's design notes (2026-11-20)
 
@@ -41,7 +41,7 @@ Name `org.hearth.Shell`, object `/org/hearth/Menu`, interface `org.hearth.Menu1`
 | `ClearMenu()` | Removes them |
 | `ItemChosen(s id, v value)` (signal, sent to that app only) | The person chose an item |
 
-Only a program Hearth started, or one that program started, can add items, and they show only while that app is in front. Anyone else is refused. The items go when the program ends. A Flatpak app reaches the bus name because Hearth starts it with `flatpak run --talk-name=org.hearth.Shell` [M]. To test in the dev box before it's built: that the option works, and that the "started by Hearth" check still finds the app when Flatpak's bus filter passes the message on, since the bus may then name the filter's process instead of the app's [M].
+Only a program Hearth started, or one that program started, can add items, and they show only while that app is in front. Anyone else is refused. The items go when the program ends. A Flatpak app reaches the bus name because Hearth starts it with `flatpak run --talk-name=org.hearth.Shell` ([command reference](https://docs.flatpak.org/en/latest/flatpak-command-reference.html)) [C]. Not yet tried with a real Flatpak app: that the option lets it through, and that the "started by Hearth" check still finds the app when Flatpak's bus filter passes the message on, since the bus may then name the filter's process instead of the app's [M].
 
 ### The menu
 
@@ -81,6 +81,7 @@ Media items come from MPRIS, the freedesktop standard media players use to repor
 | Items on one page (the top, or one submenu) | 8 (the lead) | Refused |
 | A label or option | 30 characters, one line, plain text (the lead) | Cut |
 | A submenu inside a submenu | — (the lead) | That item is left out |
+| A submenu with nothing in it that can be shown | — | That item is left out |
 | The whole menu | 8 KB | Refused |
 | An ID | 40 characters, each used once | That item is left out |
 | Options in a choice | 20 | That item is left out |

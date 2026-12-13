@@ -26,6 +26,8 @@ Window {
     // them, and in an overlay over apps.
     property bool menuHere: false
     property bool menuShown: false
+    // The menu on screen, in the shell's window or as an overlay.
+    property SystemMenu shownMenu: null
     property bool settingsOpen: false
 
     // Every screen over what's in front goes, so the next one is alone.
@@ -327,12 +329,14 @@ Window {
 
         homeInFront: switcher.homeInFront
         keyboardShown: server.keyboardShown
+        menuDeep: window.shownMenu?.deep ?? false
         menuOpen: window.menuShown
         screenOpen: failureOverlay.shown || question.shown || notificationOverlay.shown || powerOverlay.shown
         textBoxFocused: server.textBoxFocused
 
         onCloseKeyboard: server.hideKeyboard()
         onCloseMenu: window.menuShown = false
+        onMenuBack: window.shownMenu?.back()
         onDeleteBackward: server.sendBackspace()
         onGoHome: {
             window.dismiss();
@@ -409,17 +413,18 @@ Window {
             appItems: contributions.appId === switcher.runningId ? contributions.items : []
             appName: switcher.runningName
             atHome: switcher.homeInFront
+            canGoNext: players.canGoNext
+            canGoPrevious: players.canGoPrevious
             canPlayPause: players.available
+            canSeek: players.canSeek
             edge: shellSettings.menuOnRight ? Qt.RightEdge : Qt.LeftEdge
             focus: true
             focusedApp: window.settingsOpen ? "" : homeScreen.focusedApp
             playing: players.playing
             unseen: notificationService.unseen
 
-            onAppItemChosen: (id, value) => {
-                contributions.choose(id, value);
-                window.dismiss();
-            }
+            // Actions close the menu themselves; toggles and choices keep it open.
+            onAppItemChosen: (id, value) => contributions.choose(id, value)
             onCloseAppChosen: {
                 window.dismiss();
                 switcher.closeApp();
@@ -429,6 +434,10 @@ Window {
             onMoveChosen: {
                 window.dismiss();
                 homeScreen.startMoving();
+            }
+            onNextChosen: {
+                players.next();
+                window.dismiss();
             }
             onNotificationsChosen: {
                 window.dismiss();
@@ -441,6 +450,14 @@ Window {
             onPowerChosen: {
                 window.dismiss();
                 powerOverlay.shown = true;
+            }
+            onPreviousChosen: {
+                players.previous();
+                window.dismiss();
+            }
+            onSeekChosen: seconds => {
+                players.seek(seconds);
+                window.dismiss();
             }
             onSettingsChosen: window.openSettings()
         }
@@ -460,6 +477,7 @@ Window {
             }
         }
         onLoaded: {
+            window.shownMenu = item as SystemMenu;
             (item as SystemMenu).behind = screens;
             (item as SystemMenu).show();
             (item as SystemMenu).forceActiveFocus();
@@ -478,7 +496,10 @@ Window {
             focus: true
             sourceComponent: menuComponent
 
-            onLoaded: (item as SystemMenu).show()
+            onLoaded: {
+                window.shownMenu = item as SystemMenu;
+                (item as SystemMenu).show();
+            }
         }
     }
 

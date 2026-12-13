@@ -30,6 +30,9 @@ public:
     void terminateAll();
     // Ends them at once; whatever they hadn't saved is lost.
     void killAll();
+    // COMMAND, with leave for a Flatpak app to reach the system menu through
+    // Flatpak's filter on the session bus.
+    [[nodiscard]] static QStringList withMenuAccess(const QStringList &command);
 
 Q_SIGNALS:
     void started(const QString &appId);

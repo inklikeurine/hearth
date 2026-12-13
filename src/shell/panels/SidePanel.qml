@@ -22,9 +22,14 @@ FocusScope {
     signal dismissed
 
     function show() {
+        panel.start();
+        appear.restart();
+    }
+
+    // Focuses the first control.
+    function start() {
         column.current = null;
         column.start();
-        appear.restart();
     }
 
     Accessible.name: panel.title

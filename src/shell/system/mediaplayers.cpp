@@ -39,6 +39,9 @@ void MediaPlayers::look()
     if (!m_player.isEmpty()) {
         m_player.clear();
         m_playing = false;
+        m_canSeek = false;
+        m_canGoNext = false;
+        m_canGoPrevious = false;
         Q_EMIT changed();
     }
     if (!m_bus.isConnected()) {
@@ -78,30 +81,66 @@ void MediaPlayers::ask(const QString &player)
         }
         const QString status = reply.value().value(u"PlaybackStatus"_s).toString();
         if (status == "Playing"_L1 || status == "Paused"_L1) {
-            use(player, status == "Playing"_L1);
+            use(player, reply.value());
         }
     });
 }
 // NOLINTEND(clang-analyzer-cplusplus.NewDeleteLeaks)
 
-void MediaPlayers::use(const QString &player, bool playing)
+void MediaPlayers::use(const QString &player, const QVariantMap &properties)
 {
+    const bool playing = properties.value(u"PlaybackStatus"_s).toString() == "Playing"_L1;
     // The one that's playing wins over ones that are paused.
     if (m_player.isEmpty() || (playing && !m_playing)) {
         m_player = player;
         m_playing = playing;
+        // A player that doesn't say it can, can't.
+        m_canSeek = properties.value(u"CanSeek"_s).toBool();
+        m_canGoNext = properties.value(u"CanGoNext"_s).toBool();
+        m_canGoPrevious = properties.value(u"CanGoPrevious"_s).toBool();
         Q_EMIT changed();
     }
 }
 
-void MediaPlayers::playPause()
+void MediaPlayers::send(const QString &method, const QVariantList &arguments)
 {
     if (m_player.isEmpty() || !m_bus.isConnected()) {
         return;
     }
-    m_bus.call(
-        QDBusMessage::createMethodCall(m_player, path, interface, u"PlayPause"_s), QDBus::NoBlock);
+    QDBusMessage call = QDBusMessage::createMethodCall(m_player, path, interface, method);
+    call.setArguments(arguments);
+    m_bus.call(call, QDBus::NoBlock);
+}
+
+void MediaPlayers::playPause()
+{
+    if (m_player.isEmpty()) {
+        return;
+    }
+    send(u"PlayPause"_s);
     // What it's asked for; the next look says what happened.
     m_playing = !m_playing;
     Q_EMIT changed();
+}
+
+void MediaPlayers::seek(int seconds)
+{
+    if (m_canSeek) {
+        // MPRIS counts in microseconds.
+        send(u"Seek"_s, { qlonglong(seconds) * 1'000'000 });
+    }
+}
+
+void MediaPlayers::next()
+{
+    if (m_canGoNext) {
+        send(u"Next"_s);
+    }
+}
+
+void MediaPlayers::previous()
+{
+    if (m_canGoPrevious) {
+        send(u"Previous"_s);
+    }
 }
