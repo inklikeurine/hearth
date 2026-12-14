@@ -45,7 +45,7 @@ public:
     // The box takes a password or a PIN.
     [[nodiscard]] bool isSensitive() const
     {
-        return m_box.content().isSensitive();
+        return m_box.isSensitive();
     }
     [[nodiscard]] QString textBefore() const
     {

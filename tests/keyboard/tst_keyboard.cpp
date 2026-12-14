@@ -251,6 +251,23 @@ private Q_SLOTS:
         QVERIFY(m->keyboard.isSensitive());
     }
 
+    // Qt 6.11 and older switch text input on when their window takes focus, before
+    // any box has it, and labwc passes on nothing the app says after that: a box
+    // known only by its cursor might be a password box (#20).
+    void aBoxThatNeverSaysWhatItIsShowsNoText()
+    {
+        Q_EMIT m->link.activated();
+        Q_EMIT m->link.done();
+        Q_EMIT m->link.cursorChanged(false);
+        Q_EMIT m->link.cursorChanged(true);
+        QTRY_VERIFY(m->keyboard.isShown());
+        QVERIFY(m->keyboard.isSensitive());
+        m->link.tap(CodeEnter);
+        QCOMPARE(m->link.asked, QStringList({ u"type q"_s }));
+        QCOMPARE(m->keyboard.textBefore(), QString());
+        QCOMPARE(m->keyboard.length(), 1);
+    }
+
     void eachBoxStartsAfresh()
     {
         showIt();

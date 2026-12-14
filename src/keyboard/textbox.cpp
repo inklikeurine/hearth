@@ -43,7 +43,7 @@ void TextBox::surroundingText(const QByteArray &text, qsizetype cursor, qsizetyp
     m_pending.surrounding = true;
     m_pending.sizesBefore = characterSizes(before);
     m_pending.countAfter = int(characterSizes(after).size());
-    // Kept only until "done", when a password box drops it.
+    // Kept only until "done", when a sensitive box drops it.
     m_pending.before = QString::fromUtf8(before);
     m_pending.after = QString::fromUtf8(after);
     m_pending.selection = cursor != anchor;
@@ -135,7 +135,7 @@ int TextBox::takeBefore()
 
 void TextBox::forgetSecrets()
 {
-    if (m_content.isSensitive()) {
+    if (isSensitive()) {
         m_before.clear();
         m_after.clear();
     }

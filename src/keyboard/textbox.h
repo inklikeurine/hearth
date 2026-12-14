@@ -25,8 +25,10 @@
 //
 // The box's text is kept in memory while it has focus, for the line above the
 // keys, and dropped when focus goes. A password box's text is never kept: only
-// how many characters it has. For each character before the cursor, how many
-// bytes it takes is kept too, so Backspace can ask for exactly one of them.
+// how many characters it has. Nor is the text of a box that never said what it
+// is: it might be a password box, as a Qt 6.11 box is heard of only by its
+// cursor. For each character before the cursor, how many bytes it takes is kept
+// too, so Backspace can ask for exactly one of them.
 class TextBox {
 public:
     enum class Change {
@@ -61,12 +63,17 @@ public:
     {
         return m_content;
     }
+    // A password box, or one that never said what it is: its text isn't kept.
+    [[nodiscard]] bool isSensitive() const
+    {
+        return !m_sentKind || m_content.isSensitive();
+    }
     [[nodiscard]] bool hasSelection() const
     {
         return m_selection;
     }
 
-    // The text either side of the cursor: empty in a password box, and empty
+    // The text either side of the cursor: empty in a sensitive box, and empty
     // until the app or the keyboard says otherwise.
     [[nodiscard]] QString textBefore() const
     {
@@ -105,7 +112,7 @@ private:
     QString m_after;
     bool m_selection = false;
 
-    // Drops the text itself if the box is a password box.
+    // Drops the text itself if the box is sensitive.
     void forgetSecrets();
 
     struct Pending {

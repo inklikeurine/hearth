@@ -12,6 +12,10 @@ The Wayland protocols an on-screen keyboard uses, which apps speak them, keyboar
 - **virtual-keyboard v1** (in wlroots): a program acts as a physical keyboard, for keys with no text (Enter, arrows, Backspace); compositors should refuse untrusted clients [C] ([spec](https://wayland.app/protocols/virtual-keyboard-unstable-v1)).
 - One typed letter: the app enables text input; the compositor activates the keyboard with the surrounding text and content type; the keyboard sends `commit_string("a")` and `commit(serial)`; the compositor passes the text to the app [C] for each event, [M] for the compositor's relay.
 - labwc offers all three: [compositor and shell](compositor-and-shell.md).
+- labwc passes on an app's later text and box kind only when the app sent them in the same commit that switched text input on [T]; that this is wlroots' rule is [M]. Watched with `WAYLAND_DEBUG` in the session test, 2026-12-13:
+  - Qt 6.11.2 switches text input on when its window takes focus, before any box has it, and sends a box's kind later in a commit of its own. The keyboard gets only the box's cursor, never its kind or text, so it can't tell a password box from any other [T] ([6.11.2's input context](https://github.com/qt/qtbase/blob/v6.11.2/src/plugins/platforms/wayland/qwaylandinputcontext.cpp)).
+  - Qt 6.12.1 switches off and on again for each box and sends its kind in that commit, so the keyboard gets it [T] ([6.12.1's input context](https://github.com/qt/qtbase/blob/v6.12.1/src/plugins/platforms/wayland/qwaylandinputcontext.cpp)).
+  - Both send a password box as hint `sensitive_data` (128) with purpose `normal` (0), and send its real text as the surrounding text [T].
 
 ### Which apps speak text-input v3 [C]
 
