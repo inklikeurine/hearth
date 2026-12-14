@@ -21,7 +21,7 @@
 #   settings ssh-keys-cancel      forget them instead
 #   settings ssh-keys-remove      let in no keys
 #   settings more-logs-on, more-logs-off  the compositor's debug messages in the
-#                                 session's log, from the next session
+#                                 journal (labwc), from the next session
 # What the pages read is in /var/lib/hearth and /run/hearth, readable by all.
 # HEARTH_ROOT puts every file it reads or writes under another folder, for tests.
 

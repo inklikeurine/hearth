@@ -53,7 +53,7 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 - Every failure gets a screen and an error code, listed in [error-codes.md](error-codes.md); a test compares the two.
 - Each feature ships with its settings page and its failure screens.
 - Tests wait for things to happen, never for a fixed time: the dev box shares its processor.
-- Fedora's Qt drops `console.log`; use `console.warn`.
+- Fedora's Qt drops `console.log`; use `console.warn`. On a box, warnings are in the journal: `journalctl -t hearth-shell`.
 - Read sysfs files whole, with `readAll()`: they say they're 4096 bytes long, so `atEnd()` never comes.
 - In an overlay window, it's the window that shows, so an item's own `visible` never changes. Act when the window shows, and don't count on its size then: it has none yet.
 - A session-test picture is taken as soon as the test sees a panel open, which can be while it's still sliding in. A half-drawn panel in a picture is timing, not a bug.

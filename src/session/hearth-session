@@ -18,7 +18,19 @@ dev=0
 # In the dev box systemd is the host desktop's: changing it would break the desktop.
 [[ -f /run/.containerenv ]] && dev=1
 
+# Outside the dev box each program's output goes to the journal under its own
+# name (journalctl -t hearth-shell), its error output as warnings; in the dev box
+# it stays in the terminal. Prints what to put before a command for that.
+journal() {  # NAME
+    ((dev)) || printf '%s\n' systemd-cat -t "$1" --stderr-priority=warning
+}
+# The script's own lines, which all go to error output.
+own_lines_to_journal() {
+    ((dev)) || exec 2> >(systemd-cat -t hearth-session --priority=warning)
+}
+
 start_session() {
+    own_lines_to_journal
     export XDG_CURRENT_DESKTOP=Hearth XDG_SESSION_DESKTOP=hearth XDG_SESSION_TYPE=wayland
     export HEARTH_SESSION_DEV="$dev"
     # A desktop's input-method settings send text boxes past labwc, so the
@@ -42,20 +54,22 @@ start_session() {
         config="$data/labwc"
     fi
     # Developer mode's "More logs" (/usr/lib/hearth/settings): labwc's debug
-    # messages in the session's log.
-    local more=()
+    # messages in the journal.
+    local more=() log=()
     [[ -e /var/lib/hearth/more-logs ]] && more=(--debug)
+    mapfile -t log < <(journal labwc)
     # labwc splits -S itself; printf keeps a path with spaces in one piece.
-    exec labwc "${more[@]}" -C "$config" -S "$(printf '%q' "$here/hearth-session") --inside"
+    exec "${log[@]}" labwc "${more[@]}" -C "$config" -S "$(printf '%q' "$here/hearth-session") --inside"
 }
 
 # Runs a program again when it crashes, but not forever. The count starts over
 # when it ran for a minute.
 keep_running() {
-    local crashes=0 started status
+    local crashes=0 started status log=()
+    mapfile -t log < <(journal "$1")
     while true; do
         started=$SECONDS
-        "$@"
+        "${log[@]}" "$@"
         status=$?
         ((status == 0)) && return 0
         # labwc has gone, so nothing can run again.
@@ -77,6 +91,7 @@ stop_session() {
 }
 
 run_inside() {
+    own_lines_to_journal
     if ((dev)); then
         # The host desktop's own X11 screen: nothing in here may open on it.
         unset DISPLAY
@@ -94,8 +109,10 @@ run_inside() {
     fi
     # After three crashes in a row, a failure screen instead of a session that
     # ends; OK starts the shell again. If even that can't start, the session ends.
+    local log=()
+    mapfile -t log < <(journal hearth-shell)
     until keep_running hearth-shell --session; do
-        hearth-shell --failure HEARTH-SESSION-001 || break
+        "${log[@]}" hearth-shell --failure HEARTH-SESSION-001 || break
     done
 }
 
