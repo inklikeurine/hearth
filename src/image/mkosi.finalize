@@ -17,7 +17,8 @@ ln -s ../usr/lib/hearth/selinux "$BUILDROOT/etc/selinux"
 mkdir -p "$BUILDROOT/usr/share/factory"
 cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
 
-# Where updates come from.
+# Where updates come from: a test VM's host unless tools/dev/image build is
+# given HEARTH_UPDATE_URL, as a release is.
 sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.transfer
 
 # The boot menu and the installer show this name.

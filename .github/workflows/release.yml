@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Hearth's releases. A tag such as v0.1.0 builds that version's image, starts
+# it in a virtual machine until the home screen shows, and publishes its
+# release files (tools/dev/image pack) as the tag's GitHub release. The image
+# looks for updates in the latest release, so a release is never marked a
+# pre-release. Unsigned until after alpha (Release files decision).
+# Run by hand with a version, it makes a draft release instead, seen only by
+# the repo's collaborators, to try this workflow without publishing anything.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version for a draft release, as in 0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      HEARTH_UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Which version
+        id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$INPUT"
+          fi
+          echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "Not a version such as 0.1.0: $version"; exit 1; }
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+      - name: Make room
+        # The machine has 14 GB of disk; a build, its test disk and the
+        # release files need about 12.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build the image
+        # As in ci.yml.
+        run: |
+          mkosi="$(grep -o 'mkosi-[0-9][^ "]*' tools/dev/distrobox.ini)"
+          work="$(dirname "$RUNNER_TEMP")"
+          mkdir -p "$RUNNER_TEMP/cache"
+          docker run --rm --privileged -v "$work:$work" -w "$PWD" \
+            -e XDG_CACHE_HOME="$RUNNER_TEMP/cache" -e TMPDIR="$RUNNER_TEMP/cache" \
+            -e HEARTH_UPDATE_URL \
+            registry.fedoraproject.org/fedora:45 bash -euc "
+              dnf install -y -q $mkosi util-linux
+              tools/dev/image build ${{ steps.version.outputs.version }}
+              chown -R $(id -u):$(id -g) build"
+      - name: Start it in a virtual machine
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 ovmf mtools
+          tools/dev/image boot-test
+      - name: Make the release files
+        run: tools/dev/image pack
+      - name: Publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat >notes.md <<EOF
+          Hearth $VERSION, unsigned. Write \`hearth_$VERSION.raw.xz\` to a USB stick and start the box from it; \`SHA256SUMS\` has its checksum. The other files are for boxes' updates.
+
+          Source: this release's tag. The Fedora packages in the image are listed in \`hearth_$VERSION.manifest\`; their source is at https://src.fedoraproject.org/.
+          EOF
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            gh release create "$GITHUB_REF_NAME" build/image/packed/* --verify-tag --latest \
+              --title "Hearth $VERSION" --notes-file notes.md
+          else
+            gh release create "v$VERSION" build/image/packed/* --draft --target "$GITHUB_SHA" \
+              --title "Hearth $VERSION (draft)" --notes-file notes.md
+          fi

@@ -10,7 +10,9 @@
 #                       are kept in build/image/releases, and the build before
 #                       it in build/image/before. The first build of each day
 #                       reads Fedora's package lists again. --broken: a version
-#                       that never reaches the home screen, to test rollback
+#                       that never reaches the home screen, to test rollback.
+#                       HEARTH_UPDATE_URL in the environment: where the image
+#                       looks for updates, instead of a test VM's host
 #   tools/dev/image vm  start the last build in a virtual machine
 #   tools/dev/image boot-test
 #                       start the last build in a virtual machine with no
@@ -25,6 +27,11 @@
 #                       marked good, finds nothing newer and no service failed.
 #                       Needs two builds, the last with the newer version. Run
 #                       by hand; CI doesn't run it
+#   tools/dev/image pack
+#                       make the last build's release files in
+#                       build/image/packed: the whole disk as .raw.xz, for
+#                       USB sticks; the update files, /usr's as .xz; its
+#                       package list; SHA256SUMS of them all
 #   tools/dev/image serve
 #                       offer the kept versions as updates to test VMs, at
 #                       http://10.0.2.2:8008/ as the VM sees this machine (a
@@ -271,12 +278,27 @@ build)
         mv "$last" "${last%.raw}.manifest" "$out/before/"
     fi
     rm -rf "$out/out"
-    mkosi_low --image-version "$2" "${refresh[@]}" "${broken[@]}" --force build
+    url=()
+    [[ -n "${HEARTH_UPDATE_URL:-}" ]] && url=(--environment="HEARTH_UPDATE_URL=$HEARTH_UPDATE_URL")
+    mkosi_low --image-version "$2" "${refresh[@]}" "${broken[@]}" "${url[@]}" --force build
     echo "$today" >"$out/refreshed"
     mkdir -p "$out/releases"
     rm -f "$out/releases/hearth_$2".*
     cp --sparse=always "$out/out/hearth_$2.efi" "$out/out/hearth_$2".usr.*.raw \
         "$out/out/hearth_$2".usr-verity.*.raw "$out/releases/"
+    ;;
+pack)
+    raw="$(disk_of "$out/out")" || { echo "tools/dev/image: no build to pack; run build first" >&2; exit 1; }
+    version="$(version_of "$raw")"
+    rm -rf "$out/packed"
+    mkdir -p "$out/packed"
+    for file in "$raw" "$out/out/hearth_$version".usr*.raw; do
+        taskset -c 0-3 nice -n 19 xz -T4 -c "$file" >"$out/packed/$(basename "$file").xz"
+    done
+    cp "$out/out/hearth_$version.efi" "${raw%.raw}.manifest" "$out/packed/"
+    cd "$out/packed"
+    sha256sum hearth_* >SHA256SUMS
+    ls -l
     ;;
 serve)
     cd "$out/releases"
@@ -293,7 +315,7 @@ update-test)
     update_test
     ;;
 *)
-    sed -n '4,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac
