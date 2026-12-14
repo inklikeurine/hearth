@@ -117,6 +117,7 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 - AdGuard Home's program goes in `/usr/libexec/adguardhome`, its folder in `/var/lib/adguardhome`, its service is `adguardhome.service`, and its control page is at `127.0.0.1:3000`. The firewall lets only root reach the control page, which has no login, so no app can turn filtering off.
 - Time servers' names (`pool.ntp.org`) are looked up over plain DNS to Cloudflare, AdGuard Home's own bootstrap servers: over HTTPS, a clock far off would stop the lookup that sets the clock.
 - `/etc/resolv.conf` is a link to `/usr/lib/hearth/resolv.conf`, remade at every start, and NetworkManager doesn't touch it: the router's DNS is never used directly.
+- Fonts for text in any script: Fedora's default sans font for each language (`default-fonts-other-sans`) and the emoji font (`default-fonts-core-emoji`), next to the Chinese, Japanese and Korean fonts the lead agreed; no serif or monospace fonts beyond Latin, Greek and Cyrillic, so pages asking for those get sans.
 - Firefox's policies go in its `distribution` folder in `/usr`, so they update with the OS. A `/etc/firefox/policies/policies.json` would replace them; Fedora ships none.
 - Firefox's DNS over HTTPS is off and locked, so its lookups go through the DNS filter too.
 - mDNS is Avahi: systemd-resolved, the other choice, isn't in the image (it hides each profile's lookups from the DNS filter).
