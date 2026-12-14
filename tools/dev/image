@@ -160,12 +160,16 @@ wait_home() {  # [BOOT_ID]
     return 1
 }
 
-# Passes when no service failed; prints the SELinux denials logged.
+# Passes when no service failed; prints the SELinux denials logged, each once
+# (the kernel and the audit log both have each).
 no_failed_services() {
-    local failed
+    local failed denials
     ssh_test systemctl is-system-running --wait >/dev/null || true
     failed="$(ssh_test systemctl --failed --no-legend --plain)" || true
-    echo "$what: SELinux denials logged: $(ssh_test 'journalctl -b -o cat | grep -c "avc:  denied"')"
+    denials="$(ssh_test "journalctl -b -o cat --no-pager | grep 'avc:  denied' |
+        sed -E 's/^.*avc:  denied/denied/; s/ (pid|ino)=[0-9]+//g' | sort -u")" || true
+    echo "$what: SELinux denials logged: $(grep -c . <<<"$denials")"
+    [[ -n "$denials" ]] && echo "$denials"
     [[ -z "$failed" ]] && return 0
     echo "$what: these failed:"
     echo "$failed"
@@ -282,6 +286,15 @@ build)
     [[ -n "${HEARTH_UPDATE_URL:-}" ]] && url=(--environment="HEARTH_UPDATE_URL=$HEARTH_UPDATE_URL")
     mkosi_low --image-version "$2" "${refresh[@]}" "${broken[@]}" "${url[@]}" --force build
     echo "$today" >"$out/refreshed"
+    # This machine's SELinux checks each label the build writes against its own
+    # policy, and refuses types an older policy doesn't know: those files are
+    # left unlabeled, and a box with SELinux enforcing won't run them.
+    if [[ -e /sys/fs/selinux/enforce ]] && host="$(rpm -q --qf '%{version}-%{release}' selinux-policy-targeted 2>/dev/null)"; then
+        image="$(version_of "$out/out/hearth_$2.raw" selinux-policy-targeted)"
+        if [[ "$(printf '%s\n%s\n' "$host" "$image" | sort -V | head -n 1)" != "$image" ]]; then
+            echo "tools/dev/image: warning: this machine's SELinux policy ($host) is older than the image's ($image), so some files may be left unlabeled; update selinux-policy-targeted here" >&2
+        fi
+    fi
     mkdir -p "$out/releases"
     rm -f "$out/releases/hearth_$2".*
     cp --sparse=always "$out/out/hearth_$2.efi" "$out/out/hearth_$2".usr.*.raw \
