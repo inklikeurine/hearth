@@ -74,13 +74,17 @@ definitions() {
 }
 
 install() {
-    local version
+    local answer version
     local -a from=()
     paused && return 0
     mapfile -t from < <(definitions)
-    # Fails when the server can't be reached, so a check that didn't happen
-    # isn't noted as one.
-    version="$("$sysupdate" "${from[@]}" check-new | tail -n 1)" || return 1
+    # check-new exits with 1 both when nothing is new and when the server can't
+    # be reached (systemd 262). Only an answer prints JSON: {"available":"1.2.0"}
+    # or {"available":null}. So a check that didn't happen fails, and isn't
+    # noted as one.
+    answer="$("$sysupdate" "${from[@]}" --json=short check-new)" || true
+    [[ "$answer" == '{"available":'* ]] || return 1
+    version="$(sed -n 's/^{"available":"\(.*\)"}$/\1/p' <<<"$answer")"
     mkdir -p "$state"
     date +%s >"$state/last-check"
     if [[ -z "$version" ]]; then

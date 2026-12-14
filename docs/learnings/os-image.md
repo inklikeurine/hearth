@@ -53,7 +53,7 @@ Fedora 45's targeted policy, in VMs of Hearth's image, 2026-12-13.
 - GitHub artifact attestations are signed claims about how a file was built, through Sigstore; they help only if someone verifies them, with `gh attestation verify` [C] ([attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)).
 - Signing wasn't tested: signature checking was off in the VM.
 - `systemd-sysupdate --definitions=DIR` reads its transfer files from DIR instead of `/usr/lib/sysupdate.d`; copies with another `Path=` sent it to another server [T, VM 2026-12-10].
-- `check-new` exits with 1 ("Could not connect to server") when the server can't be reached, and prints nothing when there's nothing new [T].
+- `check-new` exits with 1 both when the server can't be reached ("Could not connect to server") and when there's nothing new, which includes a newer version already installed and waiting for its restart [T, VM 2026-12-13] ([systemd 262's sysupdate.c](https://github.com/systemd/systemd/blob/v262/src/sysupdate/sysupdate.c)). With `--json=short` it prints `{"available":"VERSION"}` or `{"available":null}` once the server has answered, and nothing when it can't be reached [T].
 - In a template unit, `%I` undoes systemd's escaping, turning each `-` back into `/`: `hearth-settings@updates-pause-week.service` passed `updates/pause/week`. `%i` passes the name as written [T].
 
 ### The installer

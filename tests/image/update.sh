@@ -26,7 +26,8 @@ check() {  # description, command...
 }
 
 # A fresh box on VERSION, whose update server offers NEW (empty: nothing;
-# "unreachable": the server can't be reached).
+# "unreachable": the server can't be reached). As systemd 262's, check-new
+# exits with 1 when there's nothing new too; only an answer prints its JSON.
 box() {
     rm -rf "$work/root"
     mkdir -p "$work/root/usr/lib" "$work/root/boot/EFI/Linux" "$work/root/sys/firmware/efi/efivars"
@@ -35,8 +36,13 @@ box() {
 #!/bin/sh
 echo "\$*" >>"$work/root/sysupdate.log"
 case "\$1" in --definitions=*) shift ;; esac
+case "\$1" in --json=*) shift ;; esac
 [ "$2" = unreachable ] && { echo "Transfer failed: Could not connect to server" >&2; exit 1; }
-[ "\$1" = check-new ] && [ -n "$2" ] && echo "$2"
+if [ "\$1" = check-new ]; then
+    [ -n "$2" ] && { echo '{"available":"$2"}'; exit 0; }
+    echo '{"available":null}'
+    exit 1
+fi
 exit 0
 END
     chmod +x "$work/sysupdate"
@@ -57,9 +63,10 @@ check "a new version is installed" installed 0.2.0
 check "  and the shell is told" has run/hearth/update-ready 0.2.0
 
 box 0.1.0 ""
-helper install
-check "nothing new: nothing installed" test "$(grep -c '^update' "$work/root/sysupdate.log")" = 0
-check "  and nothing to tell" missing run/hearth/update-ready
+check "nothing new: the check succeeds" helper install
+check "  is noted" test -s "$work/root/var/lib/hearth/last-check"
+check "  installs nothing" test "$(grep -c '^update' "$work/root/sysupdate.log")" = 0
+check "  and has nothing to tell" missing run/hearth/update-ready
 
 box 0.2.0 0.3.0
 mkdir -p "$work/root/var/lib/hearth"
@@ -97,14 +104,14 @@ for file in "$repo"/src/image/mkosi.extra/usr/lib/sysupdate.d/*.transfer; do
 done
 echo "http://10.1.2.3:8765/" >"$work/root/var/lib/hearth/update-server"
 helper install
-check "another server: sysupdate gets its own transfer files" grep -q -- "--definitions=$work/root/run/hearth/sysupdate.d check-new" "$work/root/sysupdate.log"
+check "another server: sysupdate gets its own transfer files" grep -q -- "--definitions=$work/root/run/hearth/sysupdate.d --json=short check-new" "$work/root/sysupdate.log"
 check "  pointing there" test "$(grep -h '^Path=http' "$work/root/run/hearth/sysupdate.d"/*.transfer | sort -u)" = "Path=http://10.1.2.3:8765/"
 check "  and nothing else changed" diff <(grep -hv '^Path=http' "$work/root/usr/lib/sysupdate.d"/*.transfer) \
     <(grep -hv '^Path=http' "$work/root/run/hearth/sysupdate.d"/*.transfer)
 rm "$work/root/var/lib/hearth/update-server"
 : >"$work/root/sysupdate.log"
 helper install
-check "Hearth's own server again: no transfer files of its own" grep -qx "check-new" "$work/root/sysupdate.log"
+check "Hearth's own server again: no transfer files of its own" grep -qx -- "--json=short check-new" "$work/root/sysupdate.log"
 
 echo "== after-boot"
 box 0.2.0 ""
