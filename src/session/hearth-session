@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Starts a profile's session: labwc, and inside it the on-screen keyboard and the
-# shell. greetd runs it once someone is logged in. It ends when the shell does.
+# shell. greetd runs it once someone is logged in. It ends when the shell does;
+# on a box, the box then restarts.
 #   hearth-session         a real session
 #   hearth-session --dev   a test session: leaves systemd and the settings of the
 #                          desktop it runs on alone
@@ -59,7 +60,18 @@ start_session() {
     [[ -e /var/lib/hearth/more-logs ]] && more=(--debug)
     mapfile -t log < <(journal labwc)
     # labwc splits -S itself; printf keeps a path with spaces in one piece.
-    exec "${log[@]}" labwc "${more[@]}" -C "$config" -S "$(printf '%q' "$here/hearth-session") --inside"
+    local inside
+    inside="$(printf '%q' "$here/hearth-session") --inside"
+    ((dev)) && exec labwc "${more[@]}" -C "$config" -S "$inside"
+    "${log[@]}" labwc "${more[@]}" -C "$config" -S "$inside"
+    local status=$?
+    # The session ended: labwc couldn't start or stopped, or not even the
+    # shell's failure screen could show. A restart counts this start as one
+    # that didn't reach the home screen; after three in a row the recovery menu
+    # opens (/usr/lib/hearth/recovery). Not when the box is stopping anyway.
+    [[ "$(systemctl is-system-running)" == stopping ]] && exit "$status"
+    echo "hearth-session: the session ended with $status; restarting the box" >&2
+    systemctl reboot
 }
 
 # Runs a program again when it crashes, but not forever. The count starts over

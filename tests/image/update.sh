@@ -96,6 +96,21 @@ check "each check is noted for the page" test -s "$work/root/var/lib/hearth/last
 box 0.1.0 unreachable
 check "an unreachable server: the check fails" fails helper install
 check "  and isn't noted as a check" missing var/lib/hearth/last-check
+check "  when checks started failing is noted" test -s "$work/root/var/lib/hearth/failing-since"
+echo 1000 >"$work/root/var/lib/hearth/failing-since"
+helper install || true
+check "  and kept by later failures" has var/lib/hearth/failing-since 1000
+box 0.1.0 0.2.0
+mkdir -p "$work/root/var/lib/hearth"
+echo 1000 >"$work/root/var/lib/hearth/failing-since"
+helper install
+check "a check that works: checks aren't failing" missing var/lib/hearth/failing-since
+box 0.1.0 unreachable
+mkdir -p "$work/root/var/lib/hearth"
+echo 1000 >"$work/root/var/lib/hearth/failing-since"
+echo off >"$work/root/var/lib/hearth/update-pause"
+helper install
+check "updates off: nor are they" missing var/lib/hearth/failing-since
 box 0.1.0 0.2.0
 mkdir -p "$work/root/var/lib/hearth"
 mkdir -p "$work/root/usr/lib/sysupdate.d"

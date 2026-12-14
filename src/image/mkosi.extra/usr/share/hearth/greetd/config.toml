@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Until the login screen (milestone 3): the one built-in user's session starts
-# at boot. If it ends, a text login takes its place.
+# at boot. If it ends, hearth-session restarts the box; the text login is for a
+# session that couldn't even do that.
 
 [terminal]
 vt = 1

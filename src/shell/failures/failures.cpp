@@ -53,6 +53,11 @@ constexpr std::array failures {
         kli18n("Version %1 couldn't start, so the box went back to the version before it."),
         kli18n("Everything, as it was before the update."),
         kli18n("Nothing to do. Hearth skips that version and waits for a fixed one.") },
+    Failure { "HEARTH-UPDATE-002",
+        kli18n("Hearth hasn't been able to check for updates for a week."),
+        kli18n("Everything. The box keeps trying every six hours."),
+        kli18n("Check the box's internet connection. If you chose another update server in "
+               "Settings, Updates, check its address.") },
     // Last: what an unknown code shows, so a failure is never a blank screen.
     Failure { "HEARTH-SHELL-000", kli18n("Something went wrong."),
         kli18n("Hearth is still running."),

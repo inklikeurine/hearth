@@ -256,6 +256,10 @@ Window {
         inputIdle: quietWatch.idle
 
         onRestartNow: boxPower.restart()
+        onChecksFailingLong: {
+            const text = Failures.describe("HEARTH-UPDATE-002");
+            notificationService.post(text.what, text.next + " " + text.code);
+        }
         onWaitingLong: notificationService.post(KI18n.i18n("An update is ready"), KI18n.i18n("The box restarts to finish it when nobody's watching. To finish it now, restart it from the power menu."))
     }
 

@@ -7,7 +7,10 @@
 #                       restarts at a quiet moment (hearth-update.timer). Not
 #                       while updates are paused or off, and from the update
 #                       server the Updates page set, if any
-#                       (/usr/lib/hearth/settings)
+#                       (/usr/lib/hearth/settings). A check that fails notes
+#                       when they started failing, for the shell
+#                       (/var/lib/hearth/failing-since); one that works, or
+#                       updates paused or off, clears it
 #   update after-boot   note a version that failed its three tries and was
 #                       rolled back, so it's never installed again and the shell
 #                       can say so (hearth-after-boot.service)
@@ -76,17 +79,24 @@ definitions() {
 install() {
     local answer version
     local -a from=()
-    paused && return 0
+    if paused; then
+        rm -f "$state/failing-since"
+        return 0
+    fi
     mapfile -t from < <(definitions)
     # check-new exits with 1 both when nothing is new and when the server can't
     # be reached (systemd 262). Only an answer prints JSON: {"available":"1.2.0"}
     # or {"available":null}. So a check that didn't happen fails, and isn't
     # noted as one.
     answer="$("$sysupdate" "${from[@]}" --json=short check-new)" || true
-    [[ "$answer" == '{"available":'* ]] || return 1
-    version="$(sed -n 's/^{"available":"\(.*\)"}$/\1/p' <<<"$answer")"
     mkdir -p "$state"
+    if [[ "$answer" != '{"available":'* ]]; then
+        [[ -f "$state/failing-since" ]] || date +%s >"$state/failing-since"
+        return 1
+    fi
+    version="$(sed -n 's/^{"available":"\(.*\)"}$/\1/p' <<<"$answer")"
     date +%s >"$state/last-check"
+    rm -f "$state/failing-since"
     if [[ -z "$version" ]]; then
         echo "hearth-update: nothing new"
         return 0
@@ -156,7 +166,7 @@ after-boot) after_boot ;;
 wait-home) wait_home ;;
 tidy-install) tidy_install ;;
 *)
-    sed -n '4,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

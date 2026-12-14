@@ -11,8 +11,8 @@
 // installs a new version into the other slot and says so in
 // /run/hearth/update-ready; the shell restarts the box for it at a quiet moment,
 // never during viewing. It also tells the updater the home screen showed, so the
-// boot counts as good, and says when a version failed to boot and the box went
-// back to the one before.
+// boot counts as good, says when a version failed to boot and the box went
+// back to the one before, and when no check for updates has worked for a week.
 class Updates : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -47,6 +47,9 @@ public:
     // Restarts now if it's quiet; says so once an update has waited three hours.
     // Done when an update is ready, when it goes quiet, and every 30 minutes.
     void checkAt(const QDateTime &now);
+    // Says once when the updater's checks have failed for a week
+    // (/var/lib/hearth/failing-since). Done at start and every six hours.
+    void checkFailingAt(const QDateTime &now);
 
 Q_SIGNALS:
     void readyChanged();
@@ -54,12 +57,14 @@ Q_SIGNALS:
     void inputIdleChanged();
     void restartNow();
     void waitingLong();
+    void checksFailingLong();
 
 private:
     void read();
 
     QString m_root;
     QString m_seenFile;
+    QString m_failingToldFile;
     QString m_ready;
     QString m_rolledBack;
     QDateTime m_readySince;
@@ -67,4 +72,5 @@ private:
     bool m_toldWaiting = false;
     QFileSystemWatcher m_watcher;
     QTimer m_check;
+    QTimer m_failingCheck;
 };

@@ -134,6 +134,38 @@ private Q_SLOTS:
         QCOMPARE(Updates(root(), state()).rolledBack(), u"0.4.0"_s);
     }
 
+    void checksFailingForAWeekSaidOnce()
+    {
+        const QDateTime now = QDateTime::currentDateTime();
+        const auto since = [&](std::chrono::hours ago) {
+            return QByteArray::number(now.addDuration(-ago).toSecsSinceEpoch()) + '\n';
+        };
+        {
+            Updates updates(root(), state());
+            QSignalSpy failing(&updates, &Updates::checksFailingLong);
+            updates.checkFailingAt(now);
+            QCOMPARE(failing.count(), 0);
+            write(u"var/lib/hearth/failing-since"_s, since(6 * 24h));
+            updates.checkFailingAt(now);
+            QCOMPARE(failing.count(), 0);
+            write(u"var/lib/hearth/failing-since"_s, since(7 * 24h));
+            updates.checkFailingAt(now);
+            QCOMPARE(failing.count(), 1);
+            updates.checkFailingAt(now.addDuration(6h));
+            QCOMPARE(failing.count(), 1);
+        }
+        {
+            Updates updates(root(), state());
+            QSignalSpy failing(&updates, &Updates::checksFailingLong);
+            updates.checkFailingAt(now);
+            QCOMPARE(failing.count(), 0);
+            // Checks worked for a while, then failed for a week again.
+            write(u"var/lib/hearth/failing-since"_s, since(8 * 24h));
+            updates.checkFailingAt(now);
+            QCOMPARE(failing.count(), 1);
+        }
+    }
+
     void reportsTheHomeScreen()
     {
         Updates(root(), state()).reportHome();

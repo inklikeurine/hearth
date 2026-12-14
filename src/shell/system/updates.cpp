@@ -17,6 +17,8 @@ namespace {
 
 constexpr auto checkEvery = 30min;
 constexpr auto tellAfter = 3h;
+constexpr auto failingCheckEvery = 6h;
+constexpr auto failingTellAfter = std::chrono::days(7);
 
 QString firstLine(const QString &path)
 {
@@ -40,6 +42,7 @@ Updates::Updates(const QString &root, const QString &state, QObject *parent)
     : QObject(parent)
     , m_root(QDir(root).absolutePath())
     , m_seenFile(state + u"/rollback-seen"_s)
+    , m_failingToldFile(state + u"/failing-told"_s)
 {
     // Missing outside Hearth's own image: then nothing ever happens.
     m_watcher.addPath(m_root + u"/run/hearth"_s);
@@ -53,6 +56,12 @@ Updates::Updates(const QString &root, const QString &state, QObject *parent)
             checkAt(QDateTime::currentDateTime());
         }
     });
+    m_failingCheck.setInterval(failingCheckEvery);
+    connect(&m_failingCheck, &QTimer::timeout, this,
+        [this] { checkFailingAt(QDateTime::currentDateTime()); });
+    m_failingCheck.start();
+    // Once QML has connected.
+    QTimer::singleShot(0, this, [this] { checkFailingAt(QDateTime::currentDateTime()); });
     read();
 }
 
@@ -102,6 +111,23 @@ void Updates::markRollbackSeen()
     }
     m_rolledBack.clear();
     Q_EMIT rolledBackChanged();
+}
+
+void Updates::checkFailingAt(const QDateTime &now)
+{
+    // Seconds since 1970, from the updater.
+    const QString since = firstLine(m_root + u"/var/lib/hearth/failing-since"_s);
+    bool number = false;
+    const qint64 seconds = since.toLongLong(&number);
+    if (!number || since == firstLine(m_failingToldFile)
+        || QDateTime::fromSecsSinceEpoch(seconds).addDuration(failingTellAfter) > now) {
+        return;
+    }
+    QDir().mkpath(QFileInfo(m_failingToldFile).path());
+    if (QFile file(m_failingToldFile); file.open(QIODevice::WriteOnly)) {
+        file.write(since.toUtf8() + '\n');
+    }
+    Q_EMIT checksFailingLong();
 }
 
 bool Updates::audioPlaying() const
