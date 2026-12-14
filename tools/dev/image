@@ -7,10 +7,10 @@
 # sources, so it goes in ~/.cache/hearth/image-work.
 #   tools/dev/image build VERSION [--broken]
 #                       build the image; VERSION as in 0.1.0. Its update files
-#                       are kept in build/image/releases. The first build of
-#                       each day reads Fedora's package lists again. --broken:
-#                       a version that never reaches the home screen, to test
-#                       rollback
+#                       are kept in build/image/releases, and the build before
+#                       it in build/image/before. The first build of each day
+#                       reads Fedora's package lists again. --broken: a version
+#                       that never reaches the home screen, to test rollback
 #   tools/dev/image vm  start the last build in a virtual machine
 #   tools/dev/image boot-test
 #                       start the last build in a virtual machine with no
@@ -18,6 +18,13 @@
 #                       passes once the home screen shows and no service
 #                       failed, fails after 6 minutes otherwise. CI runs it
 #                       on every build
+#   tools/dev/image update-test
+#                       start the build before the last in a virtual machine
+#                       like boot-test, update it to the last build, restart;
+#                       passes once the last build shows the home screen, is
+#                       marked good, finds nothing newer and no service failed.
+#                       Needs two builds, the last with the newer version. Run
+#                       by hand; CI doesn't run it
 #   tools/dev/image serve
 #                       offer the kept versions as updates to test VMs, at
 #                       http://10.0.2.2:8008/ as the VM sees this machine (a
@@ -51,26 +58,58 @@ firmware() {
     exit 1
 }
 
-boot_test() {
-    # The whole disk, named as its manifest is: not the split partition files
-    # beside it, such as hearth_VERSION.esp.raw.
-    local manifest raw
-    manifest="$(find "$out/out" -maxdepth 1 -name 'hearth_*.manifest' -print -quit 2>/dev/null)"
-    raw="${manifest%.manifest}.raw"
-    [[ -n "$manifest" && -f "$raw" ]] || { echo "tools/dev/image: no build to test; run build first" >&2; exit 1; }
+# The whole disk of the build in FOLDER, named as its manifest is: not the
+# split partition files beside it, such as hearth_VERSION.esp.raw.
+disk_of() {  # FOLDER
+    local manifest
+    manifest="$(find "$1" -maxdepth 1 -name 'hearth_*.manifest' -print -quit 2>/dev/null)"
+    [[ -n "$manifest" && -f "${manifest%.manifest}.raw" ]] || return 1
+    echo "${manifest%.manifest}.raw"
+}
+
+# The version of the build whose disk is RAW, or of one of its packages.
+version_of() {  # RAW [PACKAGE]
+    python3 -I -c '
+import json, sys
+manifest = json.load(open(sys.argv[1]))
+if len(sys.argv) < 3:
+    print(manifest["config"]["version"])
+else:
+    print(next(p["version"] for p in manifest["packages"] if p["name"] == sys.argv[2]))' \
+        "${1%.raw}.manifest" "${@:2}"
+}
+
+test=""
+server=""
+port=2222
+cleanup() {
+    [[ -n "$server" ]] && kill "$server" 2>/dev/null
+    [[ -n "$test" && -f "$test/qemu.pid" ]] && kill "$(cat "$test/qemu.pid")" 2>/dev/null
+    [[ -n "$test" ]] && rm -rf "$test"
+    return 0
+}
+
+ssh_test() {
+    ssh -q -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none -i "$test/key" \
+        -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
+        -p "$port" root@127.0.0.1 "$@"
+}
+
+# Starts the disk RAW in a virtual machine with no screen, as an installed box.
+start_vm() {  # RAW
     local code vars
     code="$(firmware /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/edk2/ovmf/OVMF_CODE.fd)"
     vars="$(firmware /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/edk2/ovmf/OVMF_VARS.fd)"
     local accel=kvm
-    [[ -w /dev/kvm ]] || { accel=tcg; echo "boot-test: no KVM, so this is slow"; }
+    [[ -w /dev/kvm ]] || { accel=tcg; echo "$what: no KVM, so this is slow"; }
 
     # A copy, so the build stays as built, with room for what the first
-    # start adds; a key made for this run only.
-    local test
-    test="$(mktemp -d)"
-    # shellcheck disable=SC2064 # $test is fixed now.
-    trap "[[ -f '$test/qemu.pid' ]] && kill \"\$(cat '$test/qemu.pid')\" 2>/dev/null; rm -rf '$test'" EXIT
-    cp --sparse=always "$raw" "$test/disk.raw"
+    # start and an update add: on disk, as /tmp may be in memory. A key made
+    # for this run only.
+    mkdir -p "$out"
+    test="$(mktemp -d "$out/vm.XXXXXX")"
+    trap cleanup EXIT
+    cp --sparse=always "$1" "$test/disk.raw"
     truncate -s 20G "$test/disk.raw"
     cp "$vars" "$test/vars.fd"
     # The built disk is also the USB stick, which starts the installer: start
@@ -83,15 +122,9 @@ esp = next(p for p in table["partitions"] if p["type"] == "C12A7328-F81F-11D2-BA
 print(esp["start"] * table.get("sectorsize", 512))')"
     printf 'default hearth_*\n' >"$test/loader.conf"
     mcopy -o -i "$test/disk.raw@@$esp" "$test/loader.conf" ::/loader/loader.conf
-    ssh-keygen -q -t ed25519 -N '' -C hearth-boot-test -f "$test/key"
-    local port=2222
-    ssh_test() {
-        ssh -q -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none -i "$test/key" \
-            -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o ConnectTimeout=5 \
-            -p "$port" root@127.0.0.1 "$@"
-    }
+    ssh-keygen -q -t ed25519 -N '' -C "hearth-$what" -f "$test/key"
 
-    echo "boot-test: starting $(basename "$raw")"
+    echo "$what: starting $(basename "$1")"
     qemu-system-x86_64 -machine "q35,accel=$accel" -cpu max -smp 2 -m 4096 \
         -drive "if=pflash,format=raw,readonly=on,file=$code" \
         -drive "if=pflash,format=raw,file=$test/vars.fd" \
@@ -101,38 +134,120 @@ print(esp["start"] * table.get("sectorsize", 512))')"
         -netdev "user,id=net,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=net \
         -device virtio-vga -display none -serial "file:$test/serial.log" \
         -daemonize -pidfile "$test/qemu.pid"
+}
 
-    # The shell leaves this file when the home screen shows; the good-boot
-    # check waits for it too, but runs only when a new version is on trial.
-    local shown=0 deadline=$((SECONDS + 360))
-    while ((SECONDS < deadline)); do
-        ssh_test test -e /run/hearth/home-shown 2>/dev/null && { shown=1; break; }
-        sleep 5
-    done
-
-    local failed=""
-    if ((shown)); then
-        echo "boot-test: the home screen showed within $SECONDS seconds"
-        ssh_test systemctl is-system-running --wait >/dev/null || true
-        failed="$(ssh_test systemctl --failed --no-legend --plain)" || true
-        echo "boot-test: SELinux denials logged: $(ssh_test 'journalctl -b -o cat | grep -c "avc:  denied"')"
-        if [[ -z "$failed" ]]; then
-            echo "boot-test: PASS, the home screen showed and no service failed"
+# Waits up to 6 minutes for the home screen, in a boot other than BOOT_ID if
+# given. The shell leaves /run/hearth/home-shown when the home screen shows;
+# the good-boot check waits for it too, but runs only when a new version is
+# on trial.
+wait_home() {  # [BOOT_ID]
+    local since=$SECONDS
+    while ((SECONDS < since + 360)); do
+        if ssh_test "[ \"\$(cat /proc/sys/kernel/random/boot_id)\" != '${1:-}' ] && test -e /run/hearth/home-shown" 2>/dev/null; then
+            echo "$what: the home screen showed within $((SECONDS - since)) seconds"
             return 0
         fi
-        echo "boot-test: these failed:"
-        echo "$failed"
-    else
-        echo "boot-test: no home screen after $SECONDS seconds"
-    fi
-    echo "boot-test: FAIL"
+        sleep 5
+    done
+    echo "$what: no home screen after $((SECONDS - since)) seconds"
+    return 1
+}
+
+# Passes when no service failed; prints the SELinux denials logged.
+no_failed_services() {
+    local failed
+    ssh_test systemctl is-system-running --wait >/dev/null || true
+    failed="$(ssh_test systemctl --failed --no-legend --plain)" || true
+    echo "$what: SELinux denials logged: $(ssh_test 'journalctl -b -o cat | grep -c "avc:  denied"')"
+    [[ -z "$failed" ]] && return 0
+    echo "$what: these failed:"
+    echo "$failed"
+    return 1
+}
+
+fail() {
+    echo "$what: FAIL"
     if ssh_test true; then
         ssh_test journalctl -b -o short-monotonic --no-pager -u greetd | tail -n 40
     else
-        echo "boot-test: no SSH; the end of the serial console:"
+        echo "$what: no SSH; the end of the serial console:"
         tail -n 60 "$test/serial.log"
     fi
-    return 1
+    exit 1
+}
+
+boot_test() {
+    what="boot-test"
+    local raw
+    raw="$(disk_of "$out/out")" || { echo "tools/dev/image: no build to test; run build first" >&2; exit 1; }
+    start_vm "$raw"
+    wait_home || fail
+    no_failed_services || fail
+    echo "boot-test: PASS, the home screen showed and no service failed"
+}
+
+update_test() {
+    what="update-test"
+    local old new from to
+    if ! old="$(disk_of "$out/before")" || ! new="$(disk_of "$out/out")"; then
+        echo "tools/dev/image: update-test needs two builds; run build twice" >&2
+        exit 1
+    fi
+    from="$(version_of "$old")"
+    to="$(version_of "$new")"
+    [[ "$(printf '%s\n%s\n' "$from" "$to" | sort -V | tail -n 1)" == "$to" && "$from" != "$to" ]] ||
+        { echo "tools/dev/image: the last build, $to, must be newer than the one before, $from" >&2; exit 1; }
+    echo "update-test: from $from (systemd $(version_of "$old" systemd)) to $to (systemd $(version_of "$new" systemd))"
+
+    start_vm "$old"
+    wait_home || fail
+
+    # The update server, as tools/dev/image serve; the VM reaches it at 10.0.2.2.
+    (cd "$out/releases" && sha256sum hearth_* >SHA256SUMS)
+    python3 -m http.server 8008 --bind 127.0.0.1 --directory "$out/releases" >"$test/server.log" 2>&1 &
+    server=$!
+    local i
+    for ((i = 0; ; i++)); do
+        (: </dev/tcp/127.0.0.1/8008) 2>/dev/null && break
+        if ((i == 10)) || ! kill -0 "$server" 2>/dev/null; then
+            cat "$test/server.log"
+            echo "update-test: the update server didn't start"
+            exit 1
+        fi
+        sleep 1
+    done
+    ssh_test /usr/lib/hearth/settings update-server http://10.0.2.2:8008/
+
+    local since=$SECONDS
+    ssh_test /usr/lib/hearth/update install || fail
+    [[ "$(ssh_test cat /run/hearth/update-ready)" == "$to" ]] ||
+        { echo "update-test: $to wasn't installed"; fail; }
+    echo "update-test: $to installed in $((SECONDS - since)) seconds; restarting"
+
+    local boot
+    boot="$(ssh_test cat /proc/sys/kernel/random/boot_id)"
+    ssh_test systemctl reboot || true
+    wait_home "$boot" || fail
+    local running
+    running="$(ssh_test sed -n 's/^IMAGE_VERSION=//p' /usr/lib/os-release | tr -d "\"'")"
+    [[ "$running" == "$to" ]] || { echo "update-test: running $running, not $to"; fail; }
+
+    # systemd-bless-boot marks a good start by taking the tries out of the boot
+    # file's name: hearth_VERSION+2-1.efi becomes hearth_VERSION.efi.
+    local good=0
+    for ((i = 0; i < 24; i++)); do
+        ssh_test "test -e \"\$(bootctl --print-boot-path)/EFI/Linux/hearth_$to.efi\"" && { good=1; break; }
+        sleep 5
+    done
+    ((good)) || { echo "update-test: $to wasn't marked good"; ssh_test "ls \"\$(bootctl --print-boot-path)/EFI/Linux\""; fail; }
+    echo "update-test: $to was marked good"
+
+    local answer
+    answer="$(ssh_test /usr/lib/hearth/update install)" || { echo "$answer"; echo "update-test: the next check failed"; fail; }
+    [[ "$answer" == *"nothing new"* ]] || { echo "$answer"; echo "update-test: the next check found something"; fail; }
+    echo "update-test: the next check found nothing new"
+    no_failed_services || fail
+    echo "update-test: PASS, $from updated to $to, which showed the home screen and was marked good"
 }
 
 case "${1:-}" in
@@ -148,7 +263,13 @@ build)
     today="$(date -u +%F)"
     refresh=()
     [[ "$(cat "$out/refreshed" 2>/dev/null)" == "$today" ]] || refresh=(--cache-only=never --force)
-    # mkosi leaves older builds' split files, whose names differ.
+    # The last build is kept whole, as update-test's starting point. mkosi
+    # leaves older builds' split files, whose names differ.
+    rm -rf "$out/before"
+    if last="$(disk_of "$out/out")"; then
+        mkdir -p "$out/before"
+        mv "$last" "${last%.raw}.manifest" "$out/before/"
+    fi
     rm -rf "$out/out"
     mkosi_low --image-version "$2" "${refresh[@]}" "${broken[@]}" --force build
     echo "$today" >"$out/refreshed"
@@ -168,8 +289,11 @@ vm)
 boot-test)
     boot_test
     ;;
+update-test)
+    update_test
+    ;;
 *)
-    sed -n '4,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac
