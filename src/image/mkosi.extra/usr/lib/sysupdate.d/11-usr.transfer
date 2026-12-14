@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The /usr slot an update installs into: the one not running.
-# @UPDATE_URL@ is set by mkosi.finalize. Signature checks stay off until signing
-# starts after alpha (Release files decision). Releases have it as .xz, which
-# the updater unpacks; test VMs' update servers, as it is.
+# @UPDATE_URL@ is set by mkosi.postinst.chroot. Signature checks stay off
+# until signing starts after alpha (Release files decision). Releases have it
+# as .xz, which the updater unpacks; test VMs' update servers, as it is.
 
 [Transfer]
 ProtectVersion=%A

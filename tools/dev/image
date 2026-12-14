@@ -163,13 +163,17 @@ wait_home() {  # [BOOT_ID]
 # Passes when no service failed; prints the SELinux denials logged, each once
 # (the kernel and the audit log both have each).
 no_failed_services() {
-    local failed denials
+    local failed denials unlabeled
     ssh_test systemctl is-system-running --wait >/dev/null || true
     failed="$(ssh_test systemctl --failed --no-legend --plain)" || true
     denials="$(ssh_test "journalctl -b -o cat --no-pager | grep 'avc:  denied' |
         sed -E 's/^.*avc:  denied/denied/; s/ (pid|ino)=[0-9]+//g' | sort -u")" || true
     echo "$what: SELinux denials logged: $(grep -c . <<<"$denials")"
     [[ -n "$denials" ]] && echo "$denials"
+    # Files the build left without a label: denied once SELinux enforces.
+    unlabeled="$(ssh_test "find /usr -xdev -context '*:unlabeled_t:*'")" || true
+    echo "$what: files in /usr with no SELinux label: $(grep -c . <<<"$unlabeled")"
+    [[ -n "$unlabeled" ]] && head -n 20 <<<"$unlabeled"
     [[ -z "$failed" ]] && return 0
     echo "$what: these failed:"
     echo "$failed"

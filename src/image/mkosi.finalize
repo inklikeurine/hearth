@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Keeps a copy of /etc in /usr: on first boot the data partition is made and
-# /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf). Fills in
-# where updates come from, names the system Hearth, and leaves the boot stub for
-# the install boot file (mkosi.postoutput).
+# /etc copied from here (mkosi.extra/usr/lib/repart.d/30-root.conf), and leaves
+# the boot stub for the install boot file (mkosi.postoutput). mkosi labels the
+# files for SELinux before this runs: a file written anew here has no label
+# when the build machine has no SELinux, as on CI, so changes to files go in
+# mkosi.postinst.chroot. mv and cp -a keep labels.
 
 set -euo pipefail
 
@@ -16,15 +18,6 @@ ln -s ../usr/lib/hearth/selinux "$BUILDROOT/etc/selinux"
 
 mkdir -p "$BUILDROOT/usr/share/factory"
 cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
-
-# Where updates come from: a test VM's host unless tools/dev/image build is
-# given HEARTH_UPDATE_URL, as a release is.
-sed -i "s|@UPDATE_URL@|$HEARTH_UPDATE_URL|" "$BUILDROOT"/usr/lib/sysupdate.d/*.transfer
-
-# The boot menu and the installer show this name.
-sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Hearth"/' "$BUILDROOT/usr/lib/os-release"
-# The box's name on the network (hearth.local) until someone names it.
-echo 'DEFAULT_HOSTNAME=hearth' >>"$BUILDROOT/usr/lib/os-release"
 
 # The install boot file is built from the same stub as the others.
 cp "$BUILDROOT/usr/lib/systemd/boot/efi/linux$EFI_ARCHITECTURE.efi.stub" "$OUTPUTDIR/stub.efi"
