@@ -101,6 +101,7 @@ Both use 6 of the 12 cores at low priority, so the desktop stays usable, and bui
 
 The lead's calls (2026-11-25) for development builds of the OS image:
 - Incremental builds (`Incremental=yes`): mkosi keeps the tree after the packages are installed, and later builds reuse it while the package list stays the same. Its cache check isn't perfect, so a changed package list gets `-ff`, which builds the cache again ([mkosi manual](https://github.com/systemd/mkosi/blob/main/mkosi/resources/man/mkosi.1.md)).
+- Agreed (the lead, 2026-12-13): the first build of each day (by UTC) reads Fedora's package lists again and builds mkosi's cached tree again (`--cache-only=never` and a second `--force`; reading the lists alone keeps the cached tree), so Fedora's updates reach development images. Packages already downloaded aren't downloaded again. `build/image/refreshed` holds the day of the last refresh.
 - Development VMs start with `mkosi vm`, which shares `build/` into the VM (`RuntimeTrees=`), so shell changes run without rebuilding the image.
 - Image builds and VMs stay at 4 cores and the lowest CPU and disk priority, so the desktop stays usable.
 
