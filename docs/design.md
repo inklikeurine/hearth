@@ -475,7 +475,7 @@ Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its
 
 - AdGuard Home (one program, about 60–80 MB of RAM, safe search and restricted mode built in); its own web page off or bound to the box.
 - Per-profile clients through the firewall (nftables), by Unix user, Flatpak apps included ([profiles and sessions](learnings/profiles-and-sessions.md)).
-- It runs as its own system user with only the port-53 right and `--no-check-update`, next to systemd-resolved, without which its own lookups skip a profile's rules ([OS image](learnings/os-image.md)).
+- It runs as its own system user with only the port-53 right and `--no-check-update` ([OS image](learnings/os-image.md)). Claude's pick, as built ([status](status.md#claudes-picks-still-standing)): no systemd-resolved; the box asks AdGuard Home directly through `/etc/resolv.conf`, as resolved would make every lookup its own and hide which profile asked.
 - Agreed (the lead, 2026-12-13): AdGuard Home keeps no query log and no statistics, on disk or in memory.
 
 ### Screen-time keeper
