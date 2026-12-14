@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Gives a new data partition (/etc, /var, /home) its SELinux labels, before
+# anything else uses it. systemd-repart makes the partition on first boot and
+# again after a factory reset, and labels nothing it makes. The mark is on the
+# partition itself, so a new partition is labelled again. -x stays on that
+# partition: /usr and the boot partitions are labelled already. Until it's done,
+# programs that SELinux confines can't even load their libraries from the
+# partition: journald, the first, fails at once and is then given up on. No
+# After=local-fs.target, for the same reason as hearth-installer-etc.service.
+[Unit]
+Description=Give a new data partition its SELinux labels
+DefaultDependencies=no
+ConditionSecurity=selinux
+ConditionPathExists=!/var/lib/hearth/labelled
+After=systemd-remount-fs.service hearth-installer-etc.service
+Before=sysinit.target systemd-journald.service tmp.mount systemd-network-generator.service systemd-sysctl.service systemd-sysusers.service systemd-tmpfiles-setup-dev-early.service systemd-tmpfiles-setup-dev.service systemd-tmpfiles-setup.service systemd-journal-flush.service systemd-random-seed.service systemd-machine-id-commit.service systemd-update-utmp.service
+
+[Service]
+Type=oneshot
+# The mark's folder first, so it's labelled with the rest.
+ExecStart=/usr/bin/mkdir -p /var/lib/hearth
+ExecStart=/usr/sbin/restorecon -R -F -x /
+ExecStart=/usr/bin/touch /var/lib/hearth/labelled
+
+[Install]
+WantedBy=sysinit.target

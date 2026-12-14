@@ -3,6 +3,8 @@
 enable NetworkManager.service
 # Before any network: /usr/lib/hearth/firewall.nft.
 enable hearth-firewall.service
+# SELinux labels for a new data partition.
+enable hearth-relabel.service
 # The DNS filter.
 enable adguardhome.service
 # hearth.local, on the home network only.

@@ -381,7 +381,8 @@ Does: systemd-boot with boot counting, sysupdate's transfer files, the good-boot
 - Pin the systemd version per release and test the update path in CI. systemd 262 marks sysupdate experimental again and removes its D-Bus interface in 263 ([OS image](learnings/os-image.md)).
 - Update timers catch up after a wake.
 - The boot file is `Mode=0644`, or rollback never happens ([OS image](learnings/os-image.md)).
-- Hearth's own settings live in `/usr`, which each version replaces; `/etc` is copied from the image once, on first boot, and belongs to the box (Claude's pick, taken by the lead 2026-11-24).
+- Hearth's own settings live in `/usr`, which each version replaces; `/etc` is copied from the image once, on first boot, and belongs to the box (Claude's pick, taken by the lead 2026-11-24). What that leaves out of updates: [#28](https://github.com/inklikeurine/hearth/issues/28), for later.
+- Agreed (the lead, 2026-12-13): `/etc/selinux` is a link to the image's copy, so each update brings its own SELinux policy and a rollback the one before.
 
 ### Installer
 

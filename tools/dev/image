@@ -18,7 +18,8 @@
 #                       on every build
 #   tools/dev/image serve
 #                       offer the kept versions as updates to test VMs, at
-#                       http://10.0.2.2:8765/ as the VM sees this machine
+#                       http://10.0.2.2:8008/ as the VM sees this machine (a
+#                       port SELinux lets the updater reach)
 
 set -euo pipefail
 
@@ -148,7 +149,7 @@ build)
 serve)
     cd "$out/releases"
     sha256sum hearth_* >SHA256SUMS
-    exec python3 -m http.server 8765 --bind 127.0.0.1
+    exec python3 -m http.server 8008 --bind 127.0.0.1
     ;;
 vm)
     mkosi_low vm
@@ -157,7 +158,7 @@ boot-test)
     boot_test
     ;;
 *)
-    sed -n '4,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

@@ -7,6 +7,7 @@
 Description=Hearth's firewall
 DefaultDependencies=no
 Wants=network-pre.target
+After=hearth-relabel.service
 Before=network-pre.target shutdown.target
 Conflicts=shutdown.target
 

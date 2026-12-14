@@ -1,0 +1,27 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; Hearth's additions to Fedora's SELinux policy, in CIL, SELinux's own policy
+; language. Installed into the image's policy at build time (mkosi.postinst.chroot).
+
+; Updates: systemd-sysupdate's downloader, systemd-pull, writes the new version's
+; boot file to the boot partition and its /usr straight into the other slot on
+; the disk. Fedora's policy allows neither (#16).
+(allow systemd_importd_t dosfs_t (dir (getattr search open read write add_name remove_name)))
+(allow systemd_importd_t dosfs_t (file (getattr open read write create setattr rename unlink)))
+(allow systemd_importd_t fixed_disk_device_t (blk_file (getattr open read write ioctl)))
+
+; systemd-bless-boot renames the new version's boot file to mark a start good,
+; and systemd-sysupdate deletes the oldest one to make room. Both run as init_t,
+; which Fedora's policy lets do neither on the boot partition.
+(allow init_t dosfs_t (file (rename unlink)))
+
+; A factory reset is asked for with an EFI variable, which systemd-factory-reset
+; (as init_t) may not create (#21). The next start's systemd-repart deletes it
+; before the policy is loaded.
+(allow init_t efivarfs_t (file (create write)))
+
+; /etc/selinux is a link to the image's copy (mkosi.finalize). As /etc/selinux
+; itself, the link would get the SELinux settings' label: most programs may read
+; the settings but not that link. With /etc's own label every program can follow
+; it, as with /etc/localtime.
+(filecon "/etc/selinux" symlink (system_u object_r etc_t ((s0) (s0))))

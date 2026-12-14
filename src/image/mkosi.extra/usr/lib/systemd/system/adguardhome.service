@@ -14,7 +14,7 @@ Before=nss-lookup.target
 User=adguardhome
 Group=adguardhome
 # No update check: AdGuard Home updates with the image.
-ExecStart=/usr/lib/adguardhome/AdGuardHome --no-check-update --config /var/lib/adguardhome/AdGuardHome.yaml --work-dir /var/lib/adguardhome
+ExecStart=/usr/libexec/adguardhome/AdGuardHome --no-check-update --config /var/lib/adguardhome/AdGuardHome.yaml --work-dir /var/lib/adguardhome
 Restart=always
 # Port 53 is the only right it has.
 AmbientCapabilities=CAP_NET_BIND_SERVICE

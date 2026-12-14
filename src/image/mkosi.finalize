@@ -8,6 +8,12 @@
 
 set -euo pipefail
 
+# SELinux's policy stays with the image, so each update brings its own: /etc
+# keeps a link to it (the lead, 2026-12-13). The link is relative so that it
+# also works from outside the image, where mkosi labels the files.
+mv "$BUILDROOT/etc/selinux" "$BUILDROOT/usr/lib/hearth/selinux"
+ln -s ../usr/lib/hearth/selinux "$BUILDROOT/etc/selinux"
+
 mkdir -p "$BUILDROOT/usr/share/factory"
 cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
 

@@ -18,6 +18,8 @@ archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
 curl --fail --location --silent --show-error --output "$archive" "$url"
 echo "$checksum  $archive" | sha256sum --check --quiet
-mkdir -p "$BUILDROOT/usr/lib/adguardhome"
-# The archive holds ./AdGuardHome/: the program lands in /usr/lib/adguardhome.
-tar -xzf "$archive" -C "$BUILDROOT/usr/lib/adguardhome" --strip-components=2
+# In /usr/libexec, so SELinux runs it as a service from outside Fedora
+# (unconfined_service_t); from /usr/lib it would run as systemd itself (init_t).
+# The archive holds ./AdGuardHome/: the program lands in /usr/libexec/adguardhome.
+mkdir -p "$BUILDROOT/usr/libexec/adguardhome"
+tar -xzf "$archive" -C "$BUILDROOT/usr/libexec/adguardhome" --strip-components=2

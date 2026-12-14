@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Adds Hearth's rules (/usr/share/hearth/selinux/hearth.cil) to the image's
+# SELinux policy. mkosi runs this inside the image after the packages and
+# mkosi.extra are in, and labels the files afterwards.
+
+set -euo pipefail
+
+semodule -i /usr/share/hearth/selinux/hearth.cil
