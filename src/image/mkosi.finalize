@@ -19,5 +19,14 @@ ln -s ../usr/lib/hearth/selinux "$BUILDROOT/etc/selinux"
 mkdir -p "$BUILDROOT/usr/share/factory"
 cp -a "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/"
 
+# The link is new, so it gets its label here, as mkosi would give it.
+if command -v setfiles >/dev/null; then
+    selinux="$BUILDROOT/usr/lib/hearth/selinux/targeted"
+    policies=("$selinux"/policy/policy.*)
+    setfiles -F -r "$BUILDROOT" -c "${policies[-1]}" \
+        "$selinux/contexts/files/file_contexts" \
+        "$BUILDROOT/etc/selinux" "$BUILDROOT/usr/share/factory/etc/selinux"
+fi
+
 # The install boot file is built from the same stub as the others.
 cp "$BUILDROOT/usr/lib/systemd/boot/efi/linux$EFI_ARCHITECTURE.efi.stub" "$OUTPUTDIR/stub.efi"
