@@ -1,10 +1,10 @@
 # Decision 0004: Boot shows the profile picker, except for one unlocked profile; each keyring unlocks from a sealed random password
 
-Related: [Secret store: oo7](0001-keyring-oo7.md), [One Unix user per profile](0002-one-unix-user-per-profile.md), [Profile PINs](0021-profile-pins-made-at-creation.md).
+Related: [Secret store: oo7](0001-keyring-oo7.md), [One Unix user per profile](0002-one-unix-user-per-profile.md), [Standard and restricted users, and PINs](0025-user-types-and-pins.md).
 
 ## Context
 
-Two rules for boot: with several profiles, boot shows the profile picker; with one profile that is locked, boot also shows it. [Profile PINs](0021-profile-pins-made-at-creation.md).
+Two rules for boot: with several profiles, boot shows the profile picker; with one profile that is locked, boot also shows it. [Standard and restricted users, and PINs](0025-user-types-and-pins.md).
 
 For the keyring, research found that `systemd-creds` uses TPM2 when the box has one and also uses a host key stored on the box. oo7's daemon can read the password from a systemd credential. An empty password would store the keyring unencrypted ([profiles and sessions](../learnings/profiles-and-sessions.md)).
 

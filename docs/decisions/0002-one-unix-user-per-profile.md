@@ -15,7 +15,7 @@ The lead decided real separation matters more than fast switching, and accepted 
 
 - Each profile is its own Unix user.
 - One user session is active at a time; when another profile logs in, the old session ends.
-- Profiles are protected by a PIN, which Hearth checks itself ([Profile PINs](0021-profile-pins-made-at-creation.md)).
+- Profiles are protected by a PIN, which Hearth checks itself ([Standard and restricted users, and PINs](0025-user-types-and-pins.md)).
 - A profile's keyring is set up when the profile is created.
 - The user creates the default profile during installation.
 
