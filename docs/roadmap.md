@@ -30,7 +30,7 @@ Other labels: `kind:` screen, service, API, script, config, test, docs.
 | 0 | Ready to code | Every product-code task needs the repo layout, build system and checks first | Nothing new; a build and test run on an empty project |
 | 1 | Shell | Everything with a screen needs its theme and controls; it runs in the dev box today, with no OS image | The home screen in a window: launch apps, Menu, volume, the on-screen keyboard, notifications |
 | 2 | OS image and releases | Its good-boot check, installer page and recovery screens need the shell | Install from USB on a VM and the OptiPlex, update, roll back |
-| 3 | Profiles | Needs a real image to create users and run greetd | A family of profiles with PINs and a kid profile with limits |
+| 3 | Profiles | Needs a real image to create users and run greetd | A family of profiles with PINs and a restricted user with limits |
 | 4 | Hardware | Hardware check and add-ons need profiles' setup flow and the image | Codecs and drivers built on the box, gamepads and CEC, sleep and wake |
 | 5 | Settings and setup | First-boot wizard, app management and the pages left over; the other pages ship with their features | Set up a new box and change everything from the sofa |
 | 6 | Web apps | After the shell and most of the UI are settled (the lead, 2026-11-24) | Web apps on a real box, with a remote |
@@ -129,7 +129,7 @@ The [Done when issue](https://github.com/inklikeurine/hearth/issues/15) is close
 
 ### 3. Profiles
 
-Done when: on an installed box, a family of profiles can be made, switched and deleted; PINs and the admin PIN work; a kid profile stays inside its app, DNS and screen-time limits.
+Done when: on an installed box, a family of profiles can be made, switched and deleted; PINs and the admin PIN work; a restricted user stays inside their app, DNS and screen-time limits.
 
 ### 4. Hardware
 
@@ -141,7 +141,7 @@ Done when: a fresh box is set up with the first-boot wizard and only a remote, a
 
 ### 6. Web apps
 
-Done when: web apps open from tiles on an installed box and work end to end with a remote, Back behaves on each site, a site's menu items show in the system menu, the keyboard stays closed on pages that bring their own, and a kid profile stays inside its website limits.
+Done when: web apps open from tiles on an installed box and work end to end with a remote, Back behaves on each site, a site's menu items show in the system menu, the keyboard stays closed on pages that bring their own, and a restricted user stays inside their website limits.
 
 Flag for the lead: this is where web-app integration starts to matter, and the lead asked to revisit Firefox against other engines then.
 

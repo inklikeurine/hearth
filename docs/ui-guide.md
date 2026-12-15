@@ -23,7 +23,7 @@ Layout, Look and Behaviour apply to every screen and theme. Settings pages and t
 10. **Risky changes undo themselves.** A new resolution asks to be kept and goes back by itself if nobody answers.
 11. **Errors speak plainly:** what happened (only what Hearth knows), what still works, what to do. The code is small, for support.
 12. **Private by default.** A guest's logins are cleared unless the guest says keep; nobody answering counts as clear.
-13. **The admin controls shared things:** turning the guest on, the guest PIN, possibly importing profile pictures.
+13. **The admin PIN guards shared things:** turning the guest on, the guest PIN, possibly importing profile pictures.
 14. **The keyboard keeps the text with it:** what's being typed and the word suggestions sit in the keyboard panel.
 
 ### Settings pages

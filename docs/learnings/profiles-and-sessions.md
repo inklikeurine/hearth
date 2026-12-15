@@ -62,13 +62,13 @@ How a profile's session starts and ends, why a PIN isn't a Unix password, how us
 - Per client: filtering on or off, safe search per engine (Google, YouTube, Bing, DuckDuckGo, Ecosia, Yandex, Pixabay), blocked services with a weekly schedule, parental filter, safe browsing, upstreams ([configuration](https://github.com/AdguardTeam/AdGuardHome/wiki/Configuration)). Filter lists are global; per-client blocking uses custom rules with `$client`, such as `||example.org^$client='Kid'`.
 - Firefox's DNS over HTTPS accepts only `https` addresses ([TRR](https://wiki.mozilla.org/Trusted_Recursive_Resolver)), so a per-profile ClientID in Firefox needs a trusted certificate and covers Firefox only.
 - nftables matches a user's packets with `meta skuid` and can redirect them in a NAT output chain ([metainformation](https://wiki.nftables.org/wiki-nftables/index.php/Matching_packet_metainformation)). Per-profile clients through nftables work, Flatpak apps included [T, test image].
-- Its control API (`/control/...`) listens on `http.address`, which can be loopback only; `users: []` turns its login off; no Unix socket [C]. A kid's session can reach a loopback API, so the login stays on with only Hearth's service holding it, or nftables limits the port to that service's user.
+- Its control API (`/control/...`) listens on `http.address`, which can be loopback only; `users: []` turns its login off; no Unix socket [C]. A restricted user's session can reach a loopback API, so the login stays on with only Hearth's service holding it, or nftables limits the port to that service's user.
 - Without systemd-resolved, AdGuard's own lookups skip a profile's rules [T].
 - Blocky is lighter (about 30–50 MB) but has no safe search [M].
 
 ## What we chose
-- [One Unix user per profile](../decisions/0002-one-unix-user-per-profile.md), [Profile PINs](../decisions/0021-profile-pins-made-at-creation.md), [Boot shows the profile picker](../decisions/0004-boot-shows-profile-picker.md), [Secret store: oo7](../decisions/0001-keyring-oo7.md).
-- The profiles service, admin PIN, guest profile and DNS filter: [design doc, Profiles](../design.md#7-profiles).
+- [One Unix user per profile](../decisions/0002-one-unix-user-per-profile.md), [Standard and restricted users, and PINs](../decisions/0025-user-types-and-pins.md), [Guest user](../decisions/0026-guest-user.md), [Boot shows the profile picker](../decisions/0004-boot-shows-profile-picker.md), [Secret store: oo7](../decisions/0001-keyring-oo7.md).
+- The profiles service and DNS filter: [design doc, Profiles](../design.md#7-profiles).
 
 ## Still to test
 In a VM, with a software TPM that can be cleared or left out: oo7 after a cleared TPM, and on a box with no TPM; a reboot after an update keeping every keyring. Whether apps' logins hang when a keyring stays locked.
