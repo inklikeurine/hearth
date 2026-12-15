@@ -189,7 +189,7 @@ Talks to: the app list (desktop files, Flatpaks, web-app definitions), labwc's w
 - One full-screen app at a time. The installed apps in rows the user arranges, not sorted into categories; one row shows at a time with a little of the next row peeking in; a rows-and-columns setting; slick animations; a user-set background; celebrations and particle effects on the home screen only (the lead's wants, 2026-11-22).
 - The home screen is a desktop the apps sit on, not an overlay (the lead: "rebuild as a desktop", 2026-11-22).
 - Arrange apps with Menu → Move, arrows, Select (long-press "jiggle" isn't reliable on NEC infrared remotes).
-- Each profile keeps its own app order; new apps go at the end; a kid profile shows only its allowed apps.
+- Each profile keeps its own app order; new apps go at the end; a restricted user sees only their allowed apps.
 - Still images only as backgrounds in 1.0.0.
 - Opening an app asks the running one to close first. One still open 5 seconds later is ended without asking (the lead, 2026-12-12; see Failure screens).
 - Particles: no more than three flashes a second ([TV design](learnings/tv-design.md)).
@@ -443,8 +443,12 @@ Does: creates and deletes profiles (Unix users), the groups that grant or take a
 
 Decided:
 - One Unix user per profile; one active session at a time, and a new login ends the old session ([One Unix user per profile](decisions/0002-one-unix-user-per-profile.md)).
-- PINs: every profile picks one when it's created, kept off until turned on; turning parental controls on switches every adult PIN on, and it can't be switched off while they're on. Users manage their own; profiles with parental controls on can't. Admins can set any profile's PIN to a new one. A kid profile needs the admin PIN to leave. Hearth checks every PIN itself ([Profile PINs](decisions/0021-profile-pins-made-at-creation.md)).
-- The admin PIN is one box-wide PIN for the family's parents, asked for once parental controls are first used. It can guard settings, adding apps, and creating and deleting profiles, each a switch, all on by default. A forgotten admin PIN means a factory reset.
+- Users and PINs ([Standard and restricted users, and PINs](decisions/0025-user-types-and-pins.md)):
+  - Each profile is a standard user or a restricted user (under parental controls); the guest is always restricted. Parental controls are on while any restricted user exists. There's no administrator account: the admin is whoever knows the admin PIN.
+  - The admin PIN: one for the box, set with the first user at setup, never skippable; a lost one means a factory reset. It's needed always to reset a PIN or delete a user, and for other privileged actions while parental controls or "Admin PIN for privileged actions" are on, and always for restricted users. Otherwise any standard user may do them.
+  - Every user sets a PIN when made, off by default, and can change it. Standard users' and the guest's are forced on while parental controls or "Require PIN to log in" are on; restricted users choose for themselves. PINs are 4 to 12 digits, numbers only, checked by Hearth itself.
+  - The picker's "Use admin PIN" button opens any profile with the admin PIN. Leaving a restricted user's profile needs no PIN. 5 wrong tries, then waits that double, counted per user and separately for the admin PIN.
+  - Matching PINs are allowed; when another user's PIN matches the admin PIN, the first user is warned at each login.
 - Permissions come from Unix groups: a profile outside a group that grants a permission doesn't have it, and groups can also take permissions away (2026-11-22).
 - Secret store: oo7, daemon and Flatpak portal; KWallet isn't used ([Secret store: oo7](decisions/0001-keyring-oo7.md)). Each profile's keyring unlocks from a random password sealed with `systemd-creds`, made at profile creation.
 - When a keyring can't be opened: a fresh, empty keyring and one notice to sign in to apps again; no "Saved logins" page in 1.0.0 (2026-11-22).
@@ -453,7 +457,7 @@ Decided:
 
 ### Guest profile
 
-Decided: a Unix profile the admin turns on or off, with its own Guest PIN; it can open apps, change accessibility settings and join a network, but can't forget saved networks or see saved Wi-Fi passwords; parental controls apply; leaving asks "Clear saved logins?", and no answer clears them ([Guest profile](decisions/0024-guest-profile.md)). The rest needs more thought later (the lead).
+Decided: a built-in Unix user, off by default, turned on or off with the admin PIN; always a restricted user; its Guest PIN follows standard users' PIN rules; it can open apps, change accessibility settings and join a network, but can't forget saved networks or see saved Wi-Fi passwords; leaving asks "Clear saved logins?", and no answer clears them ([Guest user](decisions/0026-guest-user.md)). The rest needs more thought later (the lead).
 
 Claude's note: with the guest turned on there are always two profiles, so boot always shows the profile picker ([Boot shows the profile picker](decisions/0004-boot-shows-profile-picker.md)).
 
@@ -464,14 +468,14 @@ Agreed (the lead, 2026-11-26):
 - A "Featured" row shows only the pictures that come with Hearth, and can be switched off in Settings › Profiles and parental controls.
 - Imported pictures go in one shared folder on the box's writable data area, saved already cropped to a circle at a fixed size (about 512 × 512); the original isn't kept (Claude's proposal, agreed).
 - Bulk import from a USB stick: pick several, step through them with a centred crop, arrows to nudge or zoom, Select to accept, "Accept all" for the rest (Claude's proposal, agreed).
-- To consider: only the admin can import pictures.
+- To consider: importing pictures needs the admin PIN.
 - Later: a mock-up and flow for the crop controls.
 
 Claude's proposal (not decided): each category the user made ends with an "Add from USB" circle; a "New category" button under the last row; "Edit category" renames, reorders or deletes.
 
 ### DNS filter
 
-Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its own client; safe search and restricted mode for kid profiles; Hearth's settings drive it.
+Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its own client; safe search and restricted mode for restricted users; Hearth's settings drive it.
 
 - AdGuard Home (one program, about 60–80 MB of RAM, safe search and restricted mode built in); its own web page off or bound to the box.
 - Per-profile clients through the firewall (nftables), by Unix user, Flatpak apps included ([profiles and sessions](learnings/profiles-and-sessions.md)).
@@ -480,7 +484,7 @@ Does: AdGuard Home as the box's ad and tracker blocker, with each profile as its
 
 ### Screen-time keeper
 
-Does: counts each kid profile's time, warns ahead (user selectable time), ends the session; the admin PIN extends it.
+Does: counts each restricted user's time, warns ahead (user selectable time), ends the session; the admin PIN extends it.
 
 Waiting on the lead: build on malcontent's screen-time service or write our own ([parental controls](learnings/parental-controls.md)).
 
@@ -577,7 +581,7 @@ Waiting on the lead:
 
 ### First-boot wizard
 
-Does: network, TV fit and colour range, the default profile, building add-ons, offering apps.
+Does: network, TV fit and colour range, the first user and the admin PIN, building add-ons, offering apps.
 
 Decided: a first-boot wizard.
 
