@@ -41,6 +41,11 @@ Installer::Installer(QObject *parent)
 {
 }
 
+bool Installer::startedToInstall(const QByteArray &cmdline)
+{
+    return cmdline.simplified().split(' ').contains("hearth.installer");
+}
+
 void Installer::call(const QString &method, const QJsonObject &parameters, const Reply &onReply,
     const std::function<void()> &done)
 {

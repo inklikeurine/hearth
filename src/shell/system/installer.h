@@ -29,6 +29,10 @@ class Installer : public QObject {
 public:
     explicit Installer(QObject *parent = nullptr);
 
+    // Whether the box started from the USB stick to install, from what
+    // /proc/cmdline holds: the kernel's options, with a line end after the last.
+    [[nodiscard]] static bool startedToInstall(const QByteArray &cmdline);
+
     [[nodiscard]] QVariantList drives() const
     {
         return m_drives;

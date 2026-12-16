@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "iconprovider.h"
+#include "installer.h"
 #include "labwcconfig.h"
 #include "shellsettings.h"
 #include "version.h"
@@ -39,10 +40,8 @@ int main(int argc, char *argv[])
     }
 
     // Started from the USB stick to install: the install page, not the home screen.
-    if (QFile cmdline(QStringLiteral("/proc/cmdline")); cmdline.open(QIODevice::ReadOnly)
-        && QString::fromUtf8(cmdline.readAll())
-            .split(u' ', Qt::SkipEmptyParts)
-            .contains(QStringLiteral("hearth.installer"))) {
+    if (QFile cmdline(QStringLiteral("/proc/cmdline"));
+        cmdline.open(QIODevice::ReadOnly) && Installer::startedToInstall(cmdline.readAll())) {
         QGuiApplication::setDesktopFileName(QStringLiteral("hearth-installer"));
         engine.loadFromModule("Hearth.Shell", "Installer");
         return engine.rootObjects().isEmpty() ? 1 : QGuiApplication::exec();

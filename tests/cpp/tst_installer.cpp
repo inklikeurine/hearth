@@ -153,6 +153,14 @@ private Q_SLOTS:
         QVERIFY(sysinstall.lastCall.isEmpty());
     }
 
+    void startedToInstall()
+    {
+        // The stick's boot file has it last (src/image/mkosi.postoutput).
+        QVERIFY(Installer::startedToInstall("rw root=tmpfs hearth.installer\n"));
+        QVERIFY(Installer::startedToInstall("rw hearth.installer quiet\n"));
+        QVERIFY(!Installer::startedToInstall("rw hearth.recovery\n"));
+    }
+
     void saysWhyItFailed()
     {
         PretendSysInstall sysinstall(path());
