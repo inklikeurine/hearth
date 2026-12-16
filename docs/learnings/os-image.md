@@ -80,6 +80,7 @@ Fedora 45's targeted policy, in VMs of Hearth's image, 2026-12-13.
 - systemd 262's factory reset: `systemd-factory-reset-request.service` sets the `FactoryResetRequest` EFI variable, and at the next start `systemd-repart` erases every partition marked `FactoryReset=yes` and makes it again [C] ([factory reset](https://github.com/systemd/systemd/blob/main/docs/FACTORY_RESET.md)). `factory-reset.target` also clears the TPM [C]. In the VM the data partition came back empty with a new machine ID [T].
 - systemd-boot counts a boot file named `+0` (no tries used) as out of tries, like `+0-3`, and sysupdate's pattern `hearth_@v+@l.efi` still knows it [T].
 - journald keeps the journal in memory unless `/var/log/journal` exists, and a data partition made on first boot starts without it [C][T].
+- Cutting a VM's power loses the last 30 seconds or so of the journal: all of it when cut 20 seconds after the services start, the last 32 and 28 seconds when cut after 60 and 150 [T, 2026-12-15]. journald's own sync is every 5 minutes (`SyncIntervalSec=`, [C] `journald.conf(5)`); the kernel writes changed data sooner, after 30 seconds by default (`vm.dirty_expire_centisecs`). With `SyncIntervalSec=5s` the same cuts lost 3, 1 and 3 seconds [T].
 - polkit reads rules only from `/etc/polkit-1/rules.d` and `/usr/share/polkit-1/rules.d` [C] ([polkit](https://gitlab.freedesktop.org/polkit/polkit)).
 - QEMU's USB sticks show `HOTPLUG 0` in `lsblk`, with `TRAN usb` and `RM 1` [T].
 
