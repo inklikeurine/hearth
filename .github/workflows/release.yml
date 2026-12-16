@@ -62,7 +62,7 @@ jobs:
             -e XDG_CACHE_HOME="$RUNNER_TEMP/cache" -e TMPDIR="$RUNNER_TEMP/cache" \
             -e HEARTH_UPDATE_URL \
             registry.fedoraproject.org/fedora:45 bash -euc "
-              dnf install -y -q $mkosi util-linux
+              dnf install -y -q $mkosi mtools util-linux
               tools/dev/image build ${{ steps.version.outputs.version }}
               chown -R $(id -u):$(id -g) build"
       - name: Start it in a virtual machine
