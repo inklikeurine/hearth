@@ -9,6 +9,10 @@ qt_add_executable(tst_theme cpp/tst_theme.cpp)
 target_link_libraries(tst_theme PRIVATE hearth-theme Qt6::Test)
 add_test(NAME theme COMMAND tst_theme)
 
+qt_add_executable(tst_profiles cpp/tst_profiles.cpp)
+target_link_libraries(tst_profiles PRIVATE hearth-profiles Qt6::Test)
+add_test(NAME profiles COMMAND tst_profiles)
+
 qt_add_executable(tst_apps cpp/tst_apps.cpp)
 target_link_libraries(tst_apps PRIVATE hearth-apps Qt6::Test)
 add_test(NAME apps COMMAND tst_apps)
@@ -112,7 +116,7 @@ set(test_environment
     XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/data
     XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/data/share
 )
-set_tests_properties(version theme apps launcher switcher keys commands failures system menuapi buttons heldkeys PROPERTIES ENVIRONMENT "${test_environment}")
+set_tests_properties(version theme profiles apps launcher switcher keys commands failures system menuapi buttons heldkeys PROPERTIES ENVIRONMENT "${test_environment}")
 # OpenGL (Mesa's software renderer when there's no GPU), not Qt's own software
 # renderer, which can't draw shader effects such as the panels' blur. The script
 # switches the platform from offscreen to Wayland.

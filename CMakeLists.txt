@@ -31,6 +31,7 @@ endforeach()
 install(DIRECTORY wallpapers/ DESTINATION ${CMAKE_INSTALL_DATADIR}/hearth/backgrounds)
 
 enable_testing()
+add_subdirectory(src/profiles)
 add_subdirectory(src/send)
 add_subdirectory(src/session)
 add_subdirectory(src/shell/apps)

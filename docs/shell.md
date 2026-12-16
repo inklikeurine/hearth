@@ -41,6 +41,7 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 | `src/settings` | `Hearth.Settings` | Settings and its pages |
 | `src/shell` | `Hearth.Shell` | `Main.qml`, which ties them together, and the home screen; `Installer.qml`, shown instead on the USB stick (`hearth.installer` on the kernel command line); `Recovery.qml`, shown instead when the image's recovery helper opens the menu (`/run/hearth-recovery`); `SessionFailure.qml`, after three crashes in a row |
 | `src/keyboard` | — | `hearth-keyboard`, the on-screen keyboard: its layouts, the kinds of text box, its settings, and its link to labwc through input-method v2 and virtual-keyboard v1. The two protocol files in `protocol/` are Stevia's, unchanged; the build fails if their checksums don't match |
+| `src/profiles` | — | Who may do what, and whose PIN is asked for when. Only the rules: what touches the box goes through `ProfileBox`, which only the tests have a version of so far |
 | `src/send` | — | `hearth-send` |
 | `src/session` | — | `hearth-session`, labwc's settings, the systemd target, the portal file |
 

@@ -53,14 +53,14 @@ Every PIN is numbers only, 4 to 12 digits. Hearth checks PINs itself; they aren'
    - Set when the user is made. Off by default.
    - Parental controls don't turn them on. The user turns theirs on or off at any time.
 
-Every user can change their own PIN. Resetting someone's PIN, and deleting a user, need the admin PIN.
+Every user can change their own PIN. Resetting someone's PIN, and deleting a user, need the admin PIN. The last standard user can't be deleted, even with the admin PIN.
 
 ### Entering a PIN
 
 - On the profile picker, a user is chosen first, then the PIN is entered ([Boot shows the profile picker](0004-boot-shows-profile-picker.md)). Hearth is used with a remote; no other way of typing is designed for.
 - A **"Use admin PIN"** button sits next to the PIN box. With it, the admin PIN opens any standard user, restricted user or the guest. Without it, only that user's own PIN is checked. A PIN typed once is never checked against two PINs.
 - Leaving a restricted user's profile needs no PIN.
-- **Wrong tries:** after 5 wrong tries, each further wrong try brings a wait that doubles each time.
+- **Wrong tries:** after 5 wrong tries, each further wrong try brings a wait that doubles each time, up to 30 minutes.
   - Each user's PIN has its own count. The admin PIN has one count of its own, the same rule, which every admin PIN try adds to: from the picker's "Use admin PIN" or from a privileged-action prompt.
   - Claude's proposal: the first wait is 30 seconds; counts survive a restart; no count ever locks anyone out for good.
 

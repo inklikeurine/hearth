@@ -42,7 +42,14 @@ Tasks: [roadmap](roadmap.md#2-os-image-and-releases).
 | CI | On every change to `main` and every pull request, except changes to docs and `.md` files only, GitHub runs `tools/dev/check` in a Fedora 45 container and builds the image in another with the dev box's mkosi, then starts it in a VM until the home screen shows (`tools/dev/image boot-test`); the image is built only when the change touches something that goes into it; the image is kept 7 days. Once a day it asks Fedora for its newest Firefox and builds again if no build has had that one (each build on `main` leaves a cache entry named after its Firefox). The boot test passes on a good build and fails on a `--broken` one (on the OptiPlex); on GitHub the build and boot test take about 10 minutes, the home screen showing 22 seconds after start | Pinning the systemd version per release and testing the update path in CI |
 | Publishing | `tools/dev/image pack` makes the release files: the whole disk as `.raw.xz` for USB sticks, the update files (`/usr` and its verity data as `.xz`), the package list, `SHA256SUMS`. A `v*` tag runs `.github/workflows/release.yml`: build, boot test, pack, and the tag's GitHub release; run by hand, a draft. On the OptiPlex, 2026-12-13: 0.8.1 updated to 0.8.2 from packed files behind a redirect like GitHub's, in 57 seconds, and was marked good; packing took about 8 minutes. On GitHub, 2026-12-13, a draft release by hand: all six files published, about 20 minutes from start | The first release, a tag the lead pushes; installing from a downloaded image; signing, after alpha |
 
-### Milestones 3 to 8
+### Milestone 3: Profiles (started)
+On the `profiles` branch.
+
+| Component | Done | Left |
+|---|---|---|
+| Profiles service | The rules for user types and PINs ([decision](decisions/0025-user-types-and-pins.md)) in `src/profiles`, with tests on a pretend box: when each PIN is on, what needs the admin PIN, wrong-try waits, the matching-PIN warning. Written on a PC that can't build Hearth: not compiled or run yet | A first build and test run; making and deleting the real Unix users; hashing and keeping the PINs (where is still open); the service itself, and how the shell reaches it |
+
+### Milestones 4 to 8
 Not started.
 
 ## Claude's picks still standing
@@ -150,6 +157,9 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 
 **Failure screens**
 - The bottom line names graphics chips by maker, driver and PCI ID: no chip-name database, so no new package.
+
+**Profiles**
+- If the box's clock goes back, a wait for a PIN starts again from its full length, so a flat clock battery can't lock anyone out until the clock catches up.
 
 ## Open threads
 
