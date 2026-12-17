@@ -62,7 +62,7 @@ Layout::Layout(LayoutKind kind, FieldKind field, Page page)
         const bool phone = field == FieldKind::Phone;
         QList<Cells> rows { characters(u"123"_s), characters(u"456"_s), characters(u"789"_s),
             phone ? characters(u"*0#"_s)
-                  : Cells { Cell(QString()), Cell(u"0"_s), Cell(QString()) } };
+                  : Cells { Cell(CursorLeft), Cell(u"0"_s), Cell(CursorRight) } };
         const QString beside = phone ? u"+-()"_s : padExtras(field);
         const Cells actions { Cell(Backspace, 2), Cell(Enter, 2), Cell(Letters, 2),
             Cell(Close, 2) };
@@ -72,6 +72,9 @@ Layout::Layout(LayoutKind kind, FieldKind field, Page page)
             }
             rows[i] << actions.at(i);
         }
+        if (phone) {
+            rows << Cells { Cell(CursorLeft), Cell(CursorRight) };
+        }
         makeGrid(rows, gridWidth);
     } else if (page == Page::Symbols) {
         makeGrid(
@@ -80,7 +83,8 @@ Layout::Layout(LayoutKind kind, FieldKind field, Page page)
                 characters(u"!@#$%^&*()-"_s),
                 characters(u"_+={}[]|\\/"_s) << Cell(Enter),
                 characters(u":;\"'<>,.?~`"_s),
-                Cells { Cell(Letters, 2), Cell(Space, 5) } << characters(u"£€"_s) << Cell(Close, 2),
+                Cells { Cell(Letters, 2), Cell(Space, 3), Cell(CursorLeft), Cell(CursorRight) }
+                    << characters(u"£€"_s) << Cell(Close, 2),
             },
             gridWidth);
     } else if (kind == LayoutKind::Alphabet) {
@@ -91,8 +95,8 @@ Layout::Layout(LayoutKind kind, FieldKind field, Page page)
                 characters(u"opqrstu789"_s) << Cell(Shift),
                 characters(u"vwxyz,."_s)
                     << Cell(extra.at(0)) << Cell(u"0"_s) << Cell(extra.at(1)) << Cell(Symbols),
-                Cells { Cell(Space, 5), Cell(extra.at(3)), Cell(extra.at(4)), Cell(extra.at(2)),
-                    Cell(Close, 3) },
+                Cells { Cell(Space, 3), Cell(CursorLeft), Cell(CursorRight), Cell(extra.at(3)),
+                    Cell(extra.at(4)), Cell(extra.at(2)), Cell(Close, 3) },
             },
             gridWidth);
     } else {
@@ -102,8 +106,8 @@ Layout::Layout(LayoutKind kind, FieldKind field, Page page)
                 characters(u"qwertyuiop"_s) << Cell(extra.at(0)),
                 characters(u"asdfghjkl"_s) << Cell(extra.at(1)) << Cell(Enter),
                 Cells { Cell(Shift) } << characters(u"zxcvbnm,."_s) << Cell(extra.at(2)),
-                Cells { Cell(Symbols, 2), Cell(Space, 5), Cell(extra.at(3)), Cell(extra.at(4)),
-                    Cell(Close, 2) },
+                Cells { Cell(Symbols, 2), Cell(Space, 3), Cell(CursorLeft), Cell(CursorRight),
+                    Cell(extra.at(3)), Cell(extra.at(4)), Cell(Close, 2) },
             },
             gridWidth);
     }
@@ -197,7 +201,8 @@ void Layout::makeRow(FieldKind field, Page page)
     } else {
         cells << Cell(Letters, wide);
     }
-    cells << Cell(Enter, wide) << Cell(Backspace, wide);
+    cells << Cell(Enter, wide) << Cell(Backspace, wide) << Cell(CursorLeft, wide)
+          << Cell(CursorRight, wide);
     if (page != Page::Pad) {
         cells << Cell(Space, wide);
     }
@@ -223,12 +228,13 @@ void Layout::makeWheel(FieldKind field, Page page)
     }
     // One step left of the first letter, and two steps.
     if (page == Page::Letters) {
-        petals << Cells { Cell(Symbols), Cell(Close) };
+        petals << Cells { Cell(Symbols), Cell(Close), Cell(CursorLeft), Cell(CursorRight) };
         petals << Cells { Cell(Space), Cell(Backspace), Cell(Enter), Cell(Shift) };
     } else if (page == Page::Symbols) {
-        petals << Cells { Cell(Letters), Cell(Close) };
+        petals << Cells { Cell(Letters), Cell(Close), Cell(CursorLeft), Cell(CursorRight) };
         petals << Cells { Cell(Space), Cell(Backspace), Cell(Enter) };
     } else {
+        petals << Cells { Cell(CursorLeft), Cell(CursorRight) };
         petals << Cells { Cell(Backspace), Cell(Enter), Cell(Letters), Cell(Close) };
     }
 

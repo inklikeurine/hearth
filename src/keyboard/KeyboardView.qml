@@ -29,6 +29,10 @@ Item {
             return KI18n.i18nc("@action:button a key: delete the letter before the cursor", "Delete");
         case KeyAction.Enter:
             return KI18n.i18nc("@action:button a key on the on-screen keyboard", "Enter");
+        case KeyAction.CursorLeft:
+            return KI18n.i18nc("@action:button a key: move the cursor one letter to the left", "Left");
+        case KeyAction.CursorRight:
+            return KI18n.i18nc("@action:button a key: move the cursor one letter to the right", "Right");
         case KeyAction.Shift:
             return view.keys.shift === KeyboardModel.Locked ? KI18n.i18nc("@action:button a key: Caps Lock is on", "Caps") : KI18n.i18nc("@action:button a key on the on-screen keyboard", "Shift");
         case KeyAction.Symbols:

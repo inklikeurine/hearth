@@ -220,6 +220,13 @@ Item {
             compare(part("typedLine").Accessible.name, "Password, 4 characters");
             mouseClick(cap("Delete"));
             compare(part("typedDots").count, 3);
+            // The cursor moves between the dots.
+            const end = part("typedCursor").x;
+            mouseClick(cap("Left"));
+            compare(part("typedDots").count, 3);
+            verify(part("typedCursor").x < end);
+            mouseClick(cap("Right"));
+            compare(part("typedCursor").x, end);
         }
 
         // The line is always there, so the keys don't move between boxes.

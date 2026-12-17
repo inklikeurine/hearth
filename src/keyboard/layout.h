@@ -20,6 +20,9 @@ enum Kind {
     Space,
     Backspace,
     Enter,
+    // Move the text box's cursor.
+    CursorLeft,
+    CursorRight,
     Shift,
     // Show the symbols, or the letters again.
     Symbols,

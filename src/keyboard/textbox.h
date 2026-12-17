@@ -4,7 +4,6 @@
 #include "fieldkind.h"
 
 #include <QByteArray>
-#include <QList>
 #include <QString>
 
 // The text box that has focus, from what the compositor sends: changes piece by
@@ -27,8 +26,7 @@
 // keys, and dropped when focus goes. A password box's text is never kept: only
 // how many characters it has. Nor is the text of a box that never said what it
 // is: it might be a password box, as a Qt 6.11 box is heard of only by its
-// cursor. For each character before the cursor, how many bytes it takes is kept
-// too, so Backspace can ask for exactly one of them.
+// cursor.
 class TextBox {
 public:
     enum class Change {
@@ -68,10 +66,6 @@ public:
     {
         return !m_sentKind || m_content.isSensitive();
     }
-    [[nodiscard]] bool hasSelection() const
-    {
-        return m_selection;
-    }
 
     // The text either side of the cursor: empty in a sensitive box, and empty
     // until the app or the keyboard says otherwise.
@@ -86,14 +80,19 @@ public:
     // How many characters the box holds, as far as is known.
     [[nodiscard]] int length() const
     {
-        return int(m_sizesBefore.size()) + m_countAfter;
+        return m_countBefore + m_countAfter;
+    }
+    [[nodiscard]] int lengthAfter() const
+    {
+        return m_countAfter;
     }
 
-    // The keyboard typed this, or deleted one character: the app's own word on
-    // it can come later than the next key.
+    // The keyboard typed this, deleted one character, or moved the cursor one
+    // step, back (-1) or on (1): the app's own word on it can come later than the
+    // next key, or not at all.
     void typed(const QString &text);
-    // How many bytes the character before the cursor takes, counting it deleted.
-    int takeBefore();
+    void takeBefore();
+    void moveCursor(int step);
 
 private:
     bool m_active = false;
@@ -106,7 +105,7 @@ private:
     // The box showed a cursor.
     bool m_cursorSeen = false;
     ContentType m_content;
-    QList<quint8> m_sizesBefore;
+    int m_countBefore = 0;
     int m_countAfter = 0;
     QString m_before;
     QString m_after;
@@ -121,7 +120,7 @@ private:
         bool surrounding = false;
         bool content = false;
         ContentType type;
-        QList<quint8> sizesBefore;
+        int countBefore = 0;
         int countAfter = 0;
         QString before;
         QString after;

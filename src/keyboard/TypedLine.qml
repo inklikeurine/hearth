@@ -12,6 +12,9 @@ Rectangle {
     id: line
 
     readonly property real dotSize: Math.round(Theme.tokens.sizes.textBody / 2)
+    // The dots before the cursor.
+    readonly property int dotsBefore: Math.max(0, dotCount - keyboard.lengthAfter)
+    readonly property int dotCount: keyboard.sensitive ? Math.min(keyboard.length, mostDots) : 0
     required property Keyboard keyboard
     // As many dots as fit; a longer password shows only that many.
     readonly property int mostDots: Math.max(0, Math.floor(room / (2 * dotSize)))
@@ -58,7 +61,7 @@ Rectangle {
         x: line.padding
 
         Repeater {
-            model: line.keyboard.sensitive ? Math.min(line.keyboard.length, line.mostDots) : 0
+            model: line.dotCount
             objectName: "typedDots"
 
             Rectangle {
@@ -78,7 +81,7 @@ Rectangle {
         height: Math.round(line.Theme.tokens.sizes.textBody * 1.2)
         objectName: "typedCursor"
         width: Math.max(2, line.Theme.tokens.sizes.outline)
-        x: line.keyboard.sensitive ? dots.x + dots.width + (dots.width > 0 ? line.dotSize / 2 : 0) : before.x + before.width
+        x: line.keyboard.sensitive ? dots.x + Math.max(0, (2 * line.dotsBefore - 0.5) * line.dotSize) : before.x + before.width
     }
 
     Label {

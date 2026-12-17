@@ -102,6 +102,12 @@ void KeyboardModel::press()
     case KeyAction::Enter:
         Q_EMIT enter();
         break;
+    case KeyAction::CursorLeft:
+        Q_EMIT cursorMoved(Direction::Left);
+        break;
+    case KeyAction::CursorRight:
+        Q_EMIT cursorMoved(Direction::Right);
+        break;
     case KeyAction::Shift: {
         const bool quick = m_shift == Once && m_shiftPressed.durationElapsed() < m_quick;
         m_shiftPressed.start();

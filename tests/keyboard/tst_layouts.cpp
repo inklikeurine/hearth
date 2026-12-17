@@ -177,6 +177,8 @@ private Q_SLOTS:
         QVERIFY(layout.find(KeyAction::Backspace) >= 0);
         QVERIFY(layout.find(KeyAction::Enter) >= 0);
         QVERIFY(layout.find(KeyAction::Close) >= 0);
+        QVERIFY(layout.find(KeyAction::CursorLeft) >= 0);
+        QVERIFY(layout.find(KeyAction::CursorRight) >= 0);
         QCOMPARE(layout.find(KeyAction::Space) >= 0, page != u"pad"_s);
         QCOMPARE(layout.find(KeyAction::Shift) >= 0, page == u"letters"_s);
         QCOMPARE(layout.find(KeyAction::Symbols) >= 0, page == u"letters"_s);

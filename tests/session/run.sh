@@ -50,6 +50,8 @@ printf '[Desktop Entry]\nType=Application\nName=Test h-sdl\nExec=%s h-sdl %s\n' 
 printf '[Desktop Entry]\nType=Application\nName=Test i-gtk\nExec=gtk4-demo --run=entry_undo\n' \
     >"$work/data/applications/i-gtk.desktop"
 app j-keepon keepon
+printf '[Desktop Entry]\nType=Application\nName=Test k-firefox\nExec=firefox --no-remote --profile %s %s\n' \
+    "$work/firefox" "file://$work/firefox/box.html" >"$work/data/applications/k-firefox.desktop"
 
 # Instead of the real one, which would change the desktop's volume.
 mkdir -p "$work/bin"

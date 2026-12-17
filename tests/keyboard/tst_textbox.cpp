@@ -195,22 +195,38 @@ private Q_SLOTS:
         QCOMPARE(box.content().kind(), FieldKind::Password);
     }
 
-    void countsTheBytesToDelete()
+    void movesTheCursorByWholeCharacters()
     {
         TextBox box;
         focusBox(box);
-        const QByteArray text = u"aé€😀z"_s.toUtf8();
-        box.surroundingText(text, text.size() - 1, text.size() - 1);
+        box.surroundingText(u"é😀z"_s.toUtf8(), 6, 6);
         QCOMPARE(box.done(), Change::None);
-        QCOMPARE(box.takeBefore(), 4);
-        QCOMPARE(box.takeBefore(), 3);
-        QCOMPARE(box.takeBefore(), 2);
-        QCOMPARE(box.takeBefore(), 1);
-        // Nothing known before that.
-        QCOMPARE(box.takeBefore(), 1);
-        box.typed(u"né"_s);
-        QCOMPARE(box.takeBefore(), 2);
-        QCOMPARE(box.takeBefore(), 1);
+        box.moveCursor(-1);
+        QCOMPARE(box.textBefore(), u"é"_s);
+        QCOMPARE(box.textAfter(), u"😀z"_s);
+        QCOMPARE(box.lengthAfter(), 2);
+        box.moveCursor(1);
+        QCOMPARE(box.textBefore(), u"é😀"_s);
+        QCOMPARE(box.textAfter(), u"z"_s);
+        box.moveCursor(1);
+        // The end.
+        box.moveCursor(1);
+        QCOMPARE(box.textBefore(), u"é😀z"_s);
+        QCOMPARE(box.lengthAfter(), 0);
+        QCOMPARE(box.length(), 3);
+    }
+
+    void stopsAtTheStart()
+    {
+        TextBox box;
+        focusBox(box);
+        box.typed(u"a"_s);
+        box.moveCursor(-1);
+        box.moveCursor(-1);
+        box.takeBefore();
+        QCOMPARE(box.textBefore(), QString());
+        QCOMPARE(box.textAfter(), u"a"_s);
+        QCOMPARE(box.length(), 1);
     }
 
     void showsTheAppsTextAndWhatsTyped()
@@ -226,9 +242,9 @@ private Q_SLOTS:
         box.typed(u"!😀"_s);
         QCOMPARE(box.textBefore(), u"héllo!😀"_s);
         QCOMPARE(box.length(), 13);
-        QCOMPARE(box.takeBefore(), 4);
+        box.takeBefore();
         QCOMPARE(box.textBefore(), u"héllo!"_s);
-        QCOMPARE(box.takeBefore(), 1);
+        box.takeBefore();
         QCOMPARE(box.textBefore(), u"héllo"_s);
         QCOMPARE(box.length(), 11);
     }
@@ -272,7 +288,7 @@ private Q_SLOTS:
         box.typed(u"x"_s);
         QCOMPARE(box.textBefore(), QString());
         QCOMPARE(box.length(), 7);
-        QCOMPARE(box.takeBefore(), 1);
+        box.takeBefore();
         QCOMPARE(box.length(), 6);
     }
 
@@ -287,6 +303,18 @@ private Q_SLOTS:
         QCOMPARE(box.length(), 6);
     }
 
+    void countsAPasswordsCharactersAroundTheCursor()
+    {
+        TextBox box;
+        focusBox(box, password);
+        box.surroundingText("secret", 6, 6);
+        QCOMPARE(box.done(), Change::None);
+        box.moveCursor(-1);
+        QCOMPARE(box.lengthAfter(), 1);
+        QCOMPARE(box.length(), 6);
+        QCOMPARE(box.textAfter(), QString());
+    }
+
     void keepsToTheAppsWord()
     {
         TextBox box;
@@ -294,25 +322,31 @@ private Q_SLOTS:
         box.typed(u"é"_s);
         box.surroundingText("ab", 2, 2);
         QCOMPARE(box.done(), Change::None);
-        QCOMPARE(box.takeBefore(), 1);
+        QCOMPARE(box.textBefore(), u"ab"_s);
         // A cursor past the end, or text cut in the middle of a character.
         box.surroundingText("ab", 99, 99);
         QCOMPARE(box.done(), Change::None);
-        QCOMPARE(box.takeBefore(), 1);
+        QCOMPARE(box.textBefore(), u"ab"_s);
         box.surroundingText("\xa9z", 1, 1);
         QCOMPARE(box.done(), Change::None);
-        QCOMPARE(box.takeBefore(), 1);
+        box.takeBefore();
+        QCOMPARE(box.length(), 1);
     }
 
-    void knowsWhatIsSelected()
+    // Delete takes all that's selected, and an arrow goes to one of its ends:
+    // only the app knows what's left.
+    void waitsForTheAppsWordOnWhatIsSelected()
     {
         TextBox box;
         focusBox(box);
         box.surroundingText("hello", 5, 0);
         QCOMPARE(box.done(), Change::None);
-        QVERIFY(box.hasSelection());
-        box.typed(u"x"_s);
-        QVERIFY(!box.hasSelection());
+        box.takeBefore();
+        QCOMPARE(box.textBefore(), u"hello"_s);
+        box.surroundingText("hello", 5, 0);
+        QCOMPARE(box.done(), Change::None);
+        box.moveCursor(-1);
+        QCOMPARE(box.textBefore(), u"hello"_s);
     }
 };
 

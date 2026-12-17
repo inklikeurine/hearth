@@ -51,6 +51,13 @@ wtype abé
 key BackSpace
 key BackSpace
 check "Backspace takes whole characters" logged_times "text a" 2
+# From "l" to the Left key, and back.
+for way in Down Down Left Left Left Return; do key "$way"; done
+wtype z
+check "the Left key moves the cursor" logged "text za"
+for way in Right Right Right Up Up; do key "$way"; done
+key BackSpace
+check "  Backspace deletes before it" logged_times "text a" 3
 wtype -M ctrl -k a -m ctrl
 wtype z
 check "shortcuts reach the app" logged "text z"

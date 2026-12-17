@@ -192,7 +192,7 @@ private Q_SLOTS:
         Q_EMIT m->link.done();
         m->link.tap(26); // [, which a US keyboard has
         m->keyboard.backspace();
-        QCOMPARE(m->link.asked, QStringList({ u"key 26 1"_s, u"key 26 0"_s, u"delete 1"_s }));
+        QCOMPARE(m->link.asked, QStringList({ u"key 26 1"_s, u"key 26 0"_s, u"delete"_s }));
     }
 
     void backspaceDeletesOneCharacter()
@@ -205,7 +205,7 @@ private Q_SLOTS:
         m->keyboard.backspace();
         // Before the app has said anything about the last one.
         m->keyboard.backspace();
-        QCOMPARE(m->link.asked, QStringList({ u"delete 1"_s, u"delete 2"_s, u"delete 1"_s }));
+        QCOMPARE(m->link.asked, QStringList({ u"delete"_s, u"delete"_s, u"delete"_s }));
     }
 
     void backspaceDeletesWhatIsSelected()
@@ -214,7 +214,24 @@ private Q_SLOTS:
         Q_EMIT m->link.surroundingText("hello", 5, 0);
         Q_EMIT m->link.done();
         m->keyboard.backspace();
-        QCOMPARE(m->link.asked, QStringList({ u"type  "_s, u"delete 1"_s }));
+        QCOMPARE(m->link.asked, QStringList({ u"delete"_s }));
+    }
+
+    void theCursorKeysMoveTheCursor()
+    {
+        showIt();
+        m->link.boxSays(u"aé"_s, u"b"_s);
+        const auto press = [this](KeyAction::Kind action) {
+            m->keyboard.keys()->pressKey(m->keyboard.keys()->keys().find(action));
+        };
+        // Before the app has said anything about the last one.
+        press(KeyAction::CursorLeft);
+        press(KeyAction::CursorLeft);
+        QCOMPARE(m->keyboard.textBefore(), QString());
+        QCOMPARE(m->keyboard.textAfter(), u"aéb"_s);
+        press(KeyAction::CursorRight);
+        QCOMPARE(m->keyboard.textBefore(), u"a"_s);
+        QCOMPARE(m->link.asked, QStringList({ u"left"_s, u"left"_s, u"right"_s }));
     }
 
     void backspaceInATerminalIsText()
@@ -229,7 +246,7 @@ private Q_SLOTS:
         showIt();
         m->keyboard.close();
         m->keyboard.backspace();
-        QCOMPARE(m->link.asked, QStringList({ u"delete 1"_s }));
+        QCOMPARE(m->link.asked, QStringList({ u"delete"_s }));
     }
 
     void doesNothingWithNoTextBox()
@@ -339,7 +356,7 @@ private Q_SLOTS:
         // The box is still there, so Backspace still deletes.
         QVERIFY(shell.textBoxFocused());
         shell.sendBackspace();
-        QTRY_COMPARE(m->link.asked, QStringList({ u"delete 1"_s }));
+        QTRY_COMPARE(m->link.asked, QStringList({ u"delete"_s }));
         m->link.leaveBox();
         QTRY_VERIFY(!shell.textBoxFocused());
         // Goes before the shell does.

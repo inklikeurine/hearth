@@ -48,7 +48,9 @@ Keyboard::Keyboard(
 
     connect(&m_keys, &KeyboardModel::typed, this, &Keyboard::type);
     connect(&m_keys, &KeyboardModel::backspace, this, &Keyboard::backspace);
-    connect(&m_keys, &KeyboardModel::enter, link, &CompositorLink::pressEnter);
+    connect(&m_keys, &KeyboardModel::enter, link,
+        [link] { link->pressKey(CompositorLink::AppKey::Enter); });
+    connect(&m_keys, &KeyboardModel::cursorMoved, this, &Keyboard::moveCursor);
     connect(&m_keys, &KeyboardModel::close, this, &Keyboard::close);
     connect(&m_keys, &KeyboardModel::pressed, &m_rules, &KeyRules::pressedOnScreen);
 
@@ -150,13 +152,21 @@ void Keyboard::backspace()
         Q_EMIT textChanged();
         return;
     }
-    if (m_box.hasSelection()) {
-        // Typing replaces what's selected in every app. Deleting next to a
-        // selection means something else in each.
-        type(u" "_s);
-    }
-    m_link->deleteBefore(m_box.takeBefore());
+    // As a key, not as a request to delete text: Firefox doesn't say what's
+    // selected, and refuses the request when all of it is.
+    m_link->pressKey(CompositorLink::AppKey::Backspace);
+    m_box.takeBefore();
     Q_EMIT textChanged();
+}
+
+void Keyboard::moveCursor(Direction direction)
+{
+    if (m_box.isFocused()) {
+        const bool left = direction == Direction::Left;
+        m_link->pressKey(left ? CompositorLink::AppKey::Left : CompositorLink::AppKey::Right);
+        m_box.moveCursor(left ? -1 : 1);
+        Q_EMIT textChanged();
+    }
 }
 
 void Keyboard::press(const GrabbedKey &key)

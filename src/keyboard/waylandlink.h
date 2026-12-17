@@ -24,8 +24,7 @@ public:
     static void makeStrip(QQuickWindow *window);
 
     void type(const QString &text) override;
-    void deleteBefore(int bytes) override;
-    void pressEnter() override;
+    void pressKey(AppKey key) override;
     void passOn(uint32_t code, bool pressed) override;
     void setGrab(bool on) override;
 

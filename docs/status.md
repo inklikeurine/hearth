@@ -74,7 +74,9 @@ These are Claude's technical calls, built and in use. The lead can overturn any 
 **On-screen keyboard**
 - When a box counts as a text box: once it has shown a cursor, the keyboard follows the cursor; before that, the box's own text counts; its kind alone counts only when the compositor says nothing about cursors. Risk: an app that gives neither a cursor nor its text gets no keyboard.
 - A real keyboard's keys reach the app as key presses, not typed text: Firefox dropped letters the other way.
-- Backspace deletes one whole character. In terminals it's sent as a key.
+- Delete presses a real Backspace in the app, so the app deletes what's selected, or one character. Asking the app to delete text didn't work in Firefox: it refuses when all of a box's text is selected, as it is when its address bar opens. The press has Num Lock held down, so labwc, which catches Backspace, lets it through. Terminals get Backspace as text.
+- Two keys, Left and Right, move the text box's cursor one character, beside Space in the grids. The remote's own arrows move the highlight.
+- Firefox doesn't say what's selected, so the line above the keys then shows the cursor at the front. Typing replaces the text, Delete clears it, and Right goes to its end.
 - The box's text is kept in memory only while the box has focus, for the line above the keys, and never logged. A password box's text isn't kept at all: only how many characters it has, for the dots. A long password shows as many dots as fit. A box that never says what it is gets the same, as it might be a password box: Qt 6.11 and older say it only when their window takes focus, and labwc passes on nothing after that ([#20](https://github.com/inklikeurine/hearth/issues/20)). In such an app the dots count only what the on-screen keyboard typed, and don't start again when focus moves to another box.
 - With the line, the strip may take up to half the screen's height at the usual text size (it was 40%): 508 of 1080 pixels now.
 - Nothing typed reaches the shell or the session log.

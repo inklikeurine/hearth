@@ -21,8 +21,13 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
-// Linux's number for Enter.
+// Linux's numbers for the keys.
 constexpr uint32_t enterKey = 28;
+constexpr uint32_t backspaceKey = 14;
+constexpr uint32_t leftKey = 105;
+constexpr uint32_t rightKey = 106;
+// Num Lock's modifier, in the US keymap.
+constexpr uint32_t numLock = 1U << 4U;
 constexpr uint32_t xkbKeymap = 1;
 
 // What the compositor offers.
@@ -395,19 +400,32 @@ void WaylandLink::type(const QString &text)
     }
 }
 
-void WaylandLink::deleteBefore(int bytes)
+void WaylandLink::pressKey(AppKey key)
 {
-    if (d) {
-        d->delete_surrounding_text(uint32_t(bytes), 0);
-        d->commit(d->serial);
+    if (!d) {
+        return;
     }
-}
-
-void WaylandLink::pressEnter()
-{
-    if (d) {
-        d->own->press(enterKey, true);
-        d->own->press(enterKey, false);
+    const auto tap = [this](uint32_t code) {
+        d->own->press(code, true);
+        d->own->press(code, false);
+    };
+    switch (key) {
+    case AppKey::Enter:
+        tap(enterKey);
+        break;
+    case AppKey::Backspace:
+        // labwc catches a plain Backspace and sends it back here. One with Num
+        // Lock held down isn't the key it's looking for, and is to every app.
+        d->own->setModifiers({ numLock, 0, 0, 0 });
+        tap(backspaceKey);
+        d->own->letGoOfModifiers();
+        break;
+    case AppKey::Left:
+        tap(leftKey);
+        break;
+    case AppKey::Right:
+        tap(rightKey);
+        break;
     }
 }
 

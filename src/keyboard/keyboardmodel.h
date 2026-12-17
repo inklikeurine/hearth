@@ -75,6 +75,8 @@ Q_SIGNALS:
     void typed(const QString &text);
     void backspace();
     void enter();
+    // The text box's cursor, not the highlight.
+    void cursorMoved(Direction direction);
     void close();
 
     void currentIndexChanged();

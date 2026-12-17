@@ -2,22 +2,29 @@
 #include "textbox.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
-// How many bytes each character takes in UTF-8, one number for each.
-QList<quint8> characterSizes(QByteArrayView text)
+int countCharacters(QByteArrayView text)
 {
-    QList<quint8> sizes;
-    for (const char byte : text) {
-        const bool continues = (static_cast<uchar>(byte) & 0xc0U) == 0x80U;
-        if (continues && !sizes.isEmpty()) {
-            ++sizes.back();
-        } else {
-            sizes.append(1);
-        }
-    }
-    return sizes;
+    // Each has one byte that doesn't continue another.
+    return int(std::count_if(text.begin(), text.end(),
+        [](char byte) { return (static_cast<uchar>(byte) & 0xc0U) != 0x80U; }));
+}
+
+// A character outside the Basic Multilingual Plane is two UTF-16 units.
+int lastCharacterSize(const QString &text)
+{
+    const bool pair = text.size() > 1 && text.back().isLowSurrogate()
+        && text.at(text.size() - 2).isHighSurrogate();
+    return pair ? 2 : 1;
+}
+int firstCharacterSize(const QString &text)
+{
+    const bool pair
+        = text.size() > 1 && text.front().isHighSurrogate() && text.at(1).isLowSurrogate();
+    return pair ? 2 : 1;
 }
 
 } // namespace
@@ -41,8 +48,8 @@ void TextBox::surroundingText(const QByteArray &text, qsizetype cursor, qsizetyp
     const QByteArrayView before = QByteArrayView(text).first(end);
     const QByteArrayView after = QByteArrayView(text).sliced(end);
     m_pending.surrounding = true;
-    m_pending.sizesBefore = characterSizes(before);
-    m_pending.countAfter = int(characterSizes(after).size());
+    m_pending.countBefore = countCharacters(before);
+    m_pending.countAfter = countCharacters(after);
     // Kept only until "done", when a sensitive box drops it.
     m_pending.before = QString::fromUtf8(before);
     m_pending.after = QString::fromUtf8(after);
@@ -70,7 +77,7 @@ TextBox::Change TextBox::done()
         m_cursorKnown = false;
         m_cursorSeen = false;
         m_content = ContentType();
-        m_sizesBefore.clear();
+        m_countBefore = 0;
         m_countAfter = 0;
         m_before.clear();
         m_after.clear();
@@ -78,7 +85,7 @@ TextBox::Change TextBox::done()
     }
     if (m_active && now.surrounding) {
         m_sentText = true;
-        m_sizesBefore = now.sizesBefore;
+        m_countBefore = now.countBefore;
         m_countAfter = now.countAfter;
         m_before = now.before;
         m_after = now.after;
@@ -111,26 +118,43 @@ TextBox::Change TextBox::cursor(bool present)
 
 void TextBox::typed(const QString &text)
 {
-    m_sizesBefore += characterSizes(text.toUtf8());
+    m_countBefore += countCharacters(text.toUtf8());
     m_before += text;
     m_selection = false;
     forgetSecrets();
 }
 
-int TextBox::takeBefore()
+void TextBox::takeBefore()
 {
-    if (!m_before.isEmpty()) {
-        // A character outside the Basic Multilingual Plane is two UTF-16 units.
-        const bool pair = m_before.size() > 1 && m_before.back().isLowSurrogate()
-            && m_before.at(m_before.size() - 2).isHighSurrogate();
-        m_before.chop(pair ? 2 : 1);
+    if (std::exchange(m_selection, false)) {
+        // What's selected goes instead. The app says what's left.
+        return;
     }
-    if (m_sizesBefore.isEmpty()) {
-        return 1;
+    if (m_countBefore > 0) {
+        --m_countBefore;
     }
-    const int size = m_sizesBefore.back();
-    m_sizesBefore.removeLast();
-    return size;
+    m_before.chop(lastCharacterSize(m_before));
+}
+
+void TextBox::moveCursor(int step)
+{
+    if (std::exchange(m_selection, false)) {
+        // It goes to an end of what's selected. The app says which.
+        return;
+    }
+    if (step < 0 && m_countBefore > 0) {
+        --m_countBefore;
+        ++m_countAfter;
+        const int size = lastCharacterSize(m_before);
+        m_after.prepend(m_before.last(std::min(qsizetype(size), m_before.size())));
+        m_before.chop(size);
+    } else if (step > 0 && m_countAfter > 0) {
+        ++m_countBefore;
+        --m_countAfter;
+        const int size = firstCharacterSize(m_after);
+        m_before += m_after.first(std::min(qsizetype(size), m_after.size()));
+        m_after.remove(0, size);
+    }
 }
 
 void TextBox::forgetSecrets()

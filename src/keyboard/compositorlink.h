@@ -17,9 +17,10 @@ public:
 
     // Puts text into the text box.
     virtual void type(const QString &text) = 0;
-    // Deletes this many bytes of text before the cursor.
-    virtual void deleteBefore(int bytes) = 0;
-    virtual void pressEnter() = 0;
+    // Presses one of the keyboard's own keys in the app. Never Back, Home and
+    // such: the compositor keeps those.
+    enum class AppKey { Enter, Backspace, Left, Right };
+    virtual void pressKey(AppKey key) = 0;
     // A grabbed key, for the app after all.
     virtual void passOn(uint32_t code, bool pressed) = 0;
     // While on, keys come here instead of the app.

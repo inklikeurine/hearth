@@ -31,6 +31,8 @@ class Keyboard : public QObject {
     Q_PROPERTY(QString textBefore READ textBefore NOTIFY textChanged)
     Q_PROPERTY(QString textAfter READ textAfter NOTIFY textChanged)
     Q_PROPERTY(int length READ length NOTIFY textChanged)
+    // How many of them are after the cursor.
+    Q_PROPERTY(int lengthAfter READ lengthAfter NOTIFY textChanged)
     Q_PROPERTY(KeyboardModel *keys READ keys CONSTANT)
     Q_PROPERTY(KeyboardSettings *settings READ settings CONSTANT)
 
@@ -59,6 +61,10 @@ public:
     {
         return m_box.length();
     }
+    [[nodiscard]] int lengthAfter() const
+    {
+        return m_box.lengthAfter();
+    }
     [[nodiscard]] KeyboardModel *keys()
     {
         return &m_keys;
@@ -83,6 +89,7 @@ private:
     void openKeys();
     void setShown(bool shown);
     void type(const QString &text);
+    void moveCursor(Direction direction);
     void press(const GrabbedKey &key);
     void release(uint32_t code);
     void letGoOfKeys();

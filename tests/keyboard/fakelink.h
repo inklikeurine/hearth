@@ -19,13 +19,11 @@ public:
     {
         asked << QStringLiteral("type ") + text;
     }
-    void deleteBefore(int bytes) override
+    void pressKey(AppKey key) override
     {
-        asked << QStringLiteral("delete %1").arg(bytes);
-    }
-    void pressEnter() override
-    {
-        asked << QStringLiteral("enter");
+        static const QStringList names { QStringLiteral("enter"), QStringLiteral("delete"),
+            QStringLiteral("left"), QStringLiteral("right") };
+        asked << names.at(int(key));
     }
     void passOn(uint32_t code, bool pressed) override
     {
