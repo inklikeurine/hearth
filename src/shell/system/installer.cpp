@@ -113,7 +113,8 @@ void Installer::listDrives()
                 { u"node"_s, drive.value("node"_L1).toString() },
                 { u"name"_s, name },
                 { u"size"_s, size(drive.value("sizeBytes"_L1).toInteger()) },
-                { u"fits"_s, drive.value("fit"_L1).toString() == "enough_free_space"_L1 },
+                // The install erases the drive, so one that's merely full fits.
+                { u"fits"_s, drive.value("fit"_L1).toString() != "disk_too_small"_L1 },
                 { u"minimum"_s, size(drive.value("minimalSizeBytes"_L1).toInteger()) },
             });
         },

@@ -81,7 +81,10 @@ private Q_SLOTS:
         PretendSysInstall sysinstall(path());
         sysinstall.replies = {
             R"({"parameters":{"node":"/dev/sda","vendor":"ATA ","model":"Seagate","sizeBytes":500107862016,"fit":"enough_free_space","minimalSizeBytes":16375628288},"continues":true})",
-            R"({"parameters":{"node":"/dev/mmcblk0","sizeBytes":8000000000,"fit":"disk_too_small","minimalSizeBytes":16375628288}})",
+            R"({"parameters":{"node":"/dev/mmcblk0","sizeBytes":8000000000,"fit":"disk_too_small","minimalSizeBytes":16375628288},"continues":true})",
+            // A drive with another system on it, which the install erases: the
+            // minimum counts what's there (the OptiPlex, 2026-12-16).
+            R"({"parameters":{"node":"/dev/sdb","model":"Used","sizeBytes":500107862016,"fit":"insufficient_free_space","needFreeBytes":15745417216,"minimalSizeBytes":515853271552}})",
         };
         Installer &installer = *this->installer();
         QSignalSpy listed(&installer, &Installer::listed);
@@ -91,7 +94,7 @@ private Q_SLOTS:
             u"io.systemd.SysInstall.ListCandidateDevices"_s);
         QVERIFY(sysinstall.lastCall.value("more"_L1).toBool());
         const QVariantList drives = installer.drives();
-        QCOMPARE(drives.size(), 2);
+        QCOMPARE(drives.size(), 3);
         const QVariantMap disk = drives.at(0).toMap();
         QCOMPARE(disk.value(u"node"_s).toString(), u"/dev/sda"_s);
         QCOMPARE(disk.value(u"name"_s).toString(), u"ATA Seagate"_s);
@@ -101,6 +104,7 @@ private Q_SLOTS:
         QCOMPARE(card.value(u"name"_s).toString(), u"/dev/mmcblk0"_s);
         QVERIFY(!card.value(u"fits"_s).toBool());
         QCOMPARE(card.value(u"minimum"_s).toString(), u"16 GB"_s);
+        QVERIFY(drives.at(2).toMap().value(u"fits"_s).toBool());
     }
 
     void installsWithProgress()
