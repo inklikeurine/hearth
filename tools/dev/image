@@ -137,7 +137,7 @@ print(esp["start"] * table.get("sectorsize", 512))')"
         -drive "if=pflash,format=raw,file=$test/vars.fd" \
         -drive "if=virtio,format=raw,file=$test/disk.raw" \
         -smbios "type=11,value=io.systemd.credential.binary:ssh.authorized_keys.root=$(base64 -w0 "$test/key.pub")" \
-        -smbios "type=11,value=io.systemd.stub.kernel-cmdline-extra=systemd.wants=sshd.service" \
+        -smbios "type=11,value=io.systemd.stub.kernel-cmdline-extra=systemd.wants=sshd.service console=tty0 console=ttyS0" \
         -netdev "user,id=net,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=net \
         -device virtio-vga -display none -serial "file:$test/serial.log" \
         -daemonize -pidfile "$test/qemu.pid"
