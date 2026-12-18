@@ -96,17 +96,17 @@ check "only the exact word counts" menu_closed
 
 echo "== at-boot: the version to go back to"
 box 0.2.0 hearth.recovery
-touch "$work/root/boot/EFI/Linux/hearth_0.1.0.efi" "$work/root/boot/EFI/Linux/hearth_0.2.0+2-1.efi"
+touch "$work/root/boot/EFI/Linux/hearth_0.1.0.efi" "$work/root/boot/EFI/Linux/hearth_0.2.0+1-1.efi"
 helper at-boot
 check "the older version is offered" has run/hearth/previous-version 0.1.0
 box 0.2.0 hearth.recovery
-touch "$work/root/boot/EFI/Linux/hearth_0.2.0.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+0-3.efi"
+touch "$work/root/boot/EFI/Linux/hearth_0.2.0.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+0-2.efi"
 helper at-boot
 check "a newer one isn't" has run/hearth/previous-version ""
 box 0.3.0 hearth.recovery
 mkdir -p "$work/root/var/lib/hearth"
 echo 0.2.0 >"$work/root/var/lib/hearth/bad-versions"
-touch "$work/root/boot/EFI/Linux/hearth_0.2.0+0-3.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0.efi"
+touch "$work/root/boot/EFI/Linux/hearth_0.2.0+0-2.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0.efi"
 helper at-boot
 check "nor one that failed to boot" has run/hearth/previous-version ""
 box 0.2.0

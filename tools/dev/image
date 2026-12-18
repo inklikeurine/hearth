@@ -284,7 +284,7 @@ update_test() {
     [[ "$running" == "$to" ]] || { echo "update-test: running $running, not $to"; fail; }
 
     # systemd-bless-boot marks a good start by taking the tries out of the boot
-    # file's name: hearth_VERSION+2-1.efi becomes hearth_VERSION.efi.
+    # file's name: hearth_VERSION+1-1.efi becomes hearth_VERSION.efi.
     local good=0
     for ((i = 0; i < 24; i++)); do
         ssh_test "test -e \"\$(bootctl --print-boot-path)/EFI/Linux/hearth_$to.efi\"" && { good=1; break; }

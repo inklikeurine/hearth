@@ -11,7 +11,7 @@
 #                       when they started failing, for the shell
 #                       (/var/lib/hearth/failing-since); one that works, or
 #                       updates paused or off, clears it
-#   update after-boot   note a version that failed its three tries and was
+#   update after-boot   note a version that failed its two tries and was
 #                       rolled back, so it's never installed again and the shell
 #                       can say so (hearth-after-boot.service)
 #   update wait-home    hold the boot's good mark until the shell shows the home

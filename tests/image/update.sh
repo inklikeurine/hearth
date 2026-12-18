@@ -130,7 +130,7 @@ check "Hearth's own server again: no transfer files of its own" grep -qx -- "--j
 
 echo "== after-boot"
 box 0.2.0 ""
-touch "$work/root/boot/EFI/Linux/hearth_0.2.0.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+0-3.efi"
+touch "$work/root/boot/EFI/Linux/hearth_0.2.0.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+0-2.efi"
 helper after-boot
 check "a rolled-back version is remembered" has var/lib/hearth/bad-versions 0.3.0
 check "  and the shell can say so" has var/lib/hearth/rolled-back 0.3.0
@@ -140,7 +140,7 @@ check "  once" has var/lib/hearth/bad-versions 0.3.0
 check "  and said once" missing var/lib/hearth/rolled-back
 
 box 0.2.0 ""
-touch "$work/root/boot/EFI/Linux/hearth_0.1.0+0-3.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+2-1.efi"
+touch "$work/root/boot/EFI/Linux/hearth_0.1.0+0-2.efi" "$work/root/boot/EFI/Linux/hearth_0.3.0+1-1.efi"
 helper after-boot
 check "an older version, or one with tries left, isn't a rollback" missing var/lib/hearth/bad-versions
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # A boot counts as good only once the home screen shows. If it doesn't, a
-# version on trial restarts, and after three tries systemd-boot goes back to the
+# version on trial restarts, and after two tries systemd-boot goes back to the
 # version before it.
 [Unit]
 # Not while installing from the stick.

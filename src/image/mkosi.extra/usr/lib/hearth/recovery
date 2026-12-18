@@ -93,7 +93,7 @@ at_boot() {
         why="chosen at the boot menu"
     elif [[ ! -e "$counting" ]]; then
         # A boot on trial isn't counted: systemd-boot goes back a version by
-        # itself after three tries.
+        # itself after two tries.
         count="$(cat "$failed" 2>/dev/null || true)"
         [[ "$count" =~ ^[0-9]+$ ]] || count=0
         if ((count >= 3)); then
