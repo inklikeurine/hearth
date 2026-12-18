@@ -74,7 +74,7 @@ The following features are classified as "nice to have".
 Decided ([Heavy accessibility in 2.0.0](decisions/0019-heavy-accessibility-in-2-0.md)):
 - 2.0.0: screen reader (with "hold Back for 5 seconds" at first boot), colour filters, dialogue boost. Zoom and a separate simple layout are dropped.
 - 1.0.0: text size, high-contrast themes, reduced motion; mono audio and balance; slower key repeat, ignoring accidental double presses, longer hold times; never colour as the only signal, no more than three flashes a second.
-- Captions are left to each app.
+- Captions are left to each app. Open: whether Hearth adds its own subtitle setting ([#67](https://github.com/inklikeurine/hearth/issues/67)).
 
 Agreed (the lead), also in 1.0.0: fewer rows and bigger tiles; reduce transparency (2026-11-25).
 
@@ -87,7 +87,7 @@ English only until 1.0.0, scoped so 1.0.0 doesn't block other languages. Hearth'
 
 ## 3. Component map
 
-Each part is a milestone in the [roadmap](roadmap.md).
+Each major part has its own milestone in the [roadmap](roadmap.md) (the lead, 2026-12-18). Finalize UI redraws every screen the user sees outside apps, so it has no components of its own here.
 
 | Part | Components | Runs as |
 |---|---|---|
@@ -96,9 +96,14 @@ Each part is a milestone in the [roadmap](roadmap.md).
 | OS image and releases | Repo and code checks · Image build · Boot and updates · Installer · Recovery and diagnostics · Network and permission rules · CI · Publishing | Build: GitHub Actions or the lead's machine. Box: system |
 | Profiles | Login screen · Profiles service · DNS filter · Screen-time keeper · Parental-control screens | System services, the `greeter` user, screens in the session |
 | Hardware | Hardware check · Hardware add-ons · Gamepads and HDMI-CEC · Power and sleep | System |
-| Settings and setup | Settings app · First-boot wizard · Apps | Screens in the session |
+| Accessibility options | The 1.0.0 accessibility set, across every screen | Screens in the session |
+| Installing apps | App store · Who may install · Media apps and network shares | Screens in the session, Flatpak's system service |
+| Menu API | Menu Contribution API, version 1 (internal) | The shell, on the session bus |
+| Settings and setup | Settings app · First-boot wizard | Screens in the session |
+| Security hardening | SELinux enforcing · Release builds · Signing key | Build and system |
+| Update server | Update source | A server the lead runs |
 | Docs and help | Help pages · Install guide · User and contributor docs | — |
-| Phone (2.0.0) | Phone features | The profile's user |
+| Phone (2.0.0, in Future releases) | Phone features | The profile's user |
 
 How the parts talk:
 
@@ -202,7 +207,7 @@ Agreed (the lead):
 - The next row's sliver is cut to 30% (2026-12-01).
 - Rows sit 25% closer together: half a gap under each tile (2026-12-02).
 
-Agreed (the lead, 2026-12-12): celebrations for birthdays, holidays and seasons; off by default. What they and the particles look like waits for UI work in a later milestone: Settings and setup (Claude's pick). Not built.
+Agreed (the lead, 2026-12-12): celebrations for birthdays, holidays and seasons; off by default. What they and the particles look like waits for the Finalize UI milestone (the lead, 2026-12-18). Not built.
 
 ### Overlays
 
@@ -236,7 +241,7 @@ Detail: Bigscreen's input handler compared, what the air mouse sends ([keyboard 
 Does: the overlay the Menu button opens: a system section always, an app section when the app in front has contributed items. The Menu Contribution API is how apps add items. It isn't Settings (below).
 Talks to: apps over D-Bus, web apps through `hearth-web-bridge`, MPRIS for media controls.
 
-- Hearth owns the menu. Apps add items through a Menu Contribution API, in 1.0.0, used by Hearth's own screens and by web apps. A public SDK for app makers comes after 1.0.0.
+- Hearth owns the menu. Apps add items through a Menu Contribution API, built in the Menu API milestone and used by Hearth's own screens and by web apps. Version 1 is internal and may change. The version for outside app makers, with a public SDK, is in the Future releases milestone (the lead, 2026-12-18).
 - The lead's design notes: apps send structured data only; name and icon come from the installed manifest; Hearth enforces limits and owns presentation; the app reports state and requests changes; no toolkit or compositor dependency ([Menu Contribution API](menu-api.md)).
 
 Agreed for now (the lead, 2026-11-24):
@@ -587,11 +592,14 @@ Decided: a first-boot wizard.
 
 ### Apps
 
-Does: install, update and remove Flatpaks from Flathub; launch them full screen.
+Does: install, update and remove Flatpaks from Flathub; launch them full screen. Built in the Installing apps milestone, with the Settings app's Apps page.
 
 - Flatpak is fully supported for every app that isn't Hearth's own.
 - Agreed (the lead, 2026-12-12): an app is installed once for the whole box; each profile keeps its own app data and logins.
 - Agreed (the lead, 2026-12-12): apps Hearth preinstalls move to a new version only through a release the lead approves; apps a user installs update straight from Flathub.
+
+- Open: who may install apps, and whether only an admin installs for the whole box ([#66](https://github.com/inklikeurine/hearth/issues/66)).
+- Open: which store app does the installing. The lead is looking at a Flatpak store such as Bazaar for now (2026-12-18).
 
 Detail: preinstalling, offline installs and Fedora's Flatpak defaults: [OS image](learnings/os-image.md#apps-beyond-firefox-t).
 

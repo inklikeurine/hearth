@@ -2,6 +2,8 @@
 
 *The rules are the lead's: the design notes of 2026-11-20 and the answers of 2026-12-12 below. The message format (field names, the D-Bus members) and the limits not marked as the lead's are Claude's draft. The shell follows this page; what's untested is in [status](status.md).*
 
+Version 1 is for Hearth's own screens and web apps, and may change until the version for outside app makers, which is in the roadmap's Future releases milestone (the lead, 2026-12-18).
+
 ## The lead's design notes (2026-11-20)
 
 The Menu button opens one overlay drawn by Hearth: a system section always (a way into Settings, power, network state, profile switcher) and an app section when an app is open. The app sends a small structured description over a local channel (D-Bus for native apps, the Firefox extension's native-messaging channel for web apps); it never draws into the menu.
@@ -12,7 +14,7 @@ The Menu button opens one overlay drawn by Hearth: a system section always (a wa
 4. Bounded: Hearth enforces limits on depth, item count, label length, update rate and payload size.
 5. Request, not command: the app reports its state ("paused at 12:34") and asks for changes ("pause"); Hearth decides whether to honour them.
 
-The lead's idea (2026-11-22): Moonfin, the Jellyfin client the lead is considering, as a first outside app for the public SDK after 1.0.0.
+The lead's idea (2026-11-22): Moonfin, the Jellyfin client the lead is considering, as a first outside app for the public SDK, in Future releases.
 
 ## Agreed (the lead, 2026-12-12)
 
