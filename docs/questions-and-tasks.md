@@ -68,7 +68,7 @@ New prompts go here, written for a fresh chat with the context block above.
 ## Checks still to run
 
 Most open checks are answered by building the part that needs them, with that part's tests; each learnings doc's "Still to test" names them. The rest run in three passes (Claude's sorting, recorded at the lead's request, 2026-12-10; the passes' contents are the lead's choices where marked):
-- **Milestone 2, the OptiPlex on a TV:** the real-stick install, then boot, update, roll back and recovery; the shell on a real screen; the menu over playing video. Sound to the TV and a first RAM reading come with it.
+- **Milestone 2, the OptiPlex on a TV:** sound to the TV (so far only through the box's own speaker), a first RAM reading, and saving logs to a real stick ([#60](https://github.com/inklikeurine/hearth/issues/60)). The install, update, rollback, recovery menu, real screen and menu over video were checked on 2026-12-16 and 17 ([#15](https://github.com/inklikeurine/hearth/issues/15)).
 - **Before alpha:** RAM and speed with web apps running, on the ThinkCentre (the floor box, the lead, 2026-12-10) and on the OptiPlex limited to 4 GB (`mem=4G`, the lead, 2026-12-07); SELinux enforcing in a VM, with the denial log read after each VM test until then (the lead, 2026-12-10); the egress test in CI (the lead, 2026-12-10).
 - **1.0.0, on a TV from a sofa:** text sizes, safe margins, colour range on each graphics maker.
 

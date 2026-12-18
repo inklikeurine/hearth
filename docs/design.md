@@ -385,6 +385,7 @@ Does: systemd-boot with boot counting, sysupdate's transfer files, the good-boot
 - The boot file is `Mode=0644`, or rollback never happens ([OS image](learnings/os-image.md)).
 - Hearth's own settings live in `/usr`, which each version replaces; `/etc` is copied from the image once, on first boot, and belongs to the box (Claude's pick, taken by the lead 2026-11-24). What that leaves out of updates: [#28](https://github.com/inklikeurine/hearth/issues/28), for later.
 - Agreed (the lead, 2026-12-13): `/etc/selinux` is a link to the image's copy, so each update brings its own SELinux policy and a rollback the one before.
+- Agreed (the lead, 2026-12-17): a version that doesn't reach the home screen gets 2 tries, not 3, before the box goes back to the one before; each try waits 2 or 3 minutes for the home screen (3 today; [#63](https://github.com/inklikeurine/hearth/issues/63)).
 
 ### Installer
 
@@ -393,6 +394,7 @@ Does: the "Installer" boot profile running `systemd-sysinstall`, and the Hearth 
 - No flasher of our own. The box installs from an "Installer" boot profile running `systemd-sysinstall`, driven by a Hearth page ([Installer](decisions/0005-installer-boot-profile-sysinstall.md)).
 - The default profile is made in the install flow.
 - systemd 262, in Fedora 45, gives sysinstall an API with a drive list and progress; the Hearth page can use it, with a polkit rule for the installer page only ([OS image](learnings/os-image.md)). Claude's proposal.
+- Agreed (the lead, 2026-12-17): when the install is done, the page asks for the USB stick to be taken out, and the box restarts by itself once it's gone; a Turn off button stays as the fallback. If restarting by itself can't be made to work, the page asks for the stick and then a Restart that works once it's out, rather than Turn off alone ([#55](https://github.com/inklikeurine/hearth/issues/55)).
 
 ### Recovery and diagnostics
 
@@ -408,6 +410,8 @@ Agreed (the lead, 2026-12-09), from Claude's proposal:
 ### Network and permission rules
 
 Agreed (the lead, 2026-12-07), from Claude's proposal: a firewall that keeps home-network services on the home network; polkit rules for privileged actions; mDNS on, home network only; SSH off unless Developer mode turns it on, keys only; the DNS filter for this box only (sharing it with the home network is opt-in); Bluetooth discoverable only while the pairing page is open.
+
+Agreed (the lead, 2026-12-17): development and CI images come with SSH on and the lead's public key as the one login, so a box installed from a development stick can be reached ([#51](https://github.com/inklikeurine/hearth/issues/51)); release builds leave both out ([#52](https://github.com/inklikeurine/hearth/issues/52)). Why: there are no other contributors and no installed boxes yet. Turned down: the installer copying signed add-ons from the stick, and copying an add-on by hand after each install.
 
 ### CI
 

@@ -41,6 +41,8 @@ text-input v3's `set_surrounding_text` carries the box's text with the cursor an
 
 So the line above the keys shows exactly what an app sends, and adds what the on-screen keyboard types at once, before the app's word arrives. In SDL apps it shows only what the on-screen keyboard typed since the box took focus: letters from a real keyboard don't show.
 
+- Firefox ignores the input method's request to delete text (`delete_surrounding_text`) when all of a box's text is selected, as it is when its address bar opens; a Backspace key press through virtual-keyboard v1 deletes the selection [T, 2026-12-16]. labwc's binding for a plain Backspace catches that press too, unless a modifier it doesn't bind, such as Num Lock's, is held [T].
+
 ### SDL apps without a text area
 - SDL 3.2 on Wayland: starting text input enables text-input v3 and sends the box's kind; it sends a cursor rectangle only once the app has set a text area (`SDL_SetTextInputArea`) [C] ([SDL_waylandkeyboard.c](https://github.com/libsdl-org/SDL/blob/release-3.2.x/src/video/wayland/SDL_waylandkeyboard.c)).
 - Without one, Hearth's keyboard sees no text box and doesn't open: the session test's SDL app with its text area taken out [T, 2026-12-12]. With one, it opens and types, as the session test checks.

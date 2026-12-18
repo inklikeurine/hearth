@@ -102,11 +102,11 @@ Untagged cells come from bifrost's records [B]; [T] cells were checked on the Op
 | Model | Dell OptiPlex 3080 Micro (`D14U002`) | Lenovo ThinkCentre M910q Tiny (`10MUS33K00`) |
 | CPU, graphics | Core i5-10500T (10th gen, Comet Lake; 6 cores, 12 threads), UHD Graphics 630 (PCI ID `8086:9bc8`) [T]. No AV1 decode [M] | Core i5-7500T, HD Graphics 630: 7th gen, the floor generation. H.264, HEVC 10-bit, VP9 10-bit; no AV1 |
 | RAM | 8 GB (7.5 GiB usable) [T] | 8 GB (7.6 GiB usable) |
-| Firmware | UEFI, Secure Boot on, TPM 2.0; deep sleep (S3): woke from a 30-second clock timer with the network back 3 s later and a running Hearth session intact [T] | Not recorded |
+| Firmware | UEFI, TPM 2.0; Secure Boot on for Fedora, off for Hearth's unsigned images [T]; deep sleep (S3): woke from a 30-second clock timer with the network back 3 s later and a running Hearth session intact [T] | Not recorded |
 | Storage | 500 GB Seagate laptop hard disk (`ST500LM034`), not an SSD: slow installs and first app starts [T] | 238.5 GB NVMe |
 | Video out | Rear HDMI 1.4: 4K at 30 Hz at most, no HDR [M]; 4K at 60 Hz only over DisplayPort [S] | Not recorded |
 | Network | Gigabit Ethernet, Realtek (`r8169` driver) [T]. Empty M.2 2230 Wi-Fi slot, so likely no Bluetooth either [M]; Intel AX200 or AX210 is the safe Linux pick; antenna cables may be missing (Dell's MFF antenna kit) | Wi-Fi only |
-| TV, remote | LG TV, on the LAN only | TCL Roku TV 49S405 (Roku OS 16.0.4) [T]; WeChip W1 air mouse |
+| TV, remote | LG TV, on the LAN only; the WeChip W1 air mouse ([remotes](keyboard-and-input.md#remotes)). With no speaker on the screen, Hearth's sound plays through the box's own speaker [T, 2026-12-17] | TCL Roku TV 49S405 (Roku OS 16.0.4) [T]; WeChip W1 air mouse |
 
 The OptiPlex with no Wi-Fi card is a ready test of optional hardware never being assumed. The ThinkCentre sits at the floor in CPU and graphics; only its RAM is above it.
 

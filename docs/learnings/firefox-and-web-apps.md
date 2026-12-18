@@ -66,6 +66,9 @@ None of these makes the page an item inside Hearth's Qt scene.
 - Paid streaming needs Widevine, which Firefox downloads from Google itself; nobody else may repackage it [M]. Linux streaming quality is often capped below a smart TV's [M].
 - YouTube's TV interface (`youtube.com/tv`) works in desktop Firefox without a changed user agent (the lead's experience).
 
+### Starting
+- On the OptiPlex's laptop hard disk, the first Firefox start after power-on took 11.7 s from the remote's press to its window, Hearth 0.0.34 [T, labwc's log, 2026-12-17]. Most of it is likely reading Firefox from the disk [M]; a second start wasn't timed. Starting it sooner: [issue #61](https://github.com/inklikeurine/hearth/issues/61).
+
 ### Memory
 Defaults from Firefox `main` (163.0a1) [C]; Fedora's 160 may differ:
 
