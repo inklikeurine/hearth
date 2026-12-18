@@ -202,7 +202,7 @@ Agreed (the lead):
 - The next row's sliver is cut to 30% (2026-12-01).
 - Rows sit 25% closer together: half a gap under each tile (2026-12-02).
 
-Agreed (the lead, 2026-12-12): celebrations for birthdays, holidays and seasons; off by default. What they and the particles look like waits for UI work in a later milestone. Not built.
+Agreed (the lead, 2026-12-12): celebrations for birthdays, holidays and seasons; off by default. What they and the particles look like waits for UI work in a later milestone: Settings and setup (Claude's pick). Not built.
 
 ### Overlays
 

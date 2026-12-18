@@ -49,13 +49,13 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | OS image | Repo and code checks | done (empty project builds, its checks run; review setup and branch protection) | | | | | | | | | | — |
 | Shell | Session setup | | done | + started by greetd | + per-profile sessions | | | | | | + niri | Spike: niri (for the 2.0.0 cell) |
 | Shell | Theme and controls | | done, with Appearance | | | | | | | + accessibility pass | | — |
-| Shell | Home screen | | done | | + per-profile order | | | + web apps | | | | Celebrations' look (later UI work) |
-| Shell | Overlays | | done | | + profile switcher | | | | | | | — |
-| Shell | Key handling | | done, with remapping | | | + gamepads, CEC | | + bridge | | | | — |
-| Shell | System menu | | done | | | | | + web-app items | | | | — |
-| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | | + gamepad wheel | | + `inputmode` | | | | |
-| Shell | Notifications | | done | | | | | | | | | — |
-| Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings' | + web apps' | | | | |
+| Shell | Home screen | | done | | + per-profile order | | + celebrations and particles | + web apps | | | | Celebrations' look (UI work) |
+| Shell | Overlays | | done | | + profile switcher, the profile's picture | | + volume overlay's design | | | | | — |
+| Shell | Key handling | | done, with remapping | | | + gamepads, CEC, other remotes tested | | + bridge | | | | — |
+| Shell | System menu | | done | | | | + a real Flatpak app, a native app | + web-app items | | | + blur over apps | Flatpak in the dev box (the lead's OK); spike: niri (blur) |
+| Shell | On-screen keyboard | | done (gamepad wheel: stub; word suggestions: not yet) | | + word suggestions | + gamepad wheel | + the text line's look | + `inputmode` | | | | Word-suggestion ranking; the wheel's design (UI work) |
+| Shell | Notifications | | done | | | | + the look | | | | | Notifications' look (UI work) |
+| Shell | Failure screens | | done (design + shell's own) | + image's | + profiles' | + hardware's | + settings', error history | + web apps' | + help pages | | | |
 | Web apps | Web-app definitions | | | | | | | done, with allowed profiles and "add a web app" | | | | — |
 | Web apps | Firefox setup | | | stub (in the image) | | | | done, with website limits and hardware decode | | + lighter Firefox | | uBlock Origin (lighter-Firefox review, parked) |
 | Web apps | `hearth-web-bridge` | | | | | | | done (signed, installed by policy) | | | | Bridge rules (plain JavaScript, actions only); the lead's addons.mozilla.org account |
@@ -75,7 +75,7 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | Hardware | Hardware add-ons | | | | | done | | | | | | Where the compiler comes from; spike: driver add-ons (needs hardware) |
 | Hardware | Gamepads and HDMI-CEC | | | | | done | | | | | | — |
 | Hardware | Power and sleep | | | | | done | | | | | | — |
-| Settings | Settings app | | frame; Appearance, Accessibility, Remotes, Keyboard | + Updates, Network, Time, Reset, Developer mode | + Profiles | + Display, Sound, Bluetooth, Power | done | | | | | TV colour range |
+| Settings | Settings app | | frame; Appearance, Accessibility, Remotes, Keyboard | + Updates, Network, Time, Reset, Developer mode | + Profiles | + Display, Sound, Bluetooth, Power | done, with Appearance's fonts and day/night | | | | | TV colour range |
 | Settings | First-boot wizard | | | | | | done | | | | | — |
 | Settings | Apps | | stub (launch only) | | | | done | | | | | — |
 | Docs | Help pages | | | | | | | | done | | | — |
@@ -95,17 +95,9 @@ Done (2026-12-12). The review setup and branch protection: [design doc, Repo and
 
 Done when: in the dev box, labwc in a window, with the air mouse: the home screen shows installed apps in rows; an app opens full screen and Home comes back; Menu opens the system menu over it; volume shows over it; the on-screen keyboard types into Firefox, a GTK4 app, a Qt app and an SDL app; a notification reaches the bell; a failed app launch shows a failure screen; the Appearance, Accessibility and Remotes pages work; the headless test suite passes.
 
-What's built is in [status](status.md). Left, by component:
+What's built is in [status](status.md). Left: [with Qt 6.12, the on-screen keyboard doesn't open when focus comes back to the same text box](https://github.com/inklikeurine/hearth/issues/23), which fails the session test's Qt app step.
 
-- **Session setup:** run it as a real greetd session (OS image milestone).
-- **Home screen:** celebrations (birthdays, holidays, seasons; off by default) and particles; their look waits for UI work in a later milestone.
-- **Key handling:** other air mice and infrared remotes, untested.
-- **System menu:** a real Flatpak app reaching the menu, which needs Flatpak in the dev box (the lead's OK); a native app using the API for real (none exists yet); compositor blur over apps, which the niri spike tries.
-- **On-screen keyboard:** word suggestions, kept per profile, with an off switch; the gamepad wheel beyond its stub (words are cut off at 150% text size).
-- **Settings:** Appearance's font setting and day/night themes, which need a second everyday theme first. Mono audio and balance go with the Sound page (hardware milestone).
-- **Notifications:** the look waits for UI work in a later milestone.
-- **Failure screens:** the wiki pages, and error history in Settings.
-- **Tests and docs:** each feature adds its part to `tests/session` and [shell.md](shell.md).
+The rest of the shell's work is in later milestones (the lead, 2026-12-18). Where the docs didn't already name a milestone, the choice is Claude's: the UI design work goes in Settings and setup, because web apps come after the UI is settled.
 
 ### 2. OS image and releases
 
@@ -131,13 +123,23 @@ The [Done when issue](https://github.com/inklikeurine/hearth/issues/15) is close
 
 Done when: on an installed box, a family of profiles can be made, switched and deleted; PINs and the admin PIN work; a kid profile stays inside its app, DNS and screen-time limits.
 
+From the shell: the profile's picture in the status row; the on-screen keyboard's word suggestions, kept per profile, with an off switch (Claude's pick of milestone; how they're ranked waits on the lead).
+
 ### 4. Hardware
 
 Done when: the hardware check sorts the test boxes correctly; H.264 is set up on every box and survives an update; a failed add-on falls back with a notice; gamepads and a CEC remote drive the shell; sleep and wake work; TV colour range is set right on a real TV.
 
+From the shell: other air mice and infrared remotes tested (Claude's pick of milestone); the gamepad-wheel keyboard beyond its stub, once its design is done (words are cut off at 150% text size); mono audio and balance, with the Sound page.
+
 ### 5. Settings and setup
 
 Done when: a fresh box is set up with the first-boot wizard and only a remote, and every settings page works from the remote.
+
+From the shell (Claude's pick of milestone for each):
+- UI design work the lead put in a later milestone (2026-12-12): the look of celebrations and particles, then building them (birthdays, holidays, seasons; off by default); the look of notifications and the menu in more detail; the volume overlay (UI review round 3); the look of the line above the keyboard's keys.
+- Appearance's font setting and day/night themes, which need a second everyday theme first.
+- Error history in Settings (About and help).
+- The system menu tried with a real Flatpak app, which needs Flatpak in the dev box (the lead's OK), and by a native app for real, once one is picked ([apps for files, photos, music and video](https://github.com/inklikeurine/hearth/issues/25)).
 
 ### 6. Web apps
 
@@ -146,6 +148,8 @@ Done when: web apps open from tiles on an installed box and work end to end with
 Flag for the lead: this is where web-app integration starts to matter, and the lead asked to revisit Firefox against other engines then.
 
 ### 7. Alpha
+
+From the shell: the failure screens' help pages on the wiki ([#64](https://github.com/inklikeurine/hearth/issues/64)).
 
 Done when: a week in a real living room with no keyboard, no SSH and no lost viewing; the RAM budget holds with 4 GB (the OptiPlex limited with `mem=4G` counts) and the ThinkCentre keeps up; SELinux enforces; the egress test passes in CI; every error code leads to a help page; testers have a guide and a way to report problems.
 

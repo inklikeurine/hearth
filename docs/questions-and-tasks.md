@@ -41,7 +41,7 @@ RULES FOR YOUR ANSWER
 
 | Question | Why it matters | Where it's discussed |
 |---|---|---|
-| What celebrations and particles look like. UI work in a later milestone (the lead, 2026-12-12) | The occasions are agreed; the look isn't | Design doc, Home screen |
+| What celebrations and particles look like. UI work in a later milestone (the lead, 2026-12-12): Settings and setup (Claude's pick) | The occasions are agreed; the look isn't | Design doc, Home screen |
 | Hardware add-ons: where the compiler comes from, in every image or fetched only on boxes that need it | Image size against setup time and network use | Design doc, Hardware add-ons |
 | TV colour range: Auto, Full or Limited by default | The first-boot wizard and Display page | Design doc, Settings app; [TV design](learnings/tv-design.md) |
 | The release-signing key: who holds it, its backup, and how alpha boxes move to signed updates (reinstall, or alpha builds with update checking off). Claude's proposal for custody: a protected GitHub environment that needs approval before a workflow can sign | The first signed image fixes the trust root; a lost or leaked key means every box reinstalls | [OS image](learnings/os-image.md) |
@@ -54,9 +54,9 @@ RULES FOR YOUR ANSWER
 | Boot-time target. Later (the lead) | Shapes the image and startup work | Design doc, section 2 |
 | App tile art: where wide art comes from, the default tile, whether art is ever fetched online. Later (the lead) | Most Linux apps ship only square icons | Design doc, Home screen; [TV design](learnings/tv-design.md) |
 | Guest profile: the rest of the details. Later (the lead) | First rules are agreed; more thought needed | Design doc, Guest profile |
-| Gamepad-wheel keyboard: needs its own design time. UI work in a later milestone (the lead, 2026-12-12) | Round 2 mockup didn't work | Design doc, On-screen keyboard |
-| Volume overlay design. UI review round 3 (the lead) | Both round 2 versions rejected; right edge is a stand-in | [TV design](learnings/tv-design.md) |
-| Notifications' look, and the menu in more detail. UI work in a later milestone (the lead, 2026-12-12) | Neither has been mocked up | [UI guide](ui-guide.md) |
+| Gamepad-wheel keyboard: needs its own design time. UI work in a later milestone (the lead, 2026-12-12): Hardware, where the roadmap's grid already had it | Round 2 mockup didn't work | Design doc, On-screen keyboard |
+| Volume overlay design. UI review round 3 (the lead), in the Settings and setup milestone (Claude's pick) | Both round 2 versions rejected; right edge is a stand-in | [TV design](learnings/tv-design.md) |
+| Notifications' look, and the menu in more detail. UI work in a later milestone (the lead, 2026-12-12): Settings and setup (Claude's pick) | Neither has been mocked up | [UI guide](ui-guide.md) |
 | Profile picture crop controls: mock-up and flow. Later (the lead) | Needed before import can be built | Design doc, Profile pictures |
 | Is importing profile pictures admin-only? To consider (the lead) | Pictures are shared by every profile | Design doc, Profile pictures |
 | Review the failure screen's QR-code privacy wording. At alpha and each release candidate (the lead) | Depends on what diagnostic data the code carries | Design doc, Failure screens |
