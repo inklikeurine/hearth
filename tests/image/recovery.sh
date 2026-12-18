@@ -3,7 +3,7 @@
 #
 # Tests the image's recovery helper (src/image/.../usr/lib/hearth/recovery) in a
 # scratch folder standing in for the box, with stand-ins for systemctl,
-# journalctl and lsblk.
+# journalctl, lsblk, mount and umount.
 
 set -uo pipefail
 
@@ -43,7 +43,8 @@ box() {
 }
 helper() {
     HEARTH_ROOT="$work/root" HEARTH_BOOT=/boot HEARTH_SYSTEMCTL="$work/systemctl" \
-        HEARTH_JOURNALCTL="$work/journalctl" HEARTH_LSBLK="$work/lsblk" "$helper" "$@"
+        HEARTH_JOURNALCTL="$work/journalctl" HEARTH_LSBLK="$work/lsblk" \
+        HEARTH_MOUNT="$work/mount" HEARTH_UMOUNT="$work/umount" "$helper" "$@"
 }
 refused() { ! helper "$@"; }
 has() { [[ -f "$work/root/$1" ]] && [[ "$(cat "$work/root/$1")" == "$2" ]]; }
@@ -197,8 +198,44 @@ check "  but with the times, the built-in user and code names left alone" \
     bash -c "grep -qF '04:53:35 box' '$out/log-this-start.txt' && grep -qF 'hearth-shell: QQmlEngine::load' '$out/log-this-start.txt'"
 check "  and nothing left behind on the box" missing run/hearth-diagnostics
 
-printf '#!/bin/sh\necho "/dev/vda1 virtio ext4"\necho "/dev/sda1 usb"\n' >"$work/lsblk"
-chmod +x "$work/lsblk"
+# A stand-in for lsblk -Pnpo NAME,PKNAME,TRAN,FSTYPE: one drive or partition a
+# line, as "NAME PKNAME TRAN FSTYPE", with - for an empty column. lsblk gives
+# TRAN only on a whole drive's row.
+drives() {
+    {
+        echo '#!/bin/sh'
+        echo "cat <<'LSBLK'"
+        for row in "$@"; do
+            read -r name parent tran fs <<<"$row"
+            printf 'NAME="%s" PKNAME="%s" TRAN="%s" FSTYPE="%s"\n' \
+                "${name/#-/}" "${parent/#-/}" "${tran/#-/}" "${fs/#-/}"
+        done
+        echo 'LSBLK'
+    } >"$work/lsblk"
+    chmod +x "$work/lsblk"
+}
+# mount and umount note what they were given.
+# shellcheck disable=SC2016 # The stand-ins' own $1.
+{
+    printf '#!/bin/sh\necho "$1" >"%s"\n' "$work/mounted" >"$work/mount"
+    printf '#!/bin/sh\necho "$1" >"%s"\n' "$work/unmounted" >"$work/umount"
+}
+chmod +x "$work/mount" "$work/umount"
+stick() { [[ "$(cat "$work/mounted")" == "$1" ]] && compgen -G "$work/root/run/hearth-usb/hearth-diagnostics-*"; }
+
+drives "/dev/vda - virtio -" "/dev/vda1 /dev/vda - ext4" "/dev/sda - usb -" "/dev/sda1 /dev/sda - vfat"
+check "a stick with partitions: diagnostics go to its partition" helper diagnostics
+check "  /dev/sda1, with the files on it" stick /dev/sda1
+check "  unmounted after" grep -qx "$work/root/run/hearth-usb" "$work/unmounted"
+rm -rf "$work/root/run/hearth-usb" "$work/mounted"
+drives "/dev/vda - virtio -" "/dev/vda1 /dev/vda - ext4" "/dev/sdb - usb exfat"
+check "a stick with no partitions: diagnostics go to the stick itself" helper diagnostics
+check "  /dev/sdb, with the files on it" stick /dev/sdb
+
+drives "/dev/vda - virtio -" "/dev/vda1 /dev/vda - ext4" "/dev/sda - usb -" "/dev/sda1 /dev/sda - -"
+check "no USB stick with a file system: diagnostics fail" refused diagnostics
+check "  and the menu is told why" has run/hearth/diagnostics no-stick
+drives "/dev/vda - virtio -" "/dev/vda1 /dev/vda - ext4"
 check "no USB stick: diagnostics fail" refused diagnostics
 check "  and the menu is told why" has run/hearth/diagnostics no-stick
 

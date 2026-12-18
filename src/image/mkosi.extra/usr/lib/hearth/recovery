@@ -25,6 +25,8 @@ root="${HEARTH_ROOT:-}"
 systemctl="${HEARTH_SYSTEMCTL:-systemctl}"
 journalctl="${HEARTH_JOURNALCTL:-journalctl}"
 lsblk="${HEARTH_LSBLK:-lsblk}"
+mount="${HEARTH_MOUNT:-mount}"
+umount="${HEARTH_UMOUNT:-umount}"
 run="$root/run/hearth"
 # Only root can make it, so the menu's rights hang on it.
 menu="$root/run/hearth-recovery"
@@ -231,9 +233,32 @@ last_failed_start() {
 
 # A USB stick's partition (or a stick with no partitions) with a file system
 # that can take the files. By how it's connected: QEMU's sticks, and some real
-# ones, don't count as hotplug.
+# ones, don't count as hotplug. lsblk gives the connection (TRAN) only on the
+# whole drive's row, so a partition goes by its parent drive's (PKNAME). Read
+# as NAME="..." pairs: in lsblk's plain output an empty column leaves no word,
+# which moves the columns after it.
 find_stick() {
-    "$lsblk" -rnpo NAME,TRAN,FSTYPE | awk '$2 == "usb" && $3 ~ /^(vfat|exfat|ntfs|ntfs3|ext[234]|btrfs)$/ { print $1; exit }'
+    "$lsblk" -Pnpo NAME,PKNAME,TRAN,FSTYPE | awk '
+        {
+            delete v
+            for (i = 1; i <= NF; i++) {
+                eq = index($i, "=")
+                value = substr($i, eq + 1)
+                gsub(/"/, "", value)
+                v[substr($i, 1, eq - 1)] = value
+            }
+            name[NR] = v["NAME"]
+            parent[NR] = v["PKNAME"]
+            fs[NR] = v["FSTYPE"]
+            if (v["TRAN"] == "usb") usb[v["NAME"]] = 1
+        }
+        END {
+            for (i = 1; i <= NR; i++)
+                if ((name[i] in usb || parent[i] in usb) && fs[i] ~ /^(vfat|exfat|ntfs|ntfs3|ext[234]|btrfs)$/) {
+                    print name[i]
+                    exit
+                }
+        }'
 }
 
 diagnostics() {
@@ -275,7 +300,7 @@ diagnostics() {
         fi
         target="$root/run/hearth-usb"
         mkdir -p "$target"
-        mount "$stick" "$target"
+        "$mount" "$stick" "$target"
         mounted=1
     fi
     if cp -r "$work/$folder" "$target/" && sync; then
@@ -286,7 +311,7 @@ diagnostics() {
         echo "hearth-recovery: couldn't write the diagnostics to ${stick:-$target}" >&2
     fi
     if [[ -n "$mounted" ]]; then
-        umount "$target"
+        "$umount" "$target"
     fi
     rm -rf "$work"
     [[ "$(cat "$run/diagnostics")" == "$folder" ]]
