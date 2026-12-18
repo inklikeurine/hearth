@@ -26,6 +26,24 @@ T.TextField {
     verticalAlignment: TextInput.AlignVCenter
     z: activeFocus ? 1 : 0
 
+    // Qt 6.12 can leave the on-screen keyboard closed when focus comes back
+    // to the same box (https://github.com/inklikeurine/hearth/issues/23): it
+    // sends text-input's "enable" with only what changed since the box last
+    // had focus, and labwc acts on "enable" only with a commit, which Qt sends
+    // only when the cursor's place or the box's hints changed. labwc also
+    // passes on only what came with "enable". So while the box doesn't have
+    // focus, its hints and its cursor are a little off: the "Latin" hint flips
+    // (the keyboard doesn't use it) and the cursor moves to the other end.
+    // When focus comes back, Qt sends all of it with "enable", then both go
+    // back as they were, the hints with their binding.
+    onActiveFocusChanged: {
+        if (control.activeFocus) {
+            Qt.callLater(away.end);
+        } else {
+            away.start();
+        }
+    }
+
     background: Item {
         Rectangle {
             border.color: control.Theme.tokens.colors.textDim
@@ -48,5 +66,41 @@ T.TextField {
             text: control.label
             width: parent.width
         }
+    }
+
+    QtObject {
+        id: away
+
+        property int cursor
+        property int hints
+        property bool on
+
+        function end() {
+            if (!away.on || !control.activeFocus) {
+                return;
+            }
+            away.on = false;
+            control.cursorPosition = Math.min(away.cursor, control.length);
+        }
+
+        function start() {
+            if (away.on) {
+                return;
+            }
+            away.cursor = control.cursorPosition;
+            away.hints = control.inputMethodHints;
+            away.on = true;
+            if (control.length > 0) {
+                control.cursorPosition = control.cursorPosition > 0 ? 0 : control.length;
+            }
+        }
+    }
+
+    Binding {
+        property: "inputMethodHints"
+        restoreMode: Binding.RestoreBindingOrValue
+        target: control
+        value: away.hints ^ Qt.ImhPreferLatin
+        when: away.on
     }
 }

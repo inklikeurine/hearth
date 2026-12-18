@@ -7,6 +7,8 @@ import Hearth.Controls
 Item {
     id: root
 
+    property int numberHints: Qt.ImhDigitsOnly
+
     height: 1080
     width: 1920
 
@@ -86,6 +88,15 @@ Item {
         text: "Notifications"
         x: 1200
         y: 200
+    }
+
+    TextBox {
+        id: numberBox
+
+        inputMethodHints: root.numberHints
+        label: "Number"
+        x: 1200
+        y: 400
     }
 
     TestCase {
@@ -212,6 +223,30 @@ Item {
             keyClick(Qt.Key_I);
             compare(box.text, "hi");
             compare(box.Accessible.name, "Name");
+        }
+
+        // Away from focus, its hints and cursor are a little off, so that
+        // Qt tells the compositor everything when focus comes back (#23).
+        function test_textBoxIsOffWhileAway() {
+            root.numberHints = Qt.ImhDigitsOnly;
+            numberBox.text = "12345";
+            numberBox.forceActiveFocus();
+            numberBox.cursorPosition = 2;
+            iconButton.forceActiveFocus();
+            compare(numberBox.inputMethodHints, Qt.ImhDigitsOnly | Qt.ImhPreferLatin);
+            compare(numberBox.cursorPosition, 0);
+
+            numberBox.forceActiveFocus();
+            tryCompare(numberBox, "inputMethodHints", Qt.ImhDigitsOnly);
+            compare(numberBox.cursorPosition, 2);
+            root.numberHints = Qt.ImhDialableCharactersOnly;
+            compare(numberBox.inputMethodHints, Qt.ImhDialableCharactersOnly);
+
+            numberBox.cursorPosition = 0;
+            iconButton.forceActiveFocus();
+            compare(numberBox.cursorPosition, 5);
+            numberBox.forceActiveFocus();
+            tryCompare(numberBox, "cursorPosition", 0);
         }
 
         function test_iconButton() {

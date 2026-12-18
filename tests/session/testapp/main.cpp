@@ -7,7 +7,7 @@
 //   stubborn  asks about unsaved work in a dialog instead of closing
 //   text      has a text box, focused at the start
 //   boxes     has two, and something else that's focused; Down goes to the first,
-//             Enter to the next one
+//             Enter to the next one, Up straight to the second (Hearth's own)
 //   keepon    asks the test's bus for the screen to stay on, as a video player
 //             does, and holds on until it ends
 #include <QDBusConnection>

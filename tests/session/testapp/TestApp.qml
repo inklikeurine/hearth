@@ -85,6 +85,7 @@ Window {
         focus: !window.options.includes("text")
 
         KeyNavigation.down: second.visible ? box : null
+        KeyNavigation.up: second.visible ? second : null
 
         Keys.onPressed: event => window.note("key " + event.key.toString(16))
     }

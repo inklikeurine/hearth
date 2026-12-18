@@ -130,7 +130,8 @@ key Up
 check "  focus leaves the box" state_is textBox False
 key Down
 # Qt 6.12 sends text-input's enable with no commit after it when focus comes
-# back to the same box, so the keyboard never hears of it.
+# back to the same box, so the keyboard never hears of it. Hearth's own text
+# box works around it (checked below); other Qt apps wait for Qt to fix it.
 qt_bug=https://github.com/inklikeurine/hearth/issues/23
 known "$qt_bug" "  the next box brings the keyboard" state_is keyboard True
 
@@ -149,4 +150,13 @@ check "  it starts again, for the same box" state_is keyboard True
 wtype s
 check "  and types" logged "text bs"
 check "what was typed isn't in the session's log" test "$(grep -c 'cats' "$work/session.log")" = 0
+key Return
+check "Hearth's own box takes the keyboard" state_is keyboard True
+key Escape
+check "  Esc closes it" state_is keyboard False
+key Return
+check "  focus leaves the box" state_is textBox False
+key Up
+# Hearth's own box works around Qt's bug (#23).
+check "  back in the same box, it opens again" state_is keyboard True
 key Home
