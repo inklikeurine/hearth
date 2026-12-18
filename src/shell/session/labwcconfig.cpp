@@ -49,7 +49,9 @@ bool LabwcConfig::mayBeUsed(const QString &key)
 {
     static const QRegularExpression name(u"^[A-Za-z0-9_]{1,40}$"_s);
     static const QStringList never { u"Up"_s, u"Down"_s, u"Left"_s, u"Right"_s, u"Return"_s,
-        u"KP_Enter"_s, u"Select"_s, u"Tab"_s, u"BackSpace"_s, u"Escape"_s };
+        u"KP_Enter"_s, u"Select"_s, u"Tab"_s, u"BackSpace"_s, u"Escape"_s,
+        // Hides the pointer (rc.xml).
+        u"XF86Launch9"_s };
     if (!name.match(key).hasMatch() || never.contains(key)) {
         return false;
     }

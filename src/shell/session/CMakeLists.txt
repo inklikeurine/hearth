@@ -46,6 +46,8 @@ qt_add_qml_module(hearth-session-lib
         labwcconfig.h
         menucontributions.cpp
         menucontributions.h
+        pointerhider.cpp
+        pointerhider.h
         pressfilter.cpp
         pressfilter.h
         sessionwindows.h

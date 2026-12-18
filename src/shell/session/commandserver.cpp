@@ -77,6 +77,7 @@ void CommandServer::read(QLocalSocket *socket)
         } else if (line == "keyboard") {
             m_keyboard = socket;
             setKeyboard(false, false);
+            Q_EMIT keyboardConnected();
         } else if (line == "state") {
             socket->write(
                 QJsonDocument(QJsonObject::fromVariantMap(m_state)).toJson(QJsonDocument::Compact)
@@ -126,4 +127,10 @@ void CommandServer::hideKeyboard()
 void CommandServer::sendBackspace()
 {
     tellKeyboard("backspace");
+}
+
+bool CommandServer::hidePointer()
+{
+    tellKeyboard("hide-pointer");
+    return m_keyboard != nullptr;
 }

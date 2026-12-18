@@ -61,6 +61,7 @@ Keyboard::Keyboard(
     ignoreDoublePresses();
     connect(shell, &ShellLink::hideAsked, this, &Keyboard::close);
     connect(shell, &ShellLink::backspaceAsked, this, &Keyboard::backspace);
+    connect(shell, &ShellLink::hidePointerAsked, link, &CompositorLink::hidePointer);
 
     m_settle.setSingleShot(true);
     connect(&m_settle, &QTimer::timeout, this, &Keyboard::settle);

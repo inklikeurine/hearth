@@ -25,6 +25,7 @@ public:
 
     void type(const QString &text) override;
     void pressKey(AppKey key) override;
+    void hidePointer() override;
     void passOn(uint32_t code, bool pressed) override;
     void setGrab(bool on) override;
 

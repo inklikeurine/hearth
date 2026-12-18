@@ -6,8 +6,8 @@
 #include <QTimer>
 
 // Tells the shell whether the keyboard is shown and whether a text box has focus,
-// and hears from it when to close or delete. Connects again when the shell comes
-// back. What's typed never goes this way.
+// and hears from it when to close, delete or hide the pointer. Connects again
+// when the shell comes back. What's typed never goes this way.
 class ShellLink : public QObject {
     Q_OBJECT
 
@@ -22,6 +22,7 @@ public:
 Q_SIGNALS:
     void hideAsked();
     void backspaceAsked();
+    void hidePointerAsked();
 
 private:
     void connectToShell();

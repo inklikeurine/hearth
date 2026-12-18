@@ -29,6 +29,10 @@
     <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="hearth-send volume-up" /></keybind>
     <keybind key="XF86AudioLowerVolume"><action name="Execute" command="hearth-send volume-down" /></keybind>
     <keybind key="XF86AudioMute" onRelease="yes"><action name="Execute" command="hearth-send volume-mute" /></keybind>
+    <!-- The on-screen keyboard presses this key, which no remote has, when the
+         shell says to hide the pointer (src/shell/session/pointerhider.h). The
+         pointer shows again when the mouse moves. -->
+    <keybind key="XF86Launch9"><action name="HideCursor" /></keybind>
     <!-- The profile's own buttons go here; the shell writes them. -->
   </keyboard>
 

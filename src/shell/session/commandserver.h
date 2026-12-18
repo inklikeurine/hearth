@@ -14,8 +14,8 @@ class QLocalSocket;
 //   home, back, backspace, menu, ...   passed on as command()
 //   state                              answered with one line of JSON
 //   keyboard                           this connection is the on-screen keyboard
-// The keyboard then sends "shown 0|1" and "textbox 0|1", and is sent "hide" and
-// "backspace".
+// The keyboard then sends "shown 0|1" and "textbox 0|1", and is sent "hide",
+// "backspace" and "hide-pointer".
 class CommandServer : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -44,10 +44,14 @@ public:
 
     Q_INVOKABLE void hideKeyboard();
     Q_INVOKABLE void sendBackspace();
+    // Whether the keyboard was there to be asked.
+    bool hidePointer();
 
 Q_SIGNALS:
     void command(const QString &name);
     void keyboardChanged();
+    // The on-screen keyboard has connected: at the start, or after a crash.
+    void keyboardConnected();
     void stateChanged();
 
 private:

@@ -21,6 +21,8 @@ public:
     // such: the compositor keeps those.
     enum class AppKey { Enter, Backspace, Left, Right };
     virtual void pressKey(AppKey key) = 0;
+    // Presses the key that labwc's settings hide the pointer on.
+    virtual void hidePointer() = 0;
     // A grabbed key, for the app after all.
     virtual void passOn(uint32_t code, bool pressed) = 0;
     // While on, keys come here instead of the app.

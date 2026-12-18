@@ -48,6 +48,7 @@ All 53 interfaces also include fractional scale, viewporter, presentation time, 
 - labwc's full-screen window rule can only toggle, so it undoes full screen for apps that start that way; `Maximize` did nothing. The shell asks through foreign-toplevel instead.
 - Going home by minimizing the app and bringing it back un-minimized keeps it running.
 - labwc runs its `-S` command without a shell: `VAR=value command` fails, `env VAR=value command` works.
+- Hiding the pointer [C] ([labwc 0.20.2's actions](https://github.com/labwc/labwc/blob/0.20.2/docs/labwc-actions.5.scd), [src/input/keyboard.c](https://github.com/labwc/labwc/blob/0.20.2/src/input/keyboard.c)): the `HideCursor` action hides it until the next pointer, stylus or touchpad use. labwc has no timer for it and no way to run an action from outside but a key binding. A virtual keyboard's keys match bindings by their keysym, and count as input to the idle protocol like any key.
 - Stevia can't run on labwc: it waits for `zphoc_device_state_v1`, Phosh's private protocol, before showing a keyboard [C] (`src/pos-wayland.c`).
 - Qt 6.11 switches text input on whenever one of its windows gets the keyboard, even with no text box focused; labwc passes it on [T, Wayland message log]. A keyboard that opens for that covers the app.
 - What Firefox 160 says each web field is (text-input v3 purpose): password fields ask for hidden text and sensitive data (`0xc0`); email, number, tel and url have their own purposes; `inputmode="numeric"` asks for digits; `inputmode="none"` isn't passed on.

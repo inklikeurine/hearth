@@ -25,6 +25,10 @@ public:
             QStringLiteral("left"), QStringLiteral("right") };
         asked << names.at(int(key));
     }
+    void hidePointer() override
+    {
+        asked << QStringLiteral("hide pointer");
+    }
     void passOn(uint32_t code, bool pressed) override
     {
         asked << QStringLiteral("key %1 %2").arg(code).arg(pressed ? 1 : 0);

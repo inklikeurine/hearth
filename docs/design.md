@@ -165,6 +165,7 @@ Provisional (the lead, 2026-11-24), tested on a TV before 1.0.0 ships:
 - TV-safe margins: 54–60 px top and bottom, 80–96 px at the sides at 1920×1080 ([TV design](learnings/tv-design.md)).
 - Motion: about 200 ms with Material 3's standard easing as the starting point; reduced motion swaps slides and zooms for fades ([TV design](learnings/tv-design.md)).
 - Focus never follows the pointer, on every screen (a drifting air mouse must not move the selection).
+- Agreed (the lead, 2026-12-18): the pointer hides when it isn't used, and shows again when the mouse moves ([#54](https://github.com/inklikeurine/hearth/issues/54)).
 - Ship the "variable" font packages (one file for all weights): Noto Sans as `google-noto-sans-vf-fonts` (the lead, 2026-12-05). Fedora 45's Atkinson Hyperlegible Next is one file per weight.
 - An automatic test checks every built-in theme against WCAG AA contrast.
 

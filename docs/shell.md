@@ -33,7 +33,7 @@ Settings pages are QML files in `src/settings/`, compiled into the shell as the 
 | `src/shell/theme` | `Hearth.Theme` | Theme tokens and the built-in themes |
 | `src/shell/controls` | `Hearth.Controls` | Hearth's own controls: buttons, tiles, list rows, toggles, sliders, text boxes, dialogs, icons |
 | `src/shell/apps` | `Hearth.Apps` | The installed apps, starting them, the profile's settings file |
-| `src/shell/session` | `Hearth.Session` | Windows, app switching, keys from labwc, the menu API, labwc's settings |
+| `src/shell/session` | `Hearth.Session` | Windows, app switching, keys from labwc, the menu API, labwc's settings, hiding the pointer |
 | `src/shell/system` | `Hearth.System` | Power, network state, volume, notifications, media players, idle time, apps asking to keep the screen on, updates (restart at a quiet moment, the good-boot report, rollback news), the installer's client, the recovery menu's choices |
 | `src/shell/failures` | `Hearth.Failures` | Failure screens, [error codes](error-codes.md), QR codes |
 | `src/shell/overlays` | `Hearth.Overlays` | Windows above apps (layer shell) |

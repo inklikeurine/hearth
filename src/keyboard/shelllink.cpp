@@ -85,6 +85,8 @@ void ShellLink::read()
             Q_EMIT hideAsked();
         } else if (line == "backspace") {
             Q_EMIT backspaceAsked();
+        } else if (line == "hide-pointer") {
+            Q_EMIT hidePointerAsked();
         }
     }
     if (m_socket.bytesAvailable() > longestLine) {

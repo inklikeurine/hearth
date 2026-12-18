@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "commandserver.h"
+#include "pointerhider.h"
 
 #include <memory>
 
@@ -103,6 +104,8 @@ private Q_SLOTS:
         CommandServer server;
         QVERIFY(server.listen());
         QSignalSpy command(&server, &CommandServer::command);
+        QSignalSpy connected(&server, &CommandServer::keyboardConnected);
+        QVERIFY(!server.hidePointer());
         QLocalSocket keyboard;
         keyboard.connectToServer(CommandServer::socketPath());
         QVERIFY(keyboard.waitForConnected());
@@ -110,11 +113,13 @@ private Q_SLOTS:
         keyboard.flush();
         QTRY_VERIFY(server.keyboardShown());
         QTRY_VERIFY(server.textBoxFocused());
+        QCOMPARE(connected.count(), 1);
 
         server.hideKeyboard();
         server.sendBackspace();
-        QTRY_COMPARE(keyboard.bytesAvailable(), 15);
-        QCOMPARE(keyboard.readAll(), "hide\nbackspace\n");
+        QVERIFY(server.hidePointer());
+        QTRY_COMPARE(keyboard.bytesAvailable(), 28);
+        QCOMPARE(keyboard.readAll(), "hide\nbackspace\nhide-pointer\n");
 
         keyboard.write("shown 0\n");
         keyboard.flush();
@@ -140,6 +145,52 @@ private Q_SLOTS:
         QTRY_VERIFY(server->keyboardShown());
         server.reset();
         QTRY_COMPARE(keyboard.state(), QLocalSocket::UnconnectedState);
+    }
+
+    // With no Wayland here, only the keyboard connecting makes it hide.
+    void hidesThePointerWhenTheKeyboardConnects()
+    {
+        CommandServer server;
+        QVERIFY(server.listen());
+        PointerHider hider;
+        hider.setCommandServer(&server);
+        QLocalSocket keyboard;
+        keyboard.connectToServer(CommandServer::socketPath());
+        QVERIFY(keyboard.waitForConnected());
+        keyboard.write("keyboard\n");
+        keyboard.flush();
+        QTRY_COMPARE(hider.hides(), 1);
+        QTRY_COMPARE(keyboard.bytesAvailable(), 13);
+        QCOMPARE(keyboard.readAll(), "hide-pointer\n");
+
+        // Not while it's told not to, as over the screensaver.
+        hider.setRunning(false);
+        keyboard.abort();
+        QLocalSocket again;
+        again.connectToServer(CommandServer::socketPath());
+        QVERIFY(again.waitForConnected());
+        again.write("keyboard\n");
+        again.flush();
+        QTRY_VERIFY(server.hidePointer());
+        QCOMPARE(hider.hides(), 1);
+    }
+
+    void knowsItsOwnKey_data()
+    {
+        QTest::addColumn<qint64>("ms");
+        QTest::addColumn<bool>("own");
+        QTest::newRow("right on the wait") << qint64(3000) << true;
+        QTest::newRow("a little late") << qint64(3080) << true;
+        QTest::newRow("someone used it just after") << qint64(3400) << false;
+        QTest::newRow("someone used it after") << qint64(5000) << false;
+        QTest::newRow("much later") << qint64(60'000) << false;
+    }
+
+    void knowsItsOwnKey()
+    {
+        QFETCH(qint64, ms);
+        QFETCH(bool, own);
+        QCOMPARE(PointerHider::isOwnEcho(ms, 3), own);
     }
 
     void dropsEndlessLines()

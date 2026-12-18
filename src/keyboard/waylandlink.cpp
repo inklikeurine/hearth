@@ -26,6 +26,8 @@ constexpr uint32_t enterKey = 28;
 constexpr uint32_t backspaceKey = 14;
 constexpr uint32_t leftKey = 105;
 constexpr uint32_t rightKey = 106;
+// F18: XF86Launch9 in the US keymap, which labwc's settings hide the pointer on.
+constexpr uint32_t hidePointerKey = 188;
 // Num Lock's modifier, in the US keymap.
 constexpr uint32_t numLock = 1U << 4U;
 constexpr uint32_t xkbKeymap = 1;
@@ -426,6 +428,14 @@ void WaylandLink::pressKey(AppKey key)
     case AppKey::Right:
         tap(rightKey);
         break;
+    }
+}
+
+void WaylandLink::hidePointer()
+{
+    if (d) {
+        d->own->press(hidePointerKey, true);
+        d->own->press(hidePointerKey, false);
     }
 }
 

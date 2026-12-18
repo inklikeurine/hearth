@@ -357,6 +357,8 @@ private Q_SLOTS:
         QVERIFY(shell.textBoxFocused());
         shell.sendBackspace();
         QTRY_COMPARE(m->link.asked, QStringList({ u"delete"_s }));
+        QVERIFY(shell.hidePointer());
+        QTRY_COMPARE(m->link.asked, QStringList({ u"delete"_s, u"hide pointer"_s }));
         m->link.leaveBox();
         QTRY_VERIFY(!shell.textBoxFocused());
         // Goes before the shell does.

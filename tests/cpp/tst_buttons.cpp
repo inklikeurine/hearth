@@ -112,7 +112,7 @@ private Q_SLOTS:
             QTest::newRow(key) << QString::fromLatin1(key) << true;
         }
         for (const char *key : { "a", "1", "space", "eacute", "Up", "Return", "KP_Enter", "Tab",
-                 "Shift_L", "Control_R", "BackSpace", "Escape", "", "nonsense" }) {
+                 "Shift_L", "Control_R", "BackSpace", "Escape", "XF86Launch9", "", "nonsense" }) {
             QTest::newRow(qPrintable(u"not "_s + QLatin1String(key)))
                 << QString::fromLatin1(key) << false;
         }

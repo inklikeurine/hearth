@@ -70,13 +70,16 @@ private Q_SLOTS:
         auto link = std::make_unique<ShellLink>(ShellLink::socketPath());
         QSignalSpy hide(link.get(), &ShellLink::hideAsked);
         QSignalSpy backspace(link.get(), &ShellLink::backspaceAsked);
+        QSignalSpy hidePointer(link.get(), &ShellLink::hidePointerAsked);
         link->setState(true, true);
         link->start();
         QTRY_VERIFY(shell.keyboardShown());
         shell.hideKeyboard();
         shell.sendBackspace();
         shell.sendBackspace();
-        QTRY_COMPARE(backspace.count(), 2);
+        QVERIFY(shell.hidePointer());
+        QTRY_COMPARE(hidePointer.count(), 1);
+        QCOMPARE(backspace.count(), 2);
         QCOMPARE(hide.count(), 1);
         link.reset();
         QTRY_VERIFY(!shell.keyboardShown());

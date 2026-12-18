@@ -298,6 +298,15 @@ Window {
         onIdleChanged: saverOverlay.shown = idle
     }
 
+    // The pointer of an air-mouse remote, after three seconds without use. Not
+    // over the screensaver: the key that hides it would end the screensaver.
+    PointerHider {
+        id: pointerHider
+
+        commandServer: server
+        running: !saverOverlay.shown
+    }
+
     CommandServer {
         id: server
 
@@ -309,6 +318,7 @@ Window {
                 moving: homeScreen.moving,
                 notifications: notificationOverlay.shown,
                 opening: switcher.openingName,
+                pointerHides: pointerHider.hides,
                 power: powerOverlay.shown,
                 running: switcher.runningId,
                 screensaver: saverOverlay.shown,
