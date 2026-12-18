@@ -64,8 +64,8 @@ M0 Ready to code · M1 Shell · M2 OS image · M3 Profiles · M4 Hardware · M5 
 | OS image | Installer | | | done | | | | | | | | — |
 | OS image | Recovery and diagnostics | | | done | | | | | | | | — |
 | OS image | Network and permission rules | | | done | + group rules | | | | | | | — |
-| OS image | CI | | | done | | | | | | | | — |
-| OS image | Publishing | | | done (unsigned) | | | | | | + signing | | — |
+| OS image | CI | | | builds and boot-tests the image | | | | | done, with the update-path test and the systemd pin | | | — |
+| OS image | Publishing | | | release files | | | | | done (unsigned, the first release) | + signing | | — |
 | Profiles | Login screen | | | stub (one user, logged in automatically) | done | | | | | | | — |
 | Profiles | Profiles service | | stub (placeholder name) | stub (one user) | done | | | | | | | — |
 | Profiles | DNS filter | | | stub (one client) | done | | | | | | | — |
@@ -121,9 +121,9 @@ Tasks (Claude's proposal; the lead said go, 2026-12-07), in the [GitHub mileston
 7. [Network and permission rules](https://github.com/inklikeurine/hearth/issues/9)
 8. [Settings pages](https://github.com/inklikeurine/hearth/issues/10): Updates, Network, Time and language, Reset, Developer mode
 9. [Stubs for later parts](https://github.com/inklikeurine/hearth/issues/11): Firefox, the DNS filter, one user, "No internet"
-10. [CI](https://github.com/inklikeurine/hearth/issues/12)
-11. [Publishing](https://github.com/inklikeurine/hearth/issues/13)
-12. [Failure screens and docs](https://github.com/inklikeurine/hearth/issues/14)
+10. [Failure screens and docs](https://github.com/inklikeurine/hearth/issues/14)
+
+Moved to the [alpha milestone](https://github.com/inklikeurine/hearth/milestone/4) (the lead, 2026-12-18): the rest of [CI](https://github.com/inklikeurine/hearth/issues/12) (testing the update path, pinning the systemd version) and [Publishing](https://github.com/inklikeurine/hearth/issues/13) (the first release).
 
 The [Done when issue](https://github.com/inklikeurine/hearth/issues/15) is closed last.
 
@@ -148,6 +148,8 @@ Flag for the lead: this is where web-app integration starts to matter, and the l
 ### 7. Alpha
 
 Done when: a week in a real living room with no keyboard, no SSH and no lost viewing; the RAM budget holds with 4 GB (the OptiPlex limited with `mem=4G` counts) and the ThinkCentre keeps up; SELinux enforces; the egress test passes in CI; every error code leads to a help page; testers have a guide and a way to report problems.
+
+Tasks so far, moved from milestone 2 (the lead, 2026-12-18): the rest of [CI](https://github.com/inklikeurine/hearth/issues/12) and the first release ([Publishing](https://github.com/inklikeurine/hearth/issues/13)).
 
 ### 8. 1.0.0
 
