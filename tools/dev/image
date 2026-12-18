@@ -32,10 +32,16 @@
 #                       build/image/packed: the whole disk as .raw.xz, for
 #                       USB sticks; the update files, /usr's as .xz; its
 #                       package list; SHA256SUMS of them all
-#   tools/dev/image serve
+#   tools/dev/image split RAW
+#                       make a built disk's update files (/usr, its verity
+#                       data and the boot file) and keep them for serve: for
+#                       a CI build, whose artifact is only the whole disk
+#   tools/dev/image serve [ADDRESS]
 #                       offer the kept versions as updates to test VMs, at
 #                       http://10.0.2.2:8008/ as the VM sees this machine (a
-#                       port SELinux lets the updater reach)
+#                       port SELinux lets the updater reach). ADDRESS: listen
+#                       on this machine's address on a real box's cable
+#                       instead, such as 10.42.0.1
 
 set -euo pipefail
 
@@ -72,6 +78,36 @@ disk_of() {  # FOLDER
     manifest="$(find "$1" -maxdepth 1 -name 'hearth_*.manifest' -print -quit 2>/dev/null)"
     [[ -n "$manifest" && -f "${manifest%.manifest}.raw" ]] || return 1
     echo "${manifest%.manifest}.raw"
+}
+
+# Copies the update files out of the disk RAW into build/image/releases, named
+# as a build names them: /usr and its verity data by partition UUID, and the
+# boot file from the boot partition.
+split_disk() {  # RAW
+    local raw="$1" version kind name start size uuid
+    version="$(basename "$raw" .raw)"
+    version="${version#hearth_}"
+    mkdir -p "$out/releases"
+    rm -f "$out/releases/hearth_$version".*
+    while read -r name start size uuid; do
+        case "$name" in
+        esp)
+            mcopy -n -i "$raw@@$start" "::/EFI/Linux/hearth_$version.efi" "$out/releases/"
+            continue
+            ;;
+        "hearth_${version}_verity") kind=usr-verity ;;
+        "hearth_$version") kind=usr ;;
+        *) continue ;;
+        esac
+        dd if="$raw" of="$out/releases/hearth_$version.$kind.${uuid//-/}.raw" bs=1M \
+            iflag=skip_bytes,count_bytes skip="$start" count="$size" status=none
+    done < <(sfdisk -J "$raw" | python3 -I -c '
+import json, sys
+table = json.load(sys.stdin)["partitiontable"]
+for p in table["partitions"]:
+    print(p.get("name", "-"), p["start"] * table["sectorsize"], p["size"] * table["sectorsize"], p["uuid"].lower())')
+    [[ -e "$out/releases/hearth_$version.efi" ]] || { echo "tools/dev/image: no boot file for $version in $raw" >&2; exit 1; }
+    ls -l "$out/releases/hearth_$version".*
 }
 
 # The version of the build whose disk is RAW, or of one of its packages.
@@ -320,7 +356,11 @@ pack)
 serve)
     cd "$out/releases"
     sha256sum hearth_* >SHA256SUMS
-    exec python3 -m http.server 8008 --bind 127.0.0.1
+    exec python3 -m http.server 8008 --bind "${2:-127.0.0.1}"
+    ;;
+split)
+    [[ -f "${2:-}" ]] || { echo "usage: tools/dev/image split RAW" >&2; exit 2; }
+    split_disk "$2"
     ;;
 vm)
     mkosi_low vm
@@ -332,7 +372,7 @@ update-test)
     update_test
     ;;
 *)
-    sed -n '4,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,44p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
     exit 2
     ;;
 esac

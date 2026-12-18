@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs tools/dev/image as root in a Fedora 45 Docker container, the way CI
+# builds the image. For machines whose kernel has no SELinux (Linux Mint):
+# there only root can write the image's SELinux labels, and the rootless dev
+# box can't (the lead, 2026-12-17: test images on the lead's PC this way).
+#   tools/dev/image-docker build VERSION [--broken]
+#   tools/dev/image-docker stop
+#                       remove a build's container and scratch volume left
+#                       behind when its command was killed
+# The container runs in the foreground and is removed, with its scratch
+# volume, when the command ends, fails or is interrupted: nothing is left
+# running, and nothing is written outside the repo but Docker's own storage.
+
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+name="hearth-image"
+scratch="hearth-image-scratch"
+
+stop() {
+    docker rm -f "$name" >/dev/null 2>&1 || true
+    docker volume rm -f "$scratch" >/dev/null 2>&1 || true
+}
+
+if [[ "${1:-}" == stop ]]; then
+    stop
+    exit 0
+fi
+
+mkosi="$(grep -o 'mkosi-[0-9][^ "]*' "$repo/tools/dev/distrobox.ini")"
+stop
+trap stop EXIT INT TERM
+
+# mkosi's scratch folder can't be inside the repo, its build sources, and
+# docker's own storage can't hold mkosi's overlay: a volume can.
+docker run --rm --name "$name" --privileged -v "$repo:$repo" -w "$repo" \
+    -v "$scratch:/scratch" -e XDG_CACHE_HOME=/scratch -e TMPDIR=/scratch \
+    registry.fedoraproject.org/fedora:45 bash -euc '
+        dnf install -y -q "$1" mtools util-linux
+        owner="$2"; shift 2
+        status=0
+        tools/dev/image "$@" || status=$?
+        chown -R "$owner" build
+        exit "$status"' _ "$mkosi" "$(id -u):$(id -g)" "$@"
