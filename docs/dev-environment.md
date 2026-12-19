@@ -63,6 +63,8 @@ When the on-screen keyboard, app switching, an overlay or the screensaver misbeh
 
 *Set up 2026-12-05, at the lead's request.* The OptiPlex (its hardware: [test boxes](learnings/hardware.md)) switches between two setups (the lead, 2026-12-17): plain Fedora 45 with the same packages as `hearth-f45`, to try the shell from a build of the repo on a real screen and real graphics, and installed Hearth, to test the image, install, updates and recovery. Since 2026-12-17 it runs installed Hearth.
 
+Planned (the lead, 2026-12-19): the OptiPlex becomes a dev station as well. It builds VMs and reaches Hearth boxes over SSH, so its own install provides a public key too. Development images with SSH on need two public keys: the OptiPlex's and the one from the lead's Linux Mint dev station.
+
 ### Fedora
 
 | | |

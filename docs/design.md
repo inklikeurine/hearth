@@ -416,7 +416,7 @@ Agreed (the lead, 2026-12-09), from Claude's proposal:
 
 Agreed (the lead, 2026-12-07), from Claude's proposal: a firewall that keeps home-network services on the home network; polkit rules for privileged actions; mDNS on, home network only; SSH off unless Developer mode turns it on, keys only; the DNS filter for this box only (sharing it with the home network is opt-in); Bluetooth discoverable only while the pairing page is open.
 
-Agreed (the lead, 2026-12-17): development and CI images come with SSH on and the lead's public key as the one login, so a box installed from a development stick can be reached ([#51](https://github.com/inklikeurine/hearth/issues/51)); release builds leave both out ([#52](https://github.com/inklikeurine/hearth/issues/52)). Why: there are no other contributors and no installed boxes yet. Turned down: the installer copying signed add-ons from the stick, and copying an add-on by hand after each install.
+Agreed (the lead, 2026-12-17): development and CI images come with SSH on and the lead's public keys as the only logins, so a box installed from a development stick can be reached ([#51](https://github.com/inklikeurine/hearth/issues/51)); release builds leave both out ([#52](https://github.com/inklikeurine/hearth/issues/52)). Why: there are no other contributors and no installed boxes yet. The keys are two (the lead, 2026-12-19): one from the lead's Linux Mint dev station and one from the OptiPlex's install, which builds VMs and reaches Hearth boxes over SSH ([dev environment](dev-environment.md#the-hardware-box-the-optiplex)). Turned down: the installer copying signed add-ons from the stick, and copying an add-on by hand after each install.
 
 ### CI
 
