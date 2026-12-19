@@ -13,15 +13,15 @@ Milestones are GitHub milestones, used to track how complete a feature is and wh
 - **Blocked by** names what has to happen before that component's "done" work can start: a decision waiting on the lead (listed under the component in the design doc) or a spike (a short throwaway test). A component with nothing blocking it can start when the lead says so.
 - **Tasks** are GitHub issues, each in one milestone. A milestone's first tasks are Claude's first cut; they're reviewed before the milestone starts.
 
-### How we track it (Claude's proposal)
+### How we track it (agreed, the lead, 2026-12-19)
 
 A GitHub milestone shows the percentage of its issues that are closed. Under part-by-part milestones, that tells you how far along a part is. It doesn't do everything the lead asked for, so three additions:
 
-1. **Feature labels.** Users see features, and a feature crosses parts. Parental controls, for example, touches the profiles service, the DNS filter, Firefox's website limits and the settings screens. Each issue gets a `feature:` label (`feature: parental-controls`). Filtering by it shows how complete that feature is across milestones. Not created yet.
+1. **Feature labels.** Users see features, and a feature crosses parts. Parental controls, for example, touches the profiles service, the DNS filter, Firefox's website limits and the settings screens. Each issue gets a `feature:` label (`feature: parental-controls`). Filtering by it shows how complete that feature is across milestones. The 15 feature labels: `accessibility`, `appearance`, `apps`, `display-and-sound`, `errors-and-recovery`, `keyboard`, `parental-controls`, `privacy`, `profiles`, `remotes`, `security`, `setup`, `system-menu`, `updates`, `web-apps`.
 2. **A "Done when" issue per milestone.** It holds the milestone's acceptance checks and is closed last. Every issue closed doesn't prove the box works; this issue does.
 3. **A `blocked` label** on issues waiting for a decision or spike, naming it, so the board matches the grid.
 
-Other labels, not created yet: `kind:` screen, service, API, script, config, test, docs.
+Kind labels say what sort of work an issue is: `kind: screen`, `kind: service`, `kind: API`, `kind: script`, `kind: config`, `kind: test` (Done when issues use it too), `kind: docs`.
 
 ## Order of the milestones (agreed, the lead, 2026-12-18)
 

@@ -98,7 +98,6 @@ Plain language, under 400 words. No praise, no filler.
 | Task | Why | Effort |
 |---|---|---|
 | Settle the conflicts and answer the open questions above, a few at a time: agree / disagree / discuss | Turns proposals into decisions and unblocks the roadmap grid | Ongoing |
-| Create the roadmap's labels on GitHub. The milestones exist | Labels sort the issues inside each milestone | 15 min |
 | Get a USB infrared receiver (the WeChip air mouse is already in hand) | Default key-map testing | About $15 |
 | When the bridge is ready to sign: an addons.mozilla.org developer account and API keys | Unlisted signing needs them | 15 min |
 | Paste the summary prompt (above) into the threat-model chat and bring the reply back | It's the only earlier chat not yet in the repo | 10 min |
