@@ -5,7 +5,7 @@ Milestones are GitHub milestones, used to track how complete a feature is and wh
 ## How it works
 
 - **Parts and components** come from the [design doc's component map](design.md#3-component-map). Each part is one milestone. A milestone is done when every component in its part reaches "done" and its "Done when" checks pass.
-- **Release stages** (Alpha-1, Beta, 1.0.0, Future releases) aren't parts: they put everything together on real boxes and in front of people.
+- **Release stages** (Alpha, Beta, 1.0.0, Future releases) aren't parts: they put everything together on real boxes and in front of people.
 - **The grid** says how far each component gets in each milestone:
   - **done**: finished for 1.0.0, including its failure screens.
   - **stub**: the least another part needs to build and test against. For example, the OS image milestone logs one fixed user in automatically, because the real login screen comes with Profiles.
@@ -39,8 +39,8 @@ Kind labels say what sort of work an issue is: `kind: screen`, `kind: service`, 
 | 9 | [Finalize UI](https://github.com/inklikeurine/hearth/milestone/9) | Every screen exists by now, so the real look is designed once and applied everywhere | Hearth with its real look, not the development UI |
 | 10 | [Web apps](https://github.com/inklikeurine/hearth/milestone/5) | After the shell and the UI are settled (the lead, 2026-11-24) | Web apps on a real box, with a remote |
 | 11 | [Security hardening](https://github.com/inklikeurine/hearth/milestone/10) | Before anyone else runs a box | SELinux enforcing, release builds with no development access, the egress test passing |
-| 12 | [Update server](https://github.com/inklikeurine/hearth/milestone/11) | The first release goes out at Alpha-1, so where boxes get updates from has to be settled first | A box updating from where releases will really live |
-| — | [Alpha-1: select user testing](https://github.com/inklikeurine/hearth/milestone/4) | Release stage: a mostly working image for chosen testers | A week as the household TV box, no keyboard |
+| 12 | [Update server](https://github.com/inklikeurine/hearth/milestone/11) | The first release goes out at Alpha, so where boxes get updates from has to be settled first | A box updating from where releases will really live |
+| — | [Alpha: select user testing](https://github.com/inklikeurine/hearth/milestone/4) | Release stage: a mostly working image for chosen testers | A week as the household TV box, no keyboard |
 | — | [Beta: public user testing](https://github.com/inklikeurine/hearth/milestone/12) | Release stage: a signed image for anyone, for edge-case bugs | Testers install a signed image and report problems |
 | — | [1.0.0](https://github.com/inklikeurine/hearth/milestone/16) | Release stage: docs, reviews, the release | Someone else installs it from the guide |
 | — | [Future releases](https://github.com/inklikeurine/hearth/milestone/17) | After 1.0.0. Planned so far: phone features, heavy accessibility and niri (decided for 2.0.0), the Menu API for outside app makers | Not set yet |
@@ -51,7 +51,7 @@ The profile picker and PIN entry are built in the development UI in Profiles, an
 
 ## The grid
 
-Each component's work, by milestone. M = milestone number from the table above; A1 = Alpha-1; Beta; 1.0 = 1.0.0; Future = Future releases.
+Each component's work, by milestone. M = milestone number from the table above; A = Alpha; Beta; 1.0 = 1.0.0; Future = Future releases.
 
 | Part | Component | Work by milestone | Blocked by |
 |---|---|---|---|
@@ -64,14 +64,14 @@ Each component's work, by milestone. M = milestone number from the table above; 
 | Shell | System menu | M1 done · M7 + tried with real apps (see Menu API) · M9 + the menu's look · M10 + web-app items · Future + blur over apps | Spike: niri (blur) |
 | Shell | On-screen keyboard | M1 done (gamepad wheel: stub; word suggestions: not yet) · M3 + word suggestions · M4 + gamepad wheel · M9 + the text line's look · M10 + `inputmode` | Word-suggestion ranking; the wheel's design |
 | Shell | Notifications | M1 done · M9 + the look | Notifications' look (M9) |
-| Shell | Failure screens | M1 done (design + shell's own) · M2 + image's · M3 + profiles' · M4 + hardware's · M6 + apps' · M8 + settings', error history · M9 + redrawn · M10 + web apps' · A1 + help pages | — |
+| Shell | Failure screens | M1 done (design + shell's own) · M2 + image's · M3 + profiles' · M4 + hardware's · M6 + apps' · M8 + settings', error history · M9 + redrawn · M10 + web apps' · A + help pages | — |
 | OS image | Image build | M2 done | — |
 | OS image | Boot and updates | M2 done, with the Updates page · M12 + the update source settled, the update path tested in CI | — |
 | OS image | Installer | M2 done · M9 + redrawn | — |
 | OS image | Recovery and diagnostics | M2 done · M9 + redrawn | — |
 | OS image | Network and permission rules | M2 done · M3 + group rules · M11 + the network allowlist and egress test | Network allowlist redo (M11) |
-| OS image | CI | M2 done (its issue closes at A1) · M12 + update path test | — |
-| OS image | Publishing | M2 done, unsigned (its issue closes at A1, the first release) · Beta + signing | Release-signing key custody (M11) |
+| OS image | CI | M2 done (its issue closes at A) · M12 + update path test | — |
+| OS image | Publishing | M2 done, unsigned (its issue closes at A, the first release) · Beta + signing | Release-signing key custody (M11) |
 | Profiles | Login screen | M2 stub (one user, logged in automatically) · M3 done, in the development UI · M9 + redrawn | — |
 | Profiles | Profiles service | M1 stub (placeholder name) · M2 stub (one user) · M3 done | — |
 | Profiles | DNS filter | M2 stub (one client) · M3 done | — |
@@ -92,7 +92,7 @@ Each component's work, by milestone. M = milestone number from the table above; 
 | Security | Release builds | M11 done: no development access | — |
 | Security | Signing key | M11 custody decided · Beta + signing on | Release-signing key custody |
 | Update server | Update source | M12 done | — |
-| Docs | Help pages | A1 done | — |
+| Docs | Help pages | A done | — |
 | Docs | Install guide | 1.0 done | — |
 | Docs | User and contributor docs | M1 + shell · M2 + build and release · M7 + Menu API (internal) · M10 + web apps · 1.0 done | — |
 | Phone | Phone features | Future done | — |
@@ -127,8 +127,8 @@ Tasks (Claude's proposal; the lead said go, 2026-12-07), in the [GitHub mileston
 7. [Network and permission rules](https://github.com/inklikeurine/hearth/issues/9)
 8. [Settings pages](https://github.com/inklikeurine/hearth/issues/10): Updates, Network, Time and language, Reset, Developer mode
 9. [Stubs for later parts](https://github.com/inklikeurine/hearth/issues/11): Firefox, the DNS filter, one user, "No internet"
-10. [CI](https://github.com/inklikeurine/hearth/issues/12), closed at Alpha-1
-11. [Publishing](https://github.com/inklikeurine/hearth/issues/13), closed at Alpha-1
+10. [CI](https://github.com/inklikeurine/hearth/issues/12), closed at Alpha
+11. [Publishing](https://github.com/inklikeurine/hearth/issues/13), closed at Alpha
 12. [Failure screens and docs](https://github.com/inklikeurine/hearth/issues/14)
 
 The [Done when issue](https://github.com/inklikeurine/hearth/issues/15) is closed last.
@@ -193,7 +193,7 @@ Done when: where boxes get updates from is decided and tested, with a backup sou
 
 Boxes already update from the latest GitHub release, which is free and worked in testing ([status](status.md)). The question is whether it stays the source.
 
-### Alpha-1: select user testing
+### Alpha: select user testing
 
 A mostly working image for chosen testers: bug hunting, oversights, UI and UX feedback (the lead's description). The first release, a tag the lead pushes (the lead, 2026-12-15).
 
